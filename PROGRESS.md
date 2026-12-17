@@ -16,7 +16,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 ## v0.2 lots (design copier)
 
 - [x] L1 Reliability: audit findings 1-7 + 10, each with a known-truth test; examples regenerated and reproducible; docs/ACCURACY.md
-- [ ] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
+- [x] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
 - [ ] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
 - [ ] L4 Component specs + WCAG contrast table
 - [ ] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
@@ -85,9 +85,12 @@ L1 (reliability), reviewed by an advisor before building:
 - Size snapping: true size ∈ [raw − 1 px, raw + 0.5 px] / (scale × cap ratio) (hinting draws cap heights up to +1 px); exactly one integer inside → snap (`snapped: true`), else 0.5. Example: 12 px text at @3x has a 26 px cap height → 12.29 → 12.
 - `--platform web`: CSS px units (only `unit` values change; `*_pt` key names then hold px), status bar `not applicable`, touch minimum 44 (WCAG 2.5.5), label "mobile web". Examples are regenerated as web.
 - Ink at @2x: colour read on the eroded stroke core (≥ 15 px, else previous rule): LIGHT @2x ΔE max 3.18 → 0.00.
+- (L2) Bench vs Primer uses only bench/primer: colours (6 roles × 2 modes, ΔE2000 < 2), spacing values against the --base-size scale (±1 px), border width (±0.5 px). Font sizes and radii are "not benchmarked": the --base-text-size-* primitives and radius tokens are not in the local files, and no value is taken from memory. Result: colours 11/12, spacing 5/5. The one FAIL (dark bgColor-muted) is a role-assignment miss: the measured dark surface #010409 is Primer --bgColor-inset, and #151B23 was measured as surface_3.
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L2: docs/BENCH.md — colours 11/12 PASS, spacing 5/5 PASS, 5 not benchmarked.
 
 - L1: 119 tests green (2 skipped); docs/ACCURACY.md all PASS (LIGHT @2x colour fixed); 4 examples regenerated as `--platform web`, reproducible from ocr.json.
 
