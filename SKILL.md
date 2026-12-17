@@ -6,7 +6,7 @@ license: MIT
 
 # app-design-md
 
-Turn screenshots of an app into a measured design system. Every number in the output comes from
+Turn screenshots of an app into a measured design system. Every measured number in the output comes from
 pixels and carries its provenance (file, pixel box, occurrences, confidence). Anything that could
 not be measured is written `not measured` — never invented.
 
@@ -24,7 +24,9 @@ Not for: identifying the font family (pixels cannot do that reliably), motion, s
 pip install -r requirements.txt      # pillow, numpy, opencv-python-headless, rapidocr-onnxruntime
 ```
 
-Video input needs `ffmpeg` (found on PATH, through `APP_DESIGN_MD_FFMPEG`, or falls back to OpenCV).
+Run every command from the skill's root folder (the one holding this file), so that
+`python -m app_design_md` finds the package. Video input uses `ffmpeg` when it is available
+(PATH or `APP_DESIGN_MD_FFMPEG`); without it, OpenCV extracts the frames.
 
 ## Run
 
@@ -35,7 +37,8 @@ python -m app_design_md preview design/acme          # rebuild preview.html only
 ```
 
 Options: `--platform ios|android` (default ios; sets pt vs dp and the assumed font), `--scale 3`
-to force the pixel ratio when screenshots were resized. Prefer 3–8 uncropped full screens,
+to force the pixel ratio when screenshots were resized, `--note "..."` to record where the
+captures come from (shown under the DESIGN.md title). Prefer 3–8 uncropped full screens,
 light and dark if both exist. The scale is detected from the capture width (1170 px → @3x, 390 pt).
 
 Outputs in `--out`: `tokens.json` (single source of truth), `DESIGN.md` (same 9 sections as

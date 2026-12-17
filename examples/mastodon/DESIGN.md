@@ -1,6 +1,8 @@
 # Design System of Mastodon (iOS) — measured
 
-> Every value below was measured on the screenshots listed in Provenance; nothing is guessed. Values marked *not measured* could not be measured.
+> **Source:** Mobile website (logged out), not the native iOS app
+
+> Every value below was measured on the screenshots listed in Provenance. Roles (background, accent, text…) and the Do's and Don'ts are inferred from those measurements. Values marked *not measured* could not be measured.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -119,7 +121,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 - Status bar height: *not measured* (no status bar in the capture (e.g. web page))
 - Navigation bar height: *not measured* (no full-width hairline or bar region in the top quarter)
-- Tab bar height: 59 pt (content height 25 pt) — 1 occurrence · 1/3 screens · confidence 0.8 · e.g. `mastodon_profile.png` @ x=0 y=2355 w=1170 h=177
+- Bottom bar height: 59 pt (content height 25 pt) — 1 occurrence · 1/3 screens · confidence 0.8 · e.g. `mastodon_profile.png` @ x=0 y=2355 w=1170 h=177
 
 ### Lists
 
@@ -163,7 +165,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ### Do
 
-- Do use `#47309C` for primary actions (accent on 3/3 screens)
+- Do use `#47309C` as the accent color (most repeated chromatic color, on 3/3 screens)
 - Do use `#FFFFFF` as the screen background
 - Do use `#21212C` for primary text
 - Do use `#64646B` for secondary text
@@ -174,7 +176,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 ### Don't
 
 - Don't introduce corner radii outside 16, 20 pt
-- Don't use colors outside the 28 measured palette entries
+- Don't add base colors beyond the role colors `#FFFFFF`, `#21212C`, `#64646B`, `#47309C`, `#E2DFF7`
 - Don't use type sizes outside the measured scale: 18.5, 16, 15.5, 14.5, 13.5, 12.5, 8 pt
 
 ## 8. Responsive Behavior
@@ -211,7 +213,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of Mastodon (iOS). Background `#FFFFFF`. Primary actions use `#47309C`. Body text 16 pt, color `#21212C`, weight 400. Horizontal margin 16.5 pt. Corner radii: 16, 20 pt. Card padding not measured.
+> Build a screen in the measured style of Mastodon (iOS). Background `#FFFFFF`. Accent color `#47309C`. Body text 16 pt, color `#21212C`, weight 400. Horizontal margin 16.5 pt. Corner radii: 16, 20 pt. Card padding not measured.
 
 ### Iteration Guide
 

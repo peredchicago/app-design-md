@@ -351,8 +351,12 @@ def render_design_md(t):
     N = t.n
     a("# Design System of %s (%s) — measured" % (t.app, t.platform_label))
     a("")
-    a("> Every value below was measured on the screenshots listed in Provenance; nothing is "
-      "guessed. Values marked *not measured* could not be measured.")
+    if t.raw.get("note"):
+        a("> **Source:** %s" % t.raw["note"])
+        a("")
+    a("> Every value below was measured on the screenshots listed in Provenance. Roles (background, "
+      "accent, text…) and the Do's and Don'ts are inferred from those measurements. Values marked "
+      "*not measured* could not be measured.")
     a("")
 
     # 1 ------------------------------------------------------------------
@@ -539,7 +543,7 @@ def render_design_md(t):
     a("")
     for key, label in (("status_bar_height", "Status bar height"),
                        ("nav_bar_height", "Navigation bar height"),
-                       ("tab_bar_height", "Tab bar height")):
+                       ("tab_bar_height", "Bottom bar height")):
         m = t.sp_get(key)
         v = vs(m)
         extra = []
@@ -611,7 +615,7 @@ def render_design_md(t):
     a("")
     do, dont = [], []
     if acc:
-        do.append("Do use `%s` for primary actions (accent on %s/%s screens)" % (
+        do.append("Do use `%s` as the accent color (most repeated chromatic color, on %s/%s screens)" % (
             acc, acc_m.get("screens", "?"), N))
     if bg:
         do.append("Do use `%s` as the screen background" % bg)
@@ -634,7 +638,15 @@ def render_design_md(t):
         do.append("Do use only the measured corner radii: %s pt" % ", ".join(rv))
         dont.append("Don't introduce corner radii outside %s pt" % ", ".join(rv))
     if t.palette:
-        dont.append("Don't use colors outside the %d measured palette entries" % len(t.palette))
+        role_hex = []
+        for r in ("background", "surface", "surface_2", "text_primary", "text_secondary", "accent",
+                  "separator"):
+            h = hexval(t.role(r))
+            if h and h not in role_hex:
+                role_hex.append(h)
+        if role_hex:
+            dont.append("Don't add base colors beyond the role colors %s" % ", ".join(
+                "`%s`" % h for h in role_hex))
     if sz:
         dont.append("Don't use type sizes outside the measured scale: %s pt" % ", ".join(sz))
     if g:
@@ -701,7 +713,7 @@ def render_design_md(t):
     a("")
     bits = ["Build a screen in the measured style of %s (%s)." % (t.app, t.platform_label)]
     bits.append("Background %s." % ("`%s`" % bg if bg else NM))
-    bits.append("Primary actions use %s." % ("`%s`" % acc if acc else NM))
+    bits.append("Accent color %s." % ("`%s`" % acc if acc else NM))
     tp = hexval(t.role("text_primary"))
     if body:
         bits.append("Body text %s%s, weight %s." % (

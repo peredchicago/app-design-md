@@ -9,9 +9,9 @@ Mesure le système de design d'une appli mobile à partir de captures / vidéo. 
 - [x] J3 Typographie (OCR, tailles, échelle, graisse, interlignage)
 - [x] J4 Espacements, rayons, barres, grille
 - [x] J5 Vidéo + tokens.json + 4 gabarits DESIGN*.md
-- [ ] J6 preview.html + docs/index.html + docs/img/
+- [x] J6 preview.html + docs/index.html + docs/img/
 - [x] J7 3-5 applis réelles dans examples/ + COMPARAISON.md
-- [ ] J8 SKILL.md, README, LICENSE, relecture finale
+- [x] J8 SKILL.md, README, LICENSE, relecture finale
 
 ## Contrat d'architecture (source de vérité pour les sous-agents)
 
@@ -56,9 +56,19 @@ Police : `{"value": "SF Pro", "status": "assumed", "reason": "…"}`.
 - Taille de texte = hauteur de capitale mesurée / ratio de hauteur de capitale de la police supposée (SF Pro 0,705 ; Roboto 0,711) ; x-height (0,526 / 0,528) si la ligne n'a pas de capitale ni de chiffre.
 - Échelle : iOS → on cherche @3x puis @2x donnant une largeur en pt connue (320, 375, 390, 393, 402, 414, 428, 430, 440) ; Android → densité donnant une largeur en dp la plus proche de 411 parmi [1.5, 2, 2.625, 2.75, 3, 3.5, 4]. `--scale` force la valeur.
 - Tests de vérité connue : police Segoe UI de Windows (hauteur de capitale 0,700 ≈ SF 0,705).
+- Encre d'une ligne = couleur dominante (mode) des pixels d'encre forte, pas la médiane : sombre ΔE 2,01 → 0,34 ; @2x passe de 2,45 à 3,18 (échec documenté, générateur synthétique gardé tel quel).
+- Dégradés : groupes de régions voisines (union-find) dont l'écart de couleur dépasse 4 × la tolérance ; corrige les cartes @2x prises pour des dégradés.
+- Vidéo : seuil de scène ffmpeg 0,08 (les coupes d'UI blanches ne scorent que 0,11-0,15) ; test de régression.
+- Option `--note` (texte libre recopié dans tokens.json et en tête de DESIGN.md) : les exemples portent « Mobile website (logged out), not the native iOS app ».
+- La barre basse pleine largeur s'affiche « Bottom bar height » (rien ne prouve qu'elle contient des onglets) ; la clé `tab_bar_height` reste dans tokens.json.
+- DESIGN.md : rôles et Do/Don't marqués « inférés » ; le Don't couleur se limite aux couleurs de rôle.
+- LICENSE : MIT pour le code et les documents ; captures `examples/*/screens/` et `docs/img/` exclues (contenu de tiers).
+- COMPARAISON / README : la colonne de référence s'appelle « Reference » (le dépôt de référence se dit rétro-ingénié, on ne peut pas affirmer qu'il devine).
 
 ## Journal
 
 - J1-J5 : 82 tests verts (vérité connue PNG + JPEG q80 + sombre + photo/dégradé). Conseil d'un relecteur appliqué (fusion RGB, capitales seulement, aire de coin pour les rayons).
 - Durcissement sur vraies captures : pas de barre d'état sur le web, barres plausibles, rayons hors bords, texte d'illustration écarté (fond dans la boîte OCR), familles de graisse, rôles texte sur fond neutre + `on_accent`, contrôle capitale / x-height.
 - J7 : GitHub (4 écrans dont sombre), Airbnb (2), Mastodon (3), Spotify (3), captures web mobiles via CDP (émulation iPhone réelle). COMPARAISON.md vérifiées par `scripts/pixel_probe.py` (indépendant de l'analyseur).
+- J6 : preview.html autonome (pastilles cliquables, cadres de provenance, échelle typographique, repères d'espacement), docs/index.html, captures docs/img/.
+- J8 : SKILL.md, README, LICENSE, rapport de précision ; relecture finale par le conseiller → corrections de formulation (sources, inférences, licence) ; exemples régénérés.

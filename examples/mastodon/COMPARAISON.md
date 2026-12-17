@@ -1,14 +1,14 @@
-# Mastodon — guessed vs measured
+# Mastodon — reference vs measured
 
 Reference: [`awesome-ios-design-md/design-md/social/mastodon/DESIGN.md`](https://github.com/Meliwat/awesome-ios-design-md/blob/main/design-md/social/mastodon/DESIGN.md)
-(AI-written, values guessed). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the three
+(reverse-engineered reference file). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the three
 screenshots in [`SOURCES.md`](SOURCES.md) (mastodon.social web interface).
 
 **Caveat:** we measured the mobile **website**; the reference describes the native iOS app. A gap means
-the guess is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
+the reference value is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
 the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordinates in px of the 1170×2532 capture).
 
-| Token | Reference (guessed) | Measured here | Pixel check | ΔE2000 |
+| Token | Reference | Measured here | Pixel check | ΔE2000 |
 |---|---|---|---|---|
 | Primary button fill | `#6364FF` "Mastodon Purple" (l. 25) | `#705DD6` | "Sign up" `mastodon_explore.png` box 800,2400 180×20 = `#705DD6` (99 %); "Follow" `mastodon_profile.png` box 200,2235 = `#705DD6` | **6.3** |
 | Active tab indicator | `#6364FF` (l. 25, "active tab") | `#47309C` | `mastodon_explore.png` box 137,483 116×9 = `#47309C` (98 %) | **20.4** |
@@ -20,5 +20,8 @@ the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordin
 
 Reading: the live web interface uses a violet family (`#705DD6` buttons, `#47309C` indicators, lavender
 dividers `#E2DFF7`) and a blue-black text `#21212C`, not the pure black and blue-gray values of the reference.
+
+No measured color is within ΔE 4 of `#6364FF`: the closest, `#5F57F0` (ΔE 4.6), comes from the
+profile banner illustration (`mastodon_profile.png` box 0,156 405×56), not from a UI control.
 
 Not compared: dark mode (not captured), tab bar (the web page shows a sign-up bar, not a tab bar).

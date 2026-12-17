@@ -1,15 +1,15 @@
-# GitHub — guessed vs measured
+# GitHub — reference vs measured
 
 Reference: [`awesome-ios-design-md/design-md/misc/github/DESIGN.md`](https://github.com/Meliwat/awesome-ios-design-md/blob/main/design-md/misc/github/DESIGN.md)
-(AI-written, values guessed). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the four
+(reverse-engineered reference file). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the four
 screenshots in [`SOURCES.md`](SOURCES.md).
 
 **Caveat:** we measured the mobile **website**; the reference describes the native iOS app. A gap means
-the guess is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
+the reference value is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
 the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py), independently of the analyzer
 (coordinates in px of the 1170×2532 capture).
 
-| Token | Reference (guessed) | Measured here | Pixel check | ΔE2000 |
+| Token | Reference | Measured here | Pixel check | ΔE2000 |
 |---|---|---|---|---|
 | Text secondary (light) | `#656D76` (l. 50) | `#59636E` | `github_explore.png` ink @ 231,1651 = `#59636E` | **4.0** |
 | Text primary (dark) | `#E6EDF3` (l. 49) | `#F0F6FC` | `github_repo_dark.png` ink @ 78,930 = `#F0F6FC` | **2.0** |

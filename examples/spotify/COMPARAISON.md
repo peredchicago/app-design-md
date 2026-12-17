@@ -1,14 +1,14 @@
-# Spotify — guessed vs measured
+# Spotify — reference vs measured
 
 Reference: [`awesome-ios-design-md/design-md/music/spotify/DESIGN.md`](https://github.com/Meliwat/awesome-ios-design-md/blob/main/design-md/music/spotify/DESIGN.md)
-(AI-written, values guessed). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the three
+(reverse-engineered reference file). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the three
 screenshots in [`SOURCES.md`](SOURCES.md) (open.spotify.com, logged out).
 
 **Caveat:** we measured the mobile **website**; the reference describes the native iOS app. A gap means
-the guess is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
+the reference value is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
 the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordinates in px of the 1170×2532 capture).
 
-| Token | Reference (guessed) | Measured here | Pixel check | ΔE2000 / gap |
+| Token | Reference | Measured here | Pixel check | ΔE2000 / gap |
 |---|---|---|---|---|
 | Brand green (CTA fill) | `#1DB954` (l. 24) | `#1ED760` | "Try 3 months for €0" `spotify_home.png` box 97,666 442×96 = `#1ED760` (84 %) | **7.7** |
 | Track-artist line size | 15 pt "Body" (l. 73) | ≈ 13 pt | `spotify_playlist.png` capital "J" of "Justice…": ink rows 866–893 = 28 px = 9.3 pt cap height → 13.2 pt at SF Pro's 0.705 cap ratio (12.4–13.3 pt for any cap ratio 0.70–0.75) | **≈ −2 pt** |

@@ -12,13 +12,14 @@ confidence. What cannot be measured is written `not measured`.
 
 It is a Python CLI and an [Agent Skill](SKILL.md). Local, free, no network, no API key.
 
-## Guessed vs measured
+## Reference vs measured
 
-AI-written design files guess. Here is what four of them say, next to what the pixels say
+Hand-written design files give values without saying where they were read. Here is what four
+files of awesome-ios-design-md say, next to what the pixels say
 (mobile websites, captured logged-out; every "measured" value re-read on the pixel at the cited
 coordinates, ΔE2000 ≥ 2 only):
 
-| App | Token | awesome-ios-design-md (guessed) | Measured | Where (px, 1170×2532) | ΔE2000 |
+| App | Token | awesome-ios-design-md | Measured | Where (px, 1170×2532) | ΔE2000 |
 |---|---|---|---|---|---|
 | GitHub | Muted text | `#656D76` | `#59636E` | `github_explore.png` 231,1651 | 4.0 |
 | GitHub | Link, dark mode | `#2F81F7` | `#4493F8` | `github_repo_dark.png` 131,1108 | 5.8 |
@@ -33,7 +34,7 @@ coordinates, ΔE2000 ≥ 2 only):
 
 Matches are reported too (GitHub `#0969DA`, `#F6F8FA`, `#1F2328`, 14 pt body, 16 pt margin;
 Spotify `#121212`, `#B3B3B3`…). Caveat: these are the **mobile websites**, the reference files
-describe the native apps; a gap means the guess is wrong *or* the web differs from the app.
+describe the native apps; a gap means the reference value is wrong *or* the web differs from the app.
 Full tables: [GitHub](examples/github/COMPARAISON.md) · [Airbnb](examples/airbnb/COMPARAISON.md) ·
 [Mastodon](examples/mastodon/COMPARAISON.md) · [Spotify](examples/spotify/COMPARAISON.md).
 
@@ -46,8 +47,9 @@ then open `/docs/`).
 
 ## Install
 
+From a clone of this repository, at its root:
+
 ```bash
-git clone <this repo> app-design-md && cd app-design-md
 python -m venv .venv && .venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
 ```
 
@@ -63,6 +65,8 @@ python -m app_design_md preview design/acme
 ```
 
 - `--platform ios|android`: units (pt / dp) and the assumed system font (SF Pro / Roboto).
+- `--note "Mobile website, logged out"`: free text recorded in `tokens.json` and shown under the
+  DESIGN.md title (where the captures come from).
 - `--scale 3`: force the pixel ratio if screenshots were resized. Otherwise it is detected from the
   width (1170 px → @3x = 390 pt; 1080 px Android → 2.625 = 411 dp).
 - Videos: key frames are taken at scene changes (ffmpeg `scene` filter, frame picked once the screen
@@ -118,7 +122,7 @@ darker (`#85858A` for `#8E8E93`).
 Test suite (`python -m pytest -q`), last run:
 
 ```
-86 passed, 2 skipped in 47.40s
+86 passed, 2 skipped in 46.79s
 ```
 
 ## Limits
@@ -135,6 +139,9 @@ Test suite (`python -m pytest -q`), last run:
   moved by ΔE 1.5, body text by 2.3 and 1 px hairlines by 3.9. Use screenshots for exact colors.
 - The text-edge fallback for margins includes the first glyph's side bearing (≈ 1–2 pt).
 - The demo captures are public mobile websites, not the native apps.
+- Roles (accent, text, surface…) and the Do's and Don'ts are inferred from position and repetition,
+  not measured. On Mastodon the accent role went to the link and tab color `#47309C`; the button
+  fill `#705DD6` is listed in the palette as *Other*.
 
 ## Repository
 
@@ -144,6 +151,7 @@ Test suite (`python -m pytest -q`), last run:
 
 ## License
 
-MIT, see [LICENSE](LICENSE). App names, logos and screenshots in `examples/` belong to their
-respective owners; they are included only to document the measurements. This project is not
+MIT for the code and documents, see [LICENSE](LICENSE). The screenshots in `examples/*/screens/`
+and the images in `docs/img/` are excluded: app names, logos, pages and user content in them belong
+to their respective owners and are included only to document the measurements. This project is not
 affiliated with any of them or with awesome-ios-design-md.

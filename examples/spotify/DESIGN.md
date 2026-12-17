@@ -1,6 +1,8 @@
 # Design System of Spotify (iOS) — measured
 
-> Every value below was measured on the screenshots listed in Provenance; nothing is guessed. Values marked *not measured* could not be measured.
+> **Source:** Mobile website (logged out), not the native iOS app
+
+> Every value below was measured on the screenshots listed in Provenance. Roles (background, accent, text…) and the Do's and Don'ts are inferred from those measurements. Values marked *not measured* could not be measured.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -201,7 +203,7 @@ The roles above were measured on dark screens.
 
 - Status bar height: *not measured* (no status bar in the capture (e.g. web page))
 - Navigation bar height: 56 pt — 2 occurrences · 2/3 screens · confidence 0.5 · e.g. `spotify_home.png` @ x=0 y=0 w=1170 h=168
-- Tab bar height: *not measured* (no full-width hairline or bar region in the bottom 20 %)
+- Bottom bar height: *not measured* (no full-width hairline or bar region in the bottom 20 %)
 
 ### Lists
 
@@ -251,7 +253,7 @@ The roles above were measured on dark screens.
 
 ### Do
 
-- Do use `#1ED760` for primary actions (accent on 2/3 screens)
+- Do use `#1ED760` as the accent color (most repeated chromatic color, on 2/3 screens)
 - Do use `#121212` as the screen background
 - Do use `#FFFFFF` for primary text
 - Do use `#939393` for secondary text
@@ -262,7 +264,7 @@ The roles above were measured on dark screens.
 ### Don't
 
 - Don't introduce corner radii outside 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt
-- Don't use colors outside the 100 measured palette entries
+- Don't add base colors beyond the role colors `#121212`, `#2A2A2A`, `#1F1F1F`, `#FFFFFF`, `#939393`, `#1ED760`
 - Don't use type sizes outside the measured scale: 24, 20, 18, 16.5, 13, 11.5 pt
 
 ## 8. Responsive Behavior
@@ -299,7 +301,7 @@ The roles above were measured on dark screens.
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of Spotify (iOS). Background `#121212`. Primary actions use `#1ED760`. Body text 13 pt, color `#FFFFFF`, weight 500. Horizontal margin 16 pt. Corner radii: 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt. Card padding 9 pt.
+> Build a screen in the measured style of Spotify (iOS). Background `#121212`. Accent color `#1ED760`. Body text 13 pt, color `#FFFFFF`, weight 500. Horizontal margin 16 pt. Corner radii: 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt. Card padding 9 pt.
 
 ### Iteration Guide
 

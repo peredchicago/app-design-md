@@ -1,6 +1,8 @@
 # Design System of GitHub (iOS) — measured
 
-> Every value below was measured on the screenshots listed in Provenance; nothing is guessed. Values marked *not measured* could not be measured.
+> **Source:** Mobile website (logged out), not the native iOS app
+
+> Every value below was measured on the screenshots listed in Provenance. Roles (background, accent, text…) and the Do's and Don'ts are inferred from those measurements. Values marked *not measured* could not be measured.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -136,7 +138,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 - Status bar height: *not measured* (no status bar in the capture (e.g. web page))
 - Navigation bar height: 52 pt — 1 occurrence · 1/4 screens · confidence 0.6 · e.g. `github_repo_dark.png` @ x=0 y=0 w=1170 h=159
-- Tab bar height: *not measured* (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)
+- Bottom bar height: *not measured* (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)
 
 ### Lists
 
@@ -184,7 +186,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 ### Do
 
-- Do use `#0969DA` for primary actions (accent on 3/4 screens)
+- Do use `#0969DA` as the accent color (most repeated chromatic color, on 3/4 screens)
 - Do use `#FFFFFF` as the screen background
 - Do use `#1F2328` for primary text
 - Do use `#59636E` for secondary text
@@ -195,7 +197,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 ### Don't
 
 - Don't introduce corner radii outside 6.5, 9.5, 11.5, 13, 14.5, 19 pt
-- Don't use colors outside the 33 measured palette entries
+- Don't add base colors beyond the role colors `#FFFFFF`, `#F6F8FA`, `#000000`, `#1F2328`, `#59636E`, `#0969DA`, `#D1D9E0`
 - Don't use type sizes outside the measured scale: 18, 16, 14, 12.5, 11.5, 10.5 pt
 
 ## 8. Responsive Behavior
@@ -234,7 +236,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of GitHub (iOS). Background `#FFFFFF`. Primary actions use `#0969DA`. Body text 14 pt, color `#1F2328`, weight 400. Horizontal margin 16 pt. Corner radii: 6.5, 9.5, 11.5, 13, 14.5, 19 pt. Card padding 16.5 pt.
+> Build a screen in the measured style of GitHub (iOS). Background `#FFFFFF`. Accent color `#0969DA`. Body text 14 pt, color `#1F2328`, weight 400. Horizontal margin 16 pt. Corner radii: 6.5, 9.5, 11.5, 13, 14.5, 19 pt. Card padding 16.5 pt.
 
 ### Iteration Guide
 

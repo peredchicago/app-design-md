@@ -12,5 +12,5 @@ user agent (iOS 17.5). Script: [`scripts/capture_web.py`](../../scripts/capture_
 | `screens/github_explore.png` | <https://github.com/explore> | 2026-12-17 02:47 UTC | - |
 | `screens/github_repo_dark.png` | <https://github.com/pallets/flask> | 2026-12-17 02:47 UTC | `prefers-color-scheme: dark` emulated |
 
-The pages were not modified (no injected CSS or script) apart from the clicks listed above.
+The pages were not modified (no injected CSS or script, no click).
 GitHub is a trademark of its owner; the screenshots are included only to document the measurements.

@@ -1,6 +1,8 @@
 # Design System of Airbnb (iOS) — measured
 
-> Every value below was measured on the screenshots listed in Provenance; nothing is guessed. Values marked *not measured* could not be measured.
+> **Source:** Mobile website (logged out), not the native iOS app
+
+> Every value below was measured on the screenshots listed in Provenance. Roles (background, accent, text…) and the Do's and Don'ts are inferred from those measurements. Values marked *not measured* could not be measured.
 
 ## 1. Visual Theme & Atmosphere
 
@@ -263,7 +265,7 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 
 - Status bar height: *not measured* (no status bar in the capture (e.g. web page))
 - Navigation bar height: 72 pt — 1 occurrence · 1/2 screens · confidence 0.6 · e.g. `airbnb_home.png` @ x=0 y=0 w=1170 h=219
-- Tab bar height: 65 pt (content height 31 pt) — 1 occurrence · 1/2 screens · confidence 0.8 · e.g. `airbnb_home.png` @ x=0 y=2337 w=1170 h=195
+- Bottom bar height: 65 pt (content height 31 pt) — 1 occurrence · 1/2 screens · confidence 0.8 · e.g. `airbnb_home.png` @ x=0 y=2337 w=1170 h=195
 
 ### Lists
 
@@ -308,7 +310,7 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 
 ### Do
 
-- Do use `#DA1249` for primary actions (accent on 2/2 screens)
+- Do use `#DA1249` as the accent color (most repeated chromatic color, on 2/2 screens)
 - Do use `#FFFFFF` as the screen background
 - Do use `#222222` for primary text
 - Do use `#6C6C6C` for secondary text
@@ -320,7 +322,7 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 ### Don't
 
 - Don't introduce corner radii outside 7, 10, 14 pt
-- Don't use colors outside the 166 measured palette entries
+- Don't add base colors beyond the role colors `#FFFFFF`, `#222222`, `#6C6C6C`, `#DA1249`, `#DCDCDC`
 - Don't use type sizes outside the measured scale: 18, 16.5, 14.5, 14, 13.5, 12.5, 11, 10 pt
 - Don't use spacing values off the 4 pt grid
 
@@ -354,7 +356,7 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of Airbnb (iOS). Background `#FFFFFF`. Primary actions use `#DA1249`. Body text 14 pt, color `#222222`, weight 400. Horizontal margin 28.5 pt. Corner radii: 7, 10, 14 pt. Card padding 11.5 pt.
+> Build a screen in the measured style of Airbnb (iOS). Background `#FFFFFF`. Accent color `#DA1249`. Body text 14 pt, color `#222222`, weight 400. Horizontal margin 28.5 pt. Corner radii: 7, 10, 14 pt. Card padding 11.5 pt.
 
 ### Iteration Guide
 

@@ -82,7 +82,7 @@ def _fmt(x):
     return str(int(round(x))) if abs(x - round(x)) < 1e-9 else ("%.2f" % x).rstrip("0").rstrip(".")
 
 
-def analyze(inputs, name, platform, out_dir, scale=None) -> dict:
+def analyze(inputs, name, platform, out_dir, scale=None, note=None) -> dict:
     out_dir = Path(out_dir)
     screens_dir = out_dir / "screens"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -115,6 +115,7 @@ def analyze(inputs, name, platform, out_dir, scale=None) -> dict:
 
     tokens = {
         "app": name,
+        **({"note": note} if note else {}),
         "platform": platform,
         "generator": "app-design-md %s" % __version__,
         "screens": [{

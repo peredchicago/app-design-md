@@ -35,6 +35,8 @@ def build_parser():
                    help="output folder (default: ./design-out/<name>)")
     a.add_argument("--scale", type=float, default=None,
                    help="force the pixel density (e.g. 3 for @3x) instead of detecting it")
+    a.add_argument("--note", default=None,
+                   help='source note printed under the title, e.g. "Mobile website, not the native app"')
     v = sub.add_parser("preview", help="(re)write preview.html for an output folder")
     v.add_argument("folder", help="output folder produced by analyze")
     return p
@@ -63,7 +65,7 @@ def main(argv=None) -> int:
         from . import pipeline
         out = args.out or str(Path("design-out") / args.name)
         try:
-            pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale)
+            pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale, note=args.note)
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 1

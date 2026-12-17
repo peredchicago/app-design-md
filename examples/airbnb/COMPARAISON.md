@@ -1,14 +1,14 @@
-# Airbnb — guessed vs measured
+# Airbnb — reference vs measured
 
 Reference: [`awesome-ios-design-md/design-md/travel/airbnb/DESIGN.md`](https://github.com/Meliwat/awesome-ios-design-md/blob/main/design-md/travel/airbnb/DESIGN.md)
-(AI-written, values guessed). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the two
+(reverse-engineered reference file). Measured: [`DESIGN.md`](DESIGN.md) / [`tokens.json`](tokens.json) from the two
 screenshots in [`SOURCES.md`](SOURCES.md).
 
 **Caveat:** we measured the mobile **website**; the reference describes the native iOS app. A gap means
-the guess is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
+the reference value is wrong *or* the web differs from the app. Every value in the "Measured" column was re-read on
 the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordinates in px of the 1170×2532 capture).
 
-| Token | Reference (guessed) | Measured here | Pixel check | ΔE2000 |
+| Token | Reference | Measured here | Pixel check | ΔE2000 |
 |---|---|---|---|---|
 | Brand / active tab | `#FF385C` "Primary Coral" (l. 26) | `#DA1249` | `airbnb_home.png` active "Explore" icon @ 336,2380 and label @ 351,2470 = `#DA1249` | **10.2** |
 | Text primary | `#484848` "Hof" (l. 43) | `#222222` | `airbnb_home.png` "Weekend getaways near you" ink @ 197,677 = `#222222` | **12.3** |

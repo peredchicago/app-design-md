@@ -199,6 +199,8 @@ def _fmt(v):
 
 
 def _human(key):
+    if key == "tab_bar_height":  # a full-width bottom band; it is not proven to hold tabs
+        return "Bottom bar height"
     return key.replace("_", " ").capitalize()
 
 

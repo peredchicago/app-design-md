@@ -11,5 +11,5 @@ user agent (iOS 17.5). Script: [`scripts/capture_web.py`](../../scripts/capture_
 | `screens/mastodon_profile.png` | <https://mastodon.social/@Mastodon> | 2026-12-17 02:47 UTC | - |
 | `screens/mastodon_tags.png` | <https://mastodon.social/explore/tags> | 2026-12-17 02:47 UTC | - |
 
-The pages were not modified (no injected CSS or script) apart from the clicks listed above.
+The pages were not modified (no injected CSS or script, no click).
 Mastodon is a trademark of its owner; the screenshots are included only to document the measurements.
