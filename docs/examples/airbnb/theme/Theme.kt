@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -86,6 +87,8 @@ object Dimens {
     val bottomBarHeight = 65.dp // 1 occurrence · 1/2 screens · airbnb_home.png @0,2337 1170x195
     // grid: not measured (fewer than 3 distinct spacing values to detect a grid)
 }
+
+// Shadows: fewer than two opposite sides free
 
 // Components measured on the screenshots (only measured members exist; the rest are comments).
 object AppComponents {

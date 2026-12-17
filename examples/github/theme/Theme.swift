@@ -131,5 +131,7 @@ enum AppTheme {
     }
 }
 
+// Shadows: no falloff around surfaces
+
 // Usage:
 //   Text("Title").font(AppTheme.Fonts.title2).foregroundStyle(AppTheme.Colors.textPrimary)

@@ -12,6 +12,7 @@ from .components import analyze_components
 from .regions import segment
 from .render import render_all
 from .screens import load_screens
+from .shadows import analyze_shadows
 from .spacing import analyze_spacing
 from .typography import analyze_typography, font_metrics, read_text, ui_lines
 from .video import extract_keyframes
@@ -130,6 +131,7 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
     typography = analyze_typography(screens, lines_by_screen, metrics)
     spacing = analyze_spacing(screens, lines_by_screen)
     components = analyze_components(screens, lines_by_screen, typography, colors)
+    shadows = analyze_shadows(screens, lines_by_screen)
     contrast = contrast_pairs(screens, lines_by_screen)
 
     tokens = {
@@ -153,6 +155,7 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
         "typography": typography,
         "spacing": spacing,
         "components": components,
+        "shadows": shadows,
         "contrast": contrast,
     }
 

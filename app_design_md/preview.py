@@ -374,6 +374,28 @@ def _spacing_html(t, reg, total, screens):
     return "<ul>%s</ul>" % "".join(rows), nm
 
 
+def _depth_html(t, reg, total):
+    sh = t.get("shadows")
+    levels = [l for l in ((sh or {}).get("levels") or []) if isinstance(l, dict)] if isinstance(sh, dict) else []
+    if not levels:
+        why = (sh.get("reason") or sh.get("status")) if isinstance(sh, dict) else None
+        return "", [("Shadows", why or "not measured by this version")]
+    rows = []
+    for l in levels:
+        parts = []
+        for lab, key in (("blur", "blur"), ("spread", "spread"), ("x", "offset_x"), ("y", "offset_y")):
+            v = _num(l.get(key))
+            parts.append("%s %s" % (lab, "%s %s" % (_fmt(v), (l[key].get("unit") or "pt")) if v is not None
+                                    else "not measured"))
+        o = _num(l.get("opacity"))
+        parts.append("opacity %s" % (_fmt(o) if o is not None else "not measured"))
+        txt = " · ".join(parts)
+        label = "Shadow %s" % l.get("name", "")
+        k = reg.add("shadow:%s" % l.get("name", "?"), label, txt, _sources(l))
+        rows.append(_button(k, "", label, txt, _meta(l, total)))
+    return "<ul>%s</ul>" % "".join(rows), []
+
+
 def write_preview(out_dir) -> Path:
     out_dir = Path(out_dir)
     t = _read(out_dir)
@@ -383,7 +405,8 @@ def write_preview(out_dir) -> Path:
     colors, nm1 = _colors_html(t, reg, total, screens)
     types, nm2 = _type_html(t, reg, total)
     spacing, nm3 = _spacing_html(t, reg, total, screens)
-    nm = nm1 + nm2 + nm3
+    depth, nm4 = _depth_html(t, reg, total)
+    nm = nm1 + nm2 + nm3 + nm4
 
     first = screens[0] if screens else {"file": "", "path": "", "w": 1, "h": 1, "scale": 1,
                                         "mode": "light"}
@@ -429,6 +452,7 @@ def write_preview(out_dir) -> Path:
 <h2>Colors</h2>%(colors)s
 <h2>Type scale</h2>%(types)s
 <h2>Spacing &amp; shape</h2>%(spacing)s
+%(depth)s
 %(nm)s
 </div>
 </main>
@@ -437,7 +461,7 @@ def write_preview(out_dir) -> Path:
         "links": "".join("<li><a href=\"%s\">%s</a></li>" % (E(f, quote=True), E(f)) for f in links),
         "src": E(first["path"], quote=True), "alt": E(first["file"] + " screenshot", quote=True),
         "w": first["w"], "h": first["h"], "thumbs": thumbs, "colors": colors, "types": types,
-        "spacing": spacing, "nm": nm_html}
+        "spacing": spacing, "depth": "<h2>Depth</h2>" + depth if depth else "", "nm": nm_html}
     page = ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s design tokens</title><style>%s%s</style></head>\n<body style=\"--ar:%.4f\">\n%s\n"

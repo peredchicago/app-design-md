@@ -116,6 +116,7 @@ class _Shape:
     r_px: float = None
     kind: str = None
     ncorners: int = 0
+    refined: bool = False   # edges re-measured on the coverage map (sub-pixel)
 
     @property
     def w(self):
@@ -332,6 +333,7 @@ def _build_ctx(screen, lines):
             s = _Shape(c.file, float(x), float(y), float(x + w), float(y + h), r)
         else:
             s = _Shape(c.file, info["x0"], info["y0"], info["x1"], info["y1"], r)
+            s.refined = True
             if info["r"] is not None:
                 s.r_px, s.ncorners = info["r"], info["n"]
         if s.x0 <= edge and s.x1 >= c.W - edge:

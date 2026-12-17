@@ -174,9 +174,9 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ## 6. Depth & Elevation
 
-- Shadows: *not measured* — v0.1 does not measure shadows or motion.
-- Elevation: *not measured* — v0.1 does not measure shadows or motion.
-- Motion: *not measured* — v0.1 does not measure shadows or motion.
+- Shadows: *not measured* — fewer than two opposite sides free (5 surfaces checked)
+- Elevation: *not measured* — fewer than two opposite sides free
+- Motion: *not measured* — this version does not measure motion.
 
 ## 7. Do's and Don'ts
 

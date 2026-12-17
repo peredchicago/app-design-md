@@ -61,6 +61,8 @@ export const radii = {
   pill: 9999, // 9999 means capsule (fully rounded), not a measured size · 5 occurrences · 3/3 screens · mastodon_explore.png @777,2397 225x96
 } as const;
 
+// Shadows: not measured (fewer than two opposite sides free)
+
 // Components measured on the screenshots (only measured members are present).
 // Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
 export const components = {

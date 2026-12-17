@@ -417,8 +417,10 @@ def screens_table(t):
 
 
 def not_measured_note(t):
-    return ("Not measured in v0.1: letter spacing, shadows, elevation, motion, icon sets, "
-            "component names, Dynamic Type behaviour.")
+    sh = t.raw.get("shadows")
+    done = isinstance(sh, dict) and bool(sh.get("levels"))
+    return ("Not measured in v0.1: letter spacing, %smotion, icon sets, "
+            "component names, Dynamic Type behaviour." % ("" if done else "shadows, elevation, "))
 
 
 # ----------------------------------------------------------------------------- DESIGN.md
@@ -748,9 +750,40 @@ def render_design_md(t):
     # 6 ------------------------------------------------------------------
     a("## 6. Depth & Elevation")
     a("")
-    a("- Shadows: *%s* — v0.1 does not measure shadows or motion." % NM)
-    a("- Elevation: *%s* — v0.1 does not measure shadows or motion." % NM)
-    a("- Motion: *%s* — v0.1 does not measure shadows or motion." % NM)
+    sh = t.raw.get("shadows")
+    levels = [l for l in ((sh or {}).get("levels") or []) if isinstance(l, dict)] if isinstance(sh, dict) else []
+    if levels:
+        a("| Level | Blur | Spread | X | Y | Opacity | Colour | Surfaces | Confidence | Fit R² |")
+        a("|---|---|---|---|---|---|---|---|---|---|")
+        for l in levels:
+            a("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                cell(l.get("name", "?")), cell(vs(l.get("blur"), t.unit) or NM),
+                cell(vs(l.get("spread"), t.unit) or NM), cell(vs(l.get("offset_x"), t.unit) or NM),
+                cell(vs(l.get("offset_y"), t.unit) or NM),
+                fmt(num(l.get("opacity"))) if num(l.get("opacity")) is not None else NM,
+                "`%s`" % hexval(l.get("color")) if hexval(l.get("color")) else NM,
+                fmt(l["occurrences"]) if num(l.get("occurrences")) is not None else NM,
+                fmt(l["confidence"]) if num(l.get("confidence")) is not None else NM,
+                fmt(l["fit_r2"]) if num(l.get("fit_r2")) is not None else NM))
+        a("")
+        a("- Method: falloff outside surface edges fitted with a CSS box-shadow model: Gaussian, "
+          "σ = blur / 2; uncertainty = spread across surfaces.")
+        a("- Opacity and colour are not separable from pixels: colour is black with the opacity that "
+          "reproduces the darkening (a chromatic shadow reports the least-opaque colour that does).")
+        a("- Not checked: bars (nav/tab), surfaces on a background other than the page, surfaces the "
+          "same colour as the page.")
+        rej = sh.get("rejected") or {}
+        a("- %s surfaces checked%s." % (
+            fmt(sh["checked"]) if num(sh.get("checked")) is not None else NM,
+            "; rejected: " + ", ".join("%s ×%s" % (k, fmt(v)) for k, v in rej.items()) if rej else ""))
+        a("- Elevation: %s." % ("levels above (ordered by blur)" if len(levels) >= 2 else "one level"))
+    else:
+        why = ((sh or {}).get("reason") or "not measured by this version") if isinstance(sh, dict) or sh is None \
+            else "not measured by this version"
+        chk = sh.get("checked") if isinstance(sh, dict) else None
+        a("- Shadows: *%s* — %s%s" % (NM, why, " (%s surfaces checked)" % fmt(chk) if num(chk) is not None else ""))
+        a("- Elevation: *%s* — %s" % (NM, why))
+    a("- Motion: *%s* — this version does not measure motion." % NM)
     a("")
 
     # 7 ------------------------------------------------------------------

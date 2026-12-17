@@ -24,6 +24,11 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 - [x] L7 Hygiene + CI
 - [x] L8 Presentation: README, docs/ site, images
 
+## v0.3 lots
+
+- [x] A Shadows (elevation) measured from pixels, known-truth tests, every output
+- [ ] B Fidelity score (`fidelity` command)
+
 ## Architecture contract
 
 Package `app_design_md/`:
@@ -105,7 +110,18 @@ L1 (reliability), reviewed by an advisor before building:
 - (L8, review) CI: synthetic known-truth tests skip only off Windows (on Windows a missing Segoe UI font fails), skips listed with `-rs`. Linux CI therefore covers replay from ocr.json, codegen, audit, CLI, render and docs, not measurement accuracy.
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
+### v0.3
+- (A) Shadow model = CSS `box-shadow` composited in 8-bit sRGB: outside a straight edge the darkening is `A·Φ((e − d)/σ)`, σ = blur / 2, with e = spread ± offset per side. σ and A are shared by the four sides, e is fitted per side (grid search + coordinate descent, numpy only, Φ from Abramowitz–Stegun 7.1.26). Spread/x come from left+right, spread/y from top+bottom; a missing pair makes that offset *not measured*, never 0. With both pairs, the two spreads must agree.
+- (A) Only refined surfaces from `spacing._build_ctx` are checked (fill ≠ page background, not cut by the screen edge). The profile skips the 1 px anti-alias ring and stops at text, hairlines, photos, the screen edge, or half-way to another surface (it may cast its own shadow). Other segmentation regions are not obstacles: a soft shadow ring is segmented into rings.
+- (A) Rejection gates, each counted in `shadows.rejected`: σ < 1 pt (border, hairline), σ at the grid top, R² < 0.95, peak darkening < max(merge tolerance, 4 × residual), negative darkening beyond noise (ringing, halo), sides disagree, < 2 opposite sides free, side shorter than 2.5 σ beyond each sample end, far background ≠ page background. A level needs ≥ 2 agreeing surfaces (blur ±2 pt, opacity ±0.06, spread ±1.5 pt, offsets ±1 pt).
+- (A) Colour vs opacity: only their product is visible. Black with the least-squares opacity is reported; a chromatic darkening reports the least-opaque colour that reproduces it.
+- (A) Synthetic truths draw shadows with `cv2.GaussianBlur` (true Gaussian): Pillow's GaussianBlur is a box approximation about 3 % wider with light tails, which biased opacity by 10 %.
+- (A) Unmeasured or incomplete levels (e.g. x offset not measured) are comments in every theme file. SwiftUI radius = blur / 2, RN `shadowRadius` = blur / 2; Compose `Modifier.shadow(elevation)` is Material's light model and is not emitted as an equivalent.
+- (A) Weakest row: spread on `light c` JPEG q80 (spread −4, blur 24) is 1.5 pt off for a ±1.5 pt tolerance — blur, spread and opacity trade off along one valley under JPEG noise.
+
 ## Log
+
+- A: shadows measured (app_design_md/shadows.py), outputs in tokens.json, DESIGN.md §6, 6 theme files, preview, specimen; accuracy 90/90 PASS; the 4 examples: no measurable shadow (github 33 surfaces checked, spotify 17, airbnb 7, mastodon 5).
 
 - L8: README + SKILL rewritten (a5ca783), docs site (bc1fa21), review fixes (68de685); 205 tests green, 6 skipped.
 

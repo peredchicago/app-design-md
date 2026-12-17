@@ -212,7 +212,44 @@ def build(tokens):
     model["pill"] = pill
     model["radii_observed"] = observed
     model["components"], model["components_observed"] = _components(tokens, primary, n, styles)
+    model["shadows"], model["shadows_missing"] = _shadows(tokens.get("shadows"), unit)
     return model
+
+
+def _shadows(sh, unit="pt"):
+    """(levels, missing reason). A level is `complete` only when blur, spread, x, y, opacity and
+    colour are all measured; the others are comments in the code."""
+    if not isinstance(sh, dict):
+        return [], "not measured by this version"
+    if not isinstance(sh.get("levels"), list) or not sh["levels"]:
+        return [], str(sh.get("reason") or "not measured")
+    out = []
+    for i, lv in enumerate(sh["levels"], 1):
+        e = {"name": camel(lv.get("name") or "level%d" % i), "blur": num(lv.get("blur")),
+             "spread": num(lv.get("spread")), "x": num(lv.get("offset_x")), "y": num(lv.get("offset_y")),
+             "opacity": num(lv.get("opacity")), "color": _hexv(lv.get("color"))}
+        e["complete"] = all(e[k] is not None for k in ("blur", "spread", "x", "y", "opacity", "color"))
+        txt = " / ".join(b for b in (
+            "%s surfaces" % lv["occurrences"] if lv.get("occurrences") is not None else "",
+            "%s screens" % lv["screens"] if lv.get("screens") is not None else "") if b)
+        if num(lv.get("confidence")) is not None:
+            txt += ", conf %s" % fmt(lv["confidence"])
+        if num(lv.get("fit_r2")) is not None:
+            txt += ", fit R2 %s" % fmt(lv["fit_r2"])
+        why = ["%s %s" % (lab, missing(lv.get(k))) for k, lab, got in (
+            ("blur", "blur", e["blur"]), ("spread", "spread", e["spread"]), ("offset_x", "x", e["x"]),
+            ("offset_y", "y", e["y"]), ("opacity", "opacity", e["opacity"]),
+            ("color", "colour", e["color"])) if got is None]
+        e["note"] = txt.strip(", ") + ("; " + "; ".join(why) if why else "")
+        e["parts"] = ", ".join(
+            [("%s %s %s" % (lab, fmt(v), unit)) for lab, v in (
+                ("blur", e["blur"]), ("spread", e["spread"]), ("x", e["x"]), ("y", e["y"])) if v is not None]
+            + (["opacity %s" % fmt(e["opacity"])] if e["opacity"] is not None else [])
+            + (["colour %s" % e["color"]] if e["color"] else [])) or "nothing"
+        e["reasons"] = "; ".join(w for w in why)
+        e["sources"] = [s for s in (lv.get("sources") or []) if isinstance(s, dict)]
+        out.append(e)
+    return out, None
 
 
 def _radius_key(c):
@@ -293,6 +330,7 @@ def _components(tokens, primary, n, styles):
             "padding_note": None if num(c.get("padding_horizontal")) is not None else missing(c.get("padding_horizontal")),
             "label": None, "paired": twin is not None,
             "confirmed": bool(c.get("confirmed")), "note": note(c, n) + twin_note,
+            "sources": [s for s in (c.get("sources") or []) if isinstance(s, dict)],
         }
         if twin is not None and _hexv(twin.get("fill")):
             entry["fill"][other_mode] = _hexv(twin.get("fill"))

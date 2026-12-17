@@ -205,9 +205,9 @@ Observations (not rules: fewer than 2 shapes or confidence below 0.8):
 
 ## 6. Depth & Elevation
 
-- Shadows: *not measured* — v0.1 does not measure shadows or motion.
-- Elevation: *not measured* — v0.1 does not measure shadows or motion.
-- Motion: *not measured* — v0.1 does not measure shadows or motion.
+- Shadows: *not measured* — fewer than two opposite sides free (7 surfaces checked)
+- Elevation: *not measured* — fewer than two opposite sides free
+- Motion: *not measured* — this version does not measure motion.
 
 ## 7. Do's and Don'ts
 

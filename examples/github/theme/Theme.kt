@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -105,6 +106,8 @@ object Dimens {
     // bottomBarHeight: not measured (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)
     val grid = 8.dp // 24 occurrences · 4/4 screens · github_explore.png @46,1907 1078x388
 }
+
+// Shadows: no falloff around surfaces
 
 // Components measured on the screenshots (only measured members exist; the rest are comments).
 object AppComponents {

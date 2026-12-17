@@ -59,6 +59,7 @@ module.exports = {
       borderRadius: {
         pill: "9999px", // 9999px means capsule (fully rounded) · 5 occurrences · 3/3 screens · mastodon_explore.png @777,2397 225x96
       },
+      // boxShadow: not measured (fewer than two opposite sides free)
     },
   },
 };

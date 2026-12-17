@@ -59,6 +59,8 @@
   /* observed, not confirmed (not a token): 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98) */
   /* observed, not confirmed (not a token): 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343) */
 
+  /* Shadows: not measured (no falloff around surfaces) */
+
   /* Components measured on the screenshots (only measured members are defined). */
   /* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
   --tonal-chip-bg: #DDF4FF;

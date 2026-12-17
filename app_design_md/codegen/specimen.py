@@ -7,6 +7,7 @@ import html
 
 from ..preview import BASE_CSS
 from .model import fmt
+from .web import _shadow_css
 
 E = html.escape
 NM = "not measured"
@@ -78,6 +79,20 @@ if(m&&document.querySelector('.mode-btn[data-mode="'+m+'"]'))set(m);
 }
 })();
 """
+
+
+def _iou(a, b):
+    try:
+        ax, ay, aw, ah = a["box"]
+        bx, by, bw, bh = b["box"]
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+    iw = min(ax + aw, bx + bw) - max(ax, bx)
+    ih = min(ay + ah, by + bh) - max(ay, by)
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    inter = iw * ih
+    return inter / (aw * ah + bw * bh - inter)
 
 
 def _slug(s):
@@ -252,6 +267,20 @@ class _Spec:
         return '<div class="field"><span class="cmp %s" style="width:100%%;justify-content:flex-start" title="%s">Search</span></div>' % (
             cls, E(title, quote=True))
 
+    def shadow_for(self, comp=None):
+        """(css box-shadow, level name) of a complete measured level: the one whose sources overlap
+        the component's (same file, box IoU > 0.5), else the first complete one; (None, None) if none."""
+        done = [s for s in self.m.get("shadows") or [] if s.get("complete")]
+        if not done:
+            return None, None
+        best = done[0]
+        for s in done:
+            if comp and any(_iou(a, b) > 0.5 for a in s.get("sources") or [] for b in comp.get("sources") or []
+                            if a.get("file") == b.get("file")):
+                best = s
+                break
+        return _shadow_css(best), best["name"]
+
     def cards(self):
         found = self.comps("card")
         out = []
@@ -260,6 +289,10 @@ class _Spec:
             cls, title = self.comp_css(i, c)
             pad = self.num("card_padding", "--card-pad", "card padding")
             style = "" if pad is not None else "padding:0"
+            sh, lvl = self.shadow_for(c)
+            if sh:
+                style += (";" if style else "") + "box-shadow:" + sh
+                title += " · shadow %s" % lvl
             body = ('<div class="t1" style="%s">Title</div><div class="t2" style="%s">Secondary text</div>' % (
                 E(self.style_css(self.style("headline", "body")), quote=True),
                 E(self.style_css(self.style("subheadline", "footnote", pick="min")), quote=True)))
@@ -285,8 +318,11 @@ class _Spec:
                 % (
                     E(self.style_css(self.style("headline", "body")), quote=True),
                     E(self.style_css(self.style("subheadline", "footnote", pick="min")), quote=True)))
-        card = '<div class="card" style="border-radius:%spx" title="%s">%s</div>' % (
-            fmt(r), E(title, quote=True), body)
+        sh, lvl = self.shadow_for()
+        if sh:
+            title += " · shadow %s" % lvl
+        card = '<div class="card" style="border-radius:%spx%s" title="%s">%s</div>' % (
+            fmt(r), ";box-shadow:" + sh if sh else "", E(title, quote=True), body)
         return card + '<div class="cap2">composed from tokens (inferred)</div>' + card
 
     def rows(self):

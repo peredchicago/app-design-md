@@ -64,6 +64,7 @@ module.exports = {
         // observed, not confirmed (not a token): 14.5 px (1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276)
         // observed, not confirmed (not a token): 19 px (1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276)
       },
+      // boxShadow: not measured (no falloff around surfaces)
     },
   },
 };

@@ -17,7 +17,7 @@ not be measured is written `not measured` — never invented.
 - The user wants to check an existing DESIGN.md, theme or token file (for example one written by an AI)
   against the real app: `audit FILE --against DIR`.
 
-Not for: identifying the font family (pixels cannot do that reliably), motion, shadows, or flows.
+Not for: identifying the font family (pixels cannot do that reliably), motion, or flows. Shadows are measured only when two or more surfaces show the same clean falloff.
 
 ## Setup (once)
 
@@ -79,7 +79,7 @@ running the command you may:
 - Colors with transparency (iOS secondary labels, materials) are reported as observed on their
   background. Gradients and photos are deliberately ignored.
 - Status bar height is inferred from the device size when a status bar is visible; it is not measurable.
-- Shadows, blur, motion, haptics, letter spacing and states not visible on the screenshots are not measured.
+- Background blur, motion, haptics, letter spacing and states not visible on the screenshots are not measured.
 - On synthetic ground truth the tool meets ΔE < 2, ±1 pt text, ±1 pt spacing, ±2 pt radii at @3x
   and @2x (PNG, JPEG q80, dark); see `docs/ACCURACY.md` for the real report.
 - Component kinds, colour roles and light/dark pairings are inferred from shape and use, and are

@@ -81,6 +81,8 @@ export const radii = {
   // observed, not confirmed (not a token): 19 px (1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276)
 } as const;
 
+// Shadows: not measured (no falloff around surfaces)
+
 // Components measured on the screenshots (only measured members are present).
 // Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
 export const components = {

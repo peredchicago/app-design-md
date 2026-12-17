@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -102,6 +103,8 @@ object Dimens {
     val bottomBarHeight = 59.dp // 1 occurrence · 1/3 screens · mastodon_profile.png @0,2355 1170x177
     val grid = 8.dp // 43 occurrences · 3/3 screens · mastodon_profile.png @48,1028 595x44
 }
+
+// Shadows: fewer than two opposite sides free
 
 // Components measured on the screenshots (only measured members exist; the rest are comments).
 object AppComponents {

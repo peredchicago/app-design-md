@@ -58,6 +58,7 @@ module.exports = {
         // observed, not confirmed (not a token): 10 px (1 occurrence · 1/2 screens · airbnb_home.png @84,48 120x120)
         // observed, not confirmed (not a token): pill (3 occurrences · 1/2 screens · airbnb_home.png @885,69 240x78)
       },
+      // boxShadow: not measured (fewer than two opposite sides free)
     },
   },
 };

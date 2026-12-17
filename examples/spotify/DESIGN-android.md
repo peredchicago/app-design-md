@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -110,6 +111,8 @@ object Dimens {
     // bottomBarHeight: not measured (no full-width hairline or bar region in the bottom 20 %)
     // grid: not measured (fewer than 3 distinct spacing values to detect a grid)
 }
+
+// Shadows: no falloff around surfaces
 
 // Components measured on the screenshots (only measured members exist; the rest are comments).
 object AppComponents {

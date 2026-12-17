@@ -179,6 +179,28 @@ def _comp_unmeasured(c):
     return out
 
 
+def _shadows(model):
+    return model.get("shadows") or []
+
+
+def _shadow_why(model):
+    return _c(model.get("shadows_missing")) or "not measured"
+
+
+def _rgb(hx):
+    return tuple(int(hx[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _shadow_css(s):
+    """CSS box-shadow: x y blur spread rgba(...) (opacity with 2 decimals)."""
+    return "%spx %spx %spx %spx rgba(%d, %d, %d, %.2f)" % (
+        fmt(s["x"]), fmt(s["y"]), fmt(s["blur"]), fmt(s["spread"]), *_rgb(s["color"]), s["opacity"])
+
+
+def _shadow_partial(s):
+    return "not measured completely. Measured: %s. %s" % (_c(s.get("parts")), _c(s.get("reasons")))
+
+
 # ---------------------------------------------------------------- theme.ts
 def render_ts(model):
     modes = _modes(model)
@@ -234,6 +256,21 @@ def render_ts(model):
     for o in _observed(model):
         L.append("  // observed, not confirmed (not a token): %s" % _c(o))
     L += ["} as const;", ""]
+    if _shadows(model):
+        L.append("// shadow* = iOS (shadowRadius = blur / 2); boxShadow = RN 0.76+ New Architecture; "
+                 "Android `elevation` is Material's light model, not equivalent.")
+        L.append("export const shadows = {")
+        for s in _shadows(model):
+            if not s["complete"]:
+                L.append("  // %s: %s" % (s["name"], _shadow_partial(s)))
+                continue
+            L.append("  %s: { shadowColor: %s, shadowOffset: { width: %s, height: %s }, shadowOpacity: %s, "
+                     "shadowRadius: %s, boxShadow: %s }, // %s" % (
+                         _key(s["name"]), _q(s["color"]), fmt(s["x"]), fmt(s["y"]), fmt(s["opacity"]),
+                         fmt(s["blur"] / 2.0), _q(_shadow_css(s)), _c(s.get("note"))))
+        L += ["} as const;", ""]
+    else:
+        L += ["// Shadows: not measured (%s)" % _shadow_why(model), ""]
     if _comps(model) or _comps_obs(model):
         L.append("// Components measured on the screenshots (only measured members are present).")
         L.append("// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).")
@@ -268,6 +305,8 @@ def render_ts(model):
         L.append("  return {")
         L.append("    colors: %s.colors," % ref)
     L += ["    typography,", "    spacing,", "    radii,"]
+    if _shadows(model):
+        L.append("    shadows,")
     if _comps(model) or _comps_obs(model):
         L.append("    components,")
     L += ["  };", "}", ""]
@@ -332,6 +371,16 @@ def render_css(model):
             _kebab(model["pill"]["name"]), PILL_PX, _c(model["pill"].get("note"))))
     for o in _observed(model):
         L.append("  /* observed, not confirmed (not a token): %s */" % _c(o))
+    L.append("")
+    if _shadows(model):
+        for s in _shadows(model):
+            v = "--shadow-" + _kebab(s["name"])
+            if s["complete"]:
+                L.append("  %s: %s; /* %s */" % (v, _shadow_css(s), _c(s.get("note"))))
+            else:
+                L.append("  /* %s: %s */" % (v, _shadow_partial(s)))
+    else:
+        L.append("  /* Shadows: not measured (%s) */" % _shadow_why(model))
     L += _css_comp_vars(model, base, both, "root")
     L += ["}", ""]
     if both:
@@ -511,7 +560,18 @@ def render_tailwind(model):
             _key(model["pill"]["name"]), PILL_PX, _c(model["pill"].get("note"))))
     for o in _observed(model):
         L.append("        // observed, not confirmed (not a token): %s" % _c(o))
-    L += ["      },", "    },", "  },", "};", ""]
+    L.append("      },")
+    if _shadows(model):
+        L.append("      boxShadow: {")
+        for s in _shadows(model):
+            if s["complete"]:
+                L.append("        %s: %s, // %s" % (_key(s["name"]), _q(_shadow_css(s)), _c(s.get("note"))))
+            else:
+                L.append("        // %s: %s" % (s["name"], _shadow_partial(s)))
+        L.append("      },")
+    else:
+        L.append("      // boxShadow: not measured (%s)" % _shadow_why(model))
+    L += ["    },", "  },", "};", ""]
     return "\n".join(L)
 
 
@@ -561,6 +621,19 @@ def render_dtcg(model):
         radius[model["pill"]["name"]] = {
             "$type": "dimension", "$value": "%dpx" % PILL_PX,
             "$description": "9999px means capsule (fully rounded) · " + _c(model["pill"].get("note"))}
+    shadow = {}
+    for s in _shadows(model):
+        if s["complete"]:
+            shadow[s["name"]] = {
+                "$type": "shadow",
+                "$value": {"color": "%s%02X" % (s["color"], int(round(min(1.0, max(0.0, s["opacity"])) * 255))),
+                           "offsetX": "%spx" % fmt(s["x"]), "offsetY": "%spx" % fmt(s["y"]),
+                           "blur": "%spx" % fmt(s["blur"]), "spread": "%spx" % fmt(s["spread"])},
+                "$description": _c(s.get("note"))}
+        else:
+            unmeasured.append("shadow.%s (%s)" % (s["name"], _shadow_partial(s)))
+    if not _shadows(model):
+        unmeasured.append("shadow (%s)" % _shadow_why(model))
     comp = {}
     for c in _comps(model):
         g = {}
@@ -592,6 +665,8 @@ def render_dtcg(model):
         "typography": typo,
         "dimension": {"spacing": spacing, "radius": radius},
     }
+    if shadow:
+        doc["shadow"] = shadow
     if comp:
         doc["component"] = comp
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"

@@ -38,8 +38,8 @@ Python ≥ 3.10. Screen recordings work too (`.mov`, `.mp4`; ffmpeg is used when
 | File | What it is |
 |---|---|
 | `tokens.json` | Every measured value with its source box, occurrences and confidence |
-| `theme/Theme.swift` | SwiftUI: adaptive colours, fonts, spacing, radii, button styles |
-| `theme/Theme.kt` | Jetpack Compose: light/dark colour schemes, typography, shapes, components |
+| `theme/Theme.swift` | SwiftUI: adaptive colours, fonts, spacing, radii, shadows, button styles |
+| `theme/Theme.kt` | Jetpack Compose: light/dark colour schemes, typography, shapes, shadows, components |
 | `theme/theme.ts` | React Native / Expo: light + dark themes and `useTheme()` |
 | `theme/tokens.css`, `tailwind.preset.js`, `tokens.dtcg.json` | Web: CSS variables (`prefers-color-scheme`), Tailwind / NativeWind preset, W3C design tokens |
 | `DESIGN.md` | The spec in 9 sections, with a WCAG contrast table and component specs |
@@ -124,9 +124,15 @@ app-design-md audit their-DESIGN.md --against design-out/Acme     # writes AUDIT
   only when most measured values sit on it.
 - **Components**: whole shapes with one text row become buttons, chips or fields; fill, border,
   radius, height, padding and label are measured; the dark twin is matched on the dark screens.
+- **Shadows**: the falloff just outside each surface edge is fitted with a CSS `box-shadow` model
+  (Gaussian, σ = blur / 2) to get blur, spread, x/y offset and opacity, with the fit residual and
+  the boxes used. A level is reported only when two or more surfaces agree; hairlines, gradients,
+  photo edges and JPEG ringing are rejected with a reason.
 
-On synthetic screens drawn from known tokens (PNG, JPEG q80, dark, @2x) all 40 checks pass:
-colours under ΔE2000 2, sizes within 1 pt, radii within 2 pt ([report](docs/ACCURACY.md)).
+On synthetic screens drawn from known tokens (PNG, JPEG q80, dark, @2x) all 90 checks pass:
+colours under ΔE2000 2, sizes within 1 pt, radii within 2 pt, shadow blur within 2 pt, offsets
+within 1 pt, opacity within 0.05, and no shadow found on screens without one
+([report](docs/ACCURACY.md)).
 
 ## Limits
 
@@ -135,7 +141,11 @@ colours under ΔE2000 2, sizes within 1 pt, radii within 2 pt ([report](docs/ACC
 - Weight is an estimate: regular vs bold is reliable, neighbours less, below 12 pt weak.
 - Roles, component kinds and dark-mode pairings are inferred, not measured, and labelled so.
 - Translucent bars over photos are rejected with the photo (Spotify's web tab bar is not measured).
-- Shadows, blur, motion, letter spacing and pressed states are not measured.
+- Shadows are measured only around surfaces whose fill differs from the page background, on the
+  page background itself, with two opposite sides free; bars (nav, tab) are not checked. Opacity
+  and colour cannot be separated from pixels: the colour is reported black with the opacity that
+  reproduces the darkening. None of the four examples shows a measurable shadow.
+- Background blur, motion, letter spacing and pressed states are not measured.
 - Video is lossy: on an H.264 recording the accent moved by ΔE 1.5 and hairlines by 3.9. Prefer
   screenshots for exact colours.
 - `Theme.swift` and `Theme.kt` are covered by golden and bracket-balance tests; Swift is parsed by

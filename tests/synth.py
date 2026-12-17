@@ -1,8 +1,10 @@
 """Synthetic screens with KNOWN ground truth (all coordinates in points)."""
 import copy
+import math
 import os
 import sys
 
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -28,6 +30,52 @@ def _font(weight, px):
     return ImageFont.truetype(FONTS.get(weight, FONTS[400]), int(round(px)))
 
 
+def _gauss(a, sig):
+    """Exact Gaussian blur (sigma in supersampled px) of a smooth mask. Pillow's GaussianBlur is a
+    box-blur approximation (sigma ~3% wider, lighter tails), which biases a shadow-fit truth: blur
+    at output resolution with a true (4 sigma) kernel, then bilinear upsample."""
+    if sig <= 0:
+        return a.astype(np.float64)
+    h, w = a.shape
+    small = cv2.resize(a, (w // SS, h // SS), interpolation=cv2.INTER_AREA)
+    s = sig / SS
+    k = 2 * int(math.ceil(4 * s)) + 1
+    small = cv2.GaussianBlur(small, (k, k), s, borderType=cv2.BORDER_CONSTANT)
+    return cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float64)
+
+
+def _draw_card(big, d, c, S):
+    """A card with an optional CSS box-shadow (all pt); `S` = supersampled px per pt.
+    Shadow = card box grown by spread, shifted by (x, y), radius max(0, radius + spread),
+    Gaussian blur sigma = blur / 2, composited under the card."""
+    sh = c.get("shadow")
+    if sh:
+        sig = sh["blur"] / 2.0 * S
+        sp = sh.get("spread", 0)
+        ox, oy = sh.get("x", 0), sh.get("y", 0)
+        bx0, by0 = (c["x"] + ox - sp) * S, (c["y"] + oy - sp) * S
+        bx1, by1 = (c["x"] + c["w"] + ox + sp) * S - 1, (c["y"] + c["h"] + oy + sp) * S - 1
+        m = int(math.ceil(4 * sig + (abs(ox) + abs(oy) + abs(sp)) * S)) + 2
+        cx0 = max(0, int(min(c["x"] * S, bx0)) - m) // SS * SS      # crop aligned on the SS grid
+        cy0 = max(0, int(min(c["y"] * S, by0)) - m) // SS * SS
+        cx1 = min(big.width, -(-(int(max((c["x"] + c["w"]) * S, bx1)) + m) // SS) * SS)
+        cy1 = min(big.height, -(-(int(max((c["y"] + c["h"]) * S, by1)) + m) // SS) * SS)
+        mask = Image.new("L", (cx1 - cx0, cy1 - cy0), 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (bx0 - cx0, by0 - cy0, bx1 - cx0, by1 - cy0),
+            radius=max(0.0, c.get("radius", 0) + sp) * S, fill=255)
+        mk = _gauss(np.asarray(mask, np.float32) / 255.0, sig)[:, :, None] * sh.get("alpha", 0.25)
+        region = np.asarray(big.crop((cx0, cy0, cx1, cy1)), np.float64)
+        col = np.array(_hex(sh.get("color", "#000000")), np.float64)
+        out = region * (1 - mk) + col * mk
+        big.paste(Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), "RGB"), (cx0, cy0))
+    x0, y0 = c["x"] * S, c["y"] * S
+    x1, y1 = (c["x"] + c["w"]) * S - 1, (c["y"] + c["h"]) * S - 1
+    b = c.get("border")
+    kw = {"outline": _hex(b["color"]), "width": int(round(b["width_pt"] * S))} if b else {}
+    d.rounded_rectangle((x0, y0, x1, y1), radius=c.get("radius", 0) * S, fill=_hex(c["color"]), **kw)
+
+
 def make_screen(spec):
     sc = spec.get("scale", 3)
     wpt = spec.get("width", 390)
@@ -36,6 +84,16 @@ def make_screen(spec):
     big = Image.new("RGB", (wpt * S, hpt * S), _hex(spec.get("bg", "#FFFFFF")))
     d = ImageDraw.Draw(big)
 
+    bgg = spec.get("bg_gradient")
+    if bgg:
+        c1 = np.array(_hex(bgg["c1"]), dtype=np.float64)
+        c2 = np.array(_hex(bgg["c2"]), dtype=np.float64)
+        t = np.linspace(0, 1, hpt * S)[:, None, None]
+        arr = np.repeat(c1 * (1 - t) + c2 * t, wpt * S, axis=1)
+        big.paste(Image.fromarray(np.clip(arr + 0.5, 0, 255).astype(np.uint8), "RGB"), (0, 0))
+        d = ImageDraw.Draw(big)
+    for c in spec.get("cards", []):
+        _draw_card(big, d, c, S)
     for r in spec.get("rects", []):
         x0, y0 = r["x"] * S, r["y"] * S
         x1, y1 = (r["x"] + r["w"]) * S - 1, (r["y"] + r["h"]) * S - 1
@@ -184,3 +242,70 @@ def _photo_spec():
 
 
 TRUTH_PHOTO = _photo_spec()
+
+
+# ---------------------------------------------------------------- CSS box-shadow truths
+# Three equal cards (one wide, two side by side) with >= 40 pt free around them.
+def _shadow_cards(color, shadow=None, border=None, radius=12):
+    boxes = [(40, 120, 310, 140), (40, 330, 125, 150), (225, 330, 125, 150)]
+    out = []
+    for x, y, w, h in boxes:
+        c = {"x": x, "y": y, "w": w, "h": h, "radius": radius, "color": color}
+        if shadow:
+            c["shadow"] = dict(shadow)
+        if border:
+            c["border"] = dict(border)
+        out.append(c)
+    return out
+
+
+def _sh(x, y, blur, spread, alpha, color="#000000"):
+    return {"x": x, "y": y, "blur": blur, "spread": spread, "alpha": alpha, "color": color}
+
+
+def _exp(sh):
+    return {"blur": sh["blur"], "spread": sh["spread"], "x": sh["x"], "y": sh["y"], "alpha": sh["alpha"]}
+
+
+def _shadow_spec(bg, card, shadow=None, border=None, **extra):
+    s = {"scale": 3, "width": 390, "height": 844, "bg": bg, "status_bar": True,
+         "cards": _shadow_cards(card, shadow, border)}
+    s.update(extra)
+    return s
+
+
+_LA, _LB, _LC = _sh(0, 4, 12, 0, 0.20), _sh(0, 2, 6, 0, 0.25), _sh(2, 8, 24, -4, 0.15)
+_DK, _S1, _S2 = _sh(0, 6, 16, 0, 0.6), _sh(0, 2, 6, 0, 0.25), _sh(0, 10, 30, 0, 0.18)
+
+
+def _two_levels():
+    s = _shadow_spec("#F2F2F7", "#FFFFFF")
+    # wide and short: the 30 pt blur needs >= 150 pt of straight edge (top / bottom sides); the
+    # big-blur cards keep >= 120 pt above and below so that their shadow reaches the page colour
+    pos = [(70, _S2), (270, _S1), (420, _S1), (620, _S2)]
+    s["cards"] = [{"x": 40, "y": y, "w": 310, "h": 80, "radius": 12, "color": "#FFFFFF",
+                   "shadow": dict(sh)} for y, sh in pos]
+    return s
+
+
+SHADOW_LIGHT_A = _shadow_spec("#F2F2F7", "#FFFFFF", _LA)
+SHADOW_LIGHT_B = _shadow_spec("#F2F2F7", "#FFFFFF", _LB)
+SHADOW_LIGHT_C = _shadow_spec("#F2F2F7", "#FFFFFF", _LC)
+SHADOW_DARK = _shadow_spec("#1C1C1E", "#2C2C2E", _DK, status_fg="#FFFFFF")
+SHADOW_TWO_LEVELS = _two_levels()
+NO_SHADOW_PLAIN = _shadow_spec("#F2F2F7", "#FFFFFF")
+NO_SHADOW_BORDER = _shadow_spec("#F2F2F7", "#FFFFFF", border={"color": "#C6C6C8", "width_pt": 1})
+NO_SHADOW_GRADIENT = _shadow_spec("#F2F2F7", "#FFFFFF",
+                                  bg_gradient={"c1": "#F2F2F7", "c2": "#D0D0D8"})
+
+# name -> (spec, expected): expected = {"blur","spread","x","y","alpha"}, a list of them, or None
+SHADOW_TRUTHS = {
+    "light_a": (SHADOW_LIGHT_A, _exp(_LA)),
+    "light_b": (SHADOW_LIGHT_B, _exp(_LB)),
+    "light_c": (SHADOW_LIGHT_C, _exp(_LC)),
+    "dark": (SHADOW_DARK, _exp(_DK)),
+    "two_levels": (SHADOW_TWO_LEVELS, [_exp(_S1), _exp(_S2)]),
+    "none_plain": (NO_SHADOW_PLAIN, None),
+    "none_border": (NO_SHADOW_BORDER, None),
+    "none_gradient": (NO_SHADOW_GRADIENT, None),
+}

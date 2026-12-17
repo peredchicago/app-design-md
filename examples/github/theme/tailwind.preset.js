@@ -58,6 +58,7 @@ module.exports = {
         // observed, not confirmed (not a token): 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98)
         // observed, not confirmed (not a token): 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343)
       },
+      // boxShadow: not measured (no falloff around surfaces)
     },
   },
 };

@@ -145,6 +145,27 @@ def _components(m):
     return o
 
 
+def _shadows(m):
+    sh = m.get("shadows") or []
+    if not sh:
+        return ["// Shadows: %s" % reason(m.get("shadows_missing") or "not measured"), ""]
+    o = ["// Shadows (measured CSS box-shadow model): radius = blur / 2 (CSS blur is 2σ); "
+         "spread not supported by .shadow", "extension View {"]
+    for s in sh:
+        fn = "appShadow" + s["name"][:1].upper() + s["name"][1:]
+        if not s["complete"]:
+            o.append("    // %s: not applied, incomplete. Measured: %s. %s" % (
+                s["name"], s["parts"], one(s["reasons"])))
+            continue
+        col = "Color.black" if s["color"] == "#000000" else "Color(UIColor(hex: %s))" % hexlit(s["color"])
+        o += ["    func %s() -> some View {" % fn,
+              "        self.shadow(color: %s.opacity(%s), radius: %s, x: %s, y: %s) // %s%s" % (
+                  col, fmt(s["opacity"]), fmt(s["blur"] / 2.0), fmt(s["x"]), fmt(s["y"]), one(s["note"]),
+                  " · spread %s not applied" % fmt(s["spread"]) if abs(s["spread"]) > 1e-9 else ""),
+              "    }"]
+    return o + ["}", ""]
+
+
 def render(m):
     o = header(m)
     o += ["", "import SwiftUI", "import UIKit", ""]
@@ -197,6 +218,7 @@ def render(m):
     o.append("    }")
     o += _components(m)
     o += ["}", ""]
+    o += _shadows(m)
     st = m["text_styles"][0] if m["text_styles"] else None
     tp = next((c for c in m["colors"] if c["role"] == "text_primary" and (c.get("light") or c.get("dark"))), None)
     if st and tp:

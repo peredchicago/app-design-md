@@ -82,5 +82,7 @@ enum AppTheme {
     }
 }
 
+// Shadows: fewer than two opposite sides free
+
 // Usage:
 //   Text("Title").font(AppTheme.Fonts.title3).foregroundStyle(AppTheme.Colors.textPrimary)
