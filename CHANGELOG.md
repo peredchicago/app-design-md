@@ -21,9 +21,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Segoe UI, Arial, Inter) and `--font-ratio` for a font not in the table.
 - `docs/BENCH.md`: the GitHub example benchmarked against Primer's official tokens
   (colours 11/12, spacing 5/5; font sizes and radii not benchmarked).
-- Reproducible examples: each example commits `ocr.json`, and the tests regenerate it identically
-  on every OS.
+- Reproducible examples: each example commits `ocr.json`, and the tests rebuild `tokens.json`
+  from it identically on every OS.
 - Packaging extras: `pip install 'app-design-md[capture]'` (websocket-client) and `[dev]` (pytest).
+- `docs/` GitHub Pages site (landing with the copy loop, the four examples with their theme files,
+  bench and accuracy pages), built by `scripts/build_docs.py`.
+- CI workflow: pytest on Ubuntu and Windows with Python 3.10 and 3.12, accuracy report on Windows.
+- Other-mode component values come from a look-alike seen at least twice, used once, with its
+  source cited; PROMPT.md and the theme code say they are inferred.
 
 ### Changed
 - The SwiftUI, Compose and Expo guides embed the generated theme file verbatim instead of
