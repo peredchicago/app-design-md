@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bench: GitHub example vs Primer (official tokens) - app-design-md</title><meta name="description" content="Bench against official Primer tokens"><style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--ink-2:#5E554C;--rule:#E4DDD3;
+--accent:#B4532A;--accent-wash:rgba(180,83,42,.16);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+::selection{background:var(--accent-wash)}
+.wrap{max-width:1112px;margin:0 auto;padding:32px 24px 96px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink)}
+h1{font-size:28px;line-height:1.2;margin:0}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none}
+
+a:hover{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){a:hover{color:var(--accent)}}
+body{font-size:16px;line-height:1.5}
+.wrap{max-width:1168px;padding:0 24px 80px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.mark{font:22px/1.2 var(--serif);text-decoration:none}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.bar nav a{text-decoration:none;padding:4px 0}
+.bar nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px}
+h1{font-size:clamp(32px,3.4vw,48px);line-height:1.1;margin:24px 0 0;letter-spacing:-.01em}
+h2{font-size:32px;line-height:1.2;margin:96px 0 16px}
+h3{font-size:22px;line-height:1.3;margin:0}
+p,li{max-width:75ch}
+.lede{font-size:18px;line-height:1.5;color:var(--ink-2);margin:12px 0 0;max-width:68ch}
+.cmd{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:0 8px 0 0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;max-width:100%;width:max-content}
+.cmd pre{flex:1 1 auto;min-width:0;margin:0;padding:12px 8px 12px 16px;overflow-x:auto;font:13px/1.6 var(--mono)}
+@media (max-width:560px){.cmd{flex-direction:column;align-items:stretch;padding:0 0 8px}.cmd .cp{align-self:flex-start;margin-left:16px}}
+.cmd code{font:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.cp{flex:none;margin-top:8px;min-width:72px;min-height:32px;padding:4px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:13px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:active{transform:scale(.97)}
+button{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.cp:hover{border-color:var(--ink-2)}}
+.loop{--w:clamp(200px,calc((100vh - 404px) / 2.0000),300px);margin:24px 0 0;display:grid;grid-template-columns:var(--w) minmax(0,1fr) var(--w);gap:32px;align-items:start}
+.loop figure{margin:0;min-width:0}
+.loop figcaption{margin-top:8px;font-size:13px;color:var(--ink-2)}
+.frame{position:relative;width:var(--w);aspect-ratio:1 / 2;border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--surface)}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.bx{fill:var(--accent-wash);fill-opacity:.35;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;transition:opacity 160ms ease-out,fill-opacity 160ms ease-out}
+.tg{position:absolute;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font:600 11px/16px var(--mono);text-align:center;pointer-events:none;transition:opacity 160ms ease-out}
+.frame.has-on .bx,.frame.has-on .tg{opacity:.3}
+.frame.has-on .bx.on{opacity:1;fill-opacity:1}
+.frame.has-on .tg.on{opacity:1}
+.ph iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+.toks{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.toks li{max-width:none;border-bottom:1px solid var(--rule)}
+.tk{display:grid;grid-template-columns:20px 16px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;margin:0;padding:8px;border:0;border-radius:0;background:none;text-align:left}
+.tk.plain{cursor:default}
+.tk .n{font:12px/1 var(--mono);color:var(--ink-2);text-align:right}
+.tk .sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--rule)}
+.tk .nm{overflow-wrap:anywhere}
+.tk .v{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.tk .pv{grid-column:3 / -1;margin-top:2px;font:12px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2);overflow-wrap:anywhere}
+.tk.plain .nm{grid-column:2 / 4}
+@media (hover:hover) and (pointer:fine){button.tk:hover{background:var(--surface)}}
+button.tk:focus-visible{background:var(--surface)}
+.apps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.apps .app{max-width:none;display:grid;grid-template-columns:96px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.app img{display:block;width:96px;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.app p{margin:4px 0 0}
+.app .note,.facts{color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:center;gap:8px;font:12px/1.4 var(--mono)}
+.chips i{width:12px;height:12px;border-radius:3px;border:1px solid var(--rule);display:block}
+.lk{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0;list-style:none}
+.lk li{display:block}
+.lk .lab{color:var(--ink-2)}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 16px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+td.fail{color:var(--accent);font-weight:600}
+table.sm{width:auto;min-width:min(100%,360px)}
+code{font:13px/1.4 var(--mono)}
+.prose h1{margin-top:40px}
+.prose h2{font-size:28px;margin:56px 0 12px}
+.prose h3{font-size:22px;margin:40px 0 8px}
+.prose p,.prose li{margin:12px 0}
+.prose ul,.prose ol{padding-left:24px}
+.prose pre{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.more{margin:16px 0 0}
+footer{margin-top:96px;padding-top:24px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:14px}
+footer p{margin:0;max-width:75ch}
+@media (max-width:860px){
+.loop{--w:min(300px,100%);grid-template-columns:minmax(0,1fr);gap:24px}
+.tk{padding:8px 0}
+h2{margin-top:64px}
+}
+@media (max-width:480px){.apps .app{grid-template-columns:minmax(0,1fr);gap:16px}h2{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap prose"><header class="bar"><a class="mark" href="index.html">app-design-md</a><nav aria-label="Primary"><a href="index.html#examples">Examples</a><a href="bench.html" aria-current="page">Bench</a><a href="accuracy.html">Accuracy</a><a href="https://github.com/peredchicago/app-design-md">Source</a></nav></header><main><h1>Bench: GitHub example vs Primer (official tokens)</h1>
+<p>This compares what the analyzer measured on the GitHub example (examples/github/tokens.json) with GitHub&#x27;s official Primer tokens stored in bench/primer. The screenshots are the public mobile website captured in iPhone emulation (platform web, units CSS px). Tolerances: dE2000 &lt; 2 for colours, within 1 px for spacing (0.5 px for border thickness).</p>
+<p>Colours: 11/12 PASS · Spacing: 5/5 PASS · Not benchmarked: 5</p>
+<h2>Colours (light)</h2>
+<div class="tw"><table><thead><tr><th>Primer token</th><th>Primer hex</th><th>Measured role</th><th>Measured hex</th><th>dE2000</th><th>Verdict</th><th>Nearest measured colour of that mode</th></tr></thead><tbody><tr><td>fgColor-default</td><td>#1F2328</td><td>text_primary</td><td>#1F2328</td><td>0.00</td><td>PASS</td><td>#1F2328 (text_primary) dE 0.00</td></tr><tr><td>fgColor-muted</td><td>#59636E</td><td>text_secondary</td><td>#59636E</td><td>0.00</td><td>PASS</td><td>#59636E (text_secondary) dE 0.00</td></tr><tr><td>fgColor-accent</td><td>#0969DA</td><td>accent</td><td>#0969DA</td><td>0.00</td><td>PASS</td><td>#0969DA (accent) dE 0.00</td></tr><tr><td>bgColor-default</td><td>#FFFFFF</td><td>background</td><td>#FFFFFF</td><td>0.00</td><td>PASS</td><td>#FFFFFF (background) dE 0.00</td></tr><tr><td>bgColor-muted</td><td>#F6F8FA</td><td>surface</td><td>#F6F8FA</td><td>0.00</td><td>PASS</td><td>#F6F8FA (surface) dE 0.00</td></tr><tr><td>borderColor-default</td><td>#D1D9E0</td><td>separator</td><td>#D1D9E0</td><td>0.00</td><td>PASS</td><td>#D1D9E0 (separator) dE 0.00</td></tr></tbody></table></div>
+<h2>Colours (dark)</h2>
+<div class="tw"><table><thead><tr><th>Primer token</th><th>Primer hex</th><th>Measured role</th><th>Measured hex</th><th>dE2000</th><th>Verdict</th><th>Nearest measured colour of that mode</th></tr></thead><tbody><tr><td>fgColor-default</td><td>#F0F6FC</td><td>text_primary</td><td>#F0F6FC</td><td>0.00</td><td>PASS</td><td>#F0F6FC (text_primary) dE 0.00</td></tr><tr><td>fgColor-muted</td><td>#9198A1</td><td>text_secondary</td><td>#9198A1</td><td>0.00</td><td>PASS</td><td>#9198A1 (text_secondary) dE 0.00</td></tr><tr><td>fgColor-accent</td><td>#4493F8</td><td>accent</td><td>#4493F8</td><td>0.00</td><td>PASS</td><td>#4493F8 (accent) dE 0.00</td></tr><tr><td>bgColor-default</td><td>#0D1117</td><td>background</td><td>#0D1117</td><td>0.00</td><td>PASS</td><td>#0D1117 (background) dE 0.00</td></tr><tr><td>bgColor-muted</td><td>#151B23</td><td>surface</td><td>#010409</td><td>6.21</td><td class="fail">FAIL (measured hex is Primer --bgColor-black, --bgColor-inset)</td><td>#151B23 (surface_3) dE 0.00</td></tr><tr><td>borderColor-default</td><td>#3D444D</td><td>separator</td><td>#3D444D</td><td>0.00</td><td>PASS</td><td>#3D444D (separator) dE 0.00</td></tr></tbody></table></div>
+<h2>Spacing &amp; border</h2>
+<div class="tw"><table><thead><tr><th>Measured token</th><th>Measured</th><th>Nearest Primer size</th><th>Gap</th><th>Verdict</th></tr></thead><tbody><tr><td>margin_horizontal</td><td>16 px</td><td>base-size-16 = 16 px</td><td>+0.00 px</td><td>PASS</td></tr><tr><td>card_padding</td><td>16.5 px</td><td>base-size-16 = 16 px</td><td>+0.50 px</td><td>PASS</td></tr><tr><td>gutter</td><td>8 px</td><td>base-size-8 = 8 px</td><td>+0.00 px</td><td>PASS</td></tr><tr><td>stack_gap</td><td>8 px</td><td>base-size-8 = 8 px</td><td>+0.00 px</td><td>PASS</td></tr><tr><td>separator_thickness (tolerance 0.5 px)</td><td>1 px</td><td>borderWidth-default = 1 px</td><td>+0.00 px</td><td>PASS</td></tr></tbody></table></div>
+<h2>Not benchmarked</h2>
+<div class="tw"><table><thead><tr><th>Item</th><th>Reason</th><th>Measured (information only)</th><th>Verdict</th></tr></thead><tbody><tr><td>body size (text-body-size-medium)</td><td>not benchmarked: the --base-text-size-* primitives are not in bench/primer</td><td>measured 14 px (typography.scale role body), information only</td><td>not benchmarked</td></tr><tr><td>small size (text-body-size-small)</td><td>not benchmarked: the --base-text-size-* primitives are not in bench/primer</td><td>measured 12 px (typography.scale role subheadline), information only</td><td>not benchmarked</td></tr><tr><td>caption size (text-caption-size)</td><td>not benchmarked: the --base-text-size-* primitives are not in bench/primer</td><td>measured 11 px (typography.scale role footnote), information only</td><td>not benchmarked</td></tr><tr><td>border radius</td><td>not benchmarked: no radius token exists in the local Primer files</td><td>measured radii 6.5, 11.5, 14, 9.5, 19 px (information only)</td><td>not benchmarked</td></tr><tr><td>list_row_height</td><td>not benchmarked: no stacked hairlines with equal spacing</td><td>-</td><td>not benchmarked</td></tr></tbody></table></div>
+<p>Generated by scripts/bench_primer.py from bench/primer (Primer primitives v11.10.1) and examples/github/tokens.json</p></main><footer><p>MIT licence for code and documents. Screenshots belong to their owners and are shown only to document the measurements; private user names and avatars are blurred. <a href="https://github.com/peredchicago/app-design-md">Repository</a></p></footer></div></body></html>

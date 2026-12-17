@@ -1,0 +1,155 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.surface (not measured (no neutral surface color above 1% of the pixels)); color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.title2.lineHeight (not measured (no multi-line text block)); typography.title3.lineHeight (not measured (no multi-line text block)); typography.body.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); typography.footnote.lineHeight (not measured (no multi-line text block)); typography.caption1.lineHeight (not measured (no multi-line text block)); dimension.spacing.gutter (not measured (no side-by-side shapes)); dimension.spacing.stackGap (not measured (no stacked shapes)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.grid (not measured (fewer than 3 distinct spacing values to detect a grid)). Observed components, not confirmed (not tokens): filled chip (fill #0073E5) seen once · 1 occurrence · 1/2 screens · airbnb_home.png @885,69 240x78. Observed radii, not confirmed (not tokens): 7 px (2 occurrences · 1/2 screens · airbnb_home.png @108,824 107x80); 1 px (1 occurrence · 1/2 screens · airbnb_home.png @208,824 103x79); 10 px (1 occurrence · 1/2 screens · airbnb_home.png @84,48 120x120); pill (3 occurrences · 1/2 screens · airbnb_home.png @885,69 240x78).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.2.0",
+      "app": "Airbnb",
+      "units": "CSS px from a mobile website capture"
+    }
+  },
+  "color": {
+    "light": {
+      "background": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "48 occurrences · 2/2 screens · airbnb_search.png @72,594 1026x1209"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#DA1249",
+        "$description": "2 occurrences · 2/2 screens · airbnb_home.png @296,2470 108x29"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#DCDCDC",
+        "$description": "5 occurrences · 2/2 screens · airbnb_home.png @0,216 1170x3"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#222222",
+        "$description": "27 occurrences · 2/2 screens · airbnb_home.png @79,677 717x52"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#6C6C6C",
+        "$description": "14 occurrences · 2/2 screens · airbnb_search.png @129,1475 591x35"
+      },
+      "gray50": {
+        "$type": "color",
+        "$value": "#FCFAFA",
+        "$description": "13 occurrences · 2/2 screens · airbnb_search.png @359,660 192x96"
+      },
+      "blue500": {
+        "$type": "color",
+        "$value": "#0073E5",
+        "$description": "3 occurrences · 1/2 screens · airbnb_home.png @886,69 238x78"
+      }
+    }
+  },
+  "typography": {
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "18px",
+        "fontWeight": 600
+      },
+      "$description": "2 occurrences · 1/2 screens · airbnb_home.png @79,677 717x52 · color #222222"
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "16px",
+        "fontWeight": 400
+      },
+      "$description": "2 occurrences · 1/2 screens · airbnb_home.png @83,1401 306x28 · color #6C6C6C"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "14px",
+        "fontWeight": 500
+      },
+      "$description": "5 occurrences · 1/2 screens · airbnb_home.png @918,93 176x30 · color #222222"
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "14.5px",
+        "fontWeight": 600,
+        "lineHeight": "21px"
+      },
+      "$description": "8 occurrences · 2/2 screens · airbnb_search.png @448,80 282x32 · color #222222"
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "13px",
+        "fontWeight": 600,
+        "lineHeight": "16px"
+      },
+      "$description": "8 occurrences · 1/2 screens · airbnb_home.png @616,1291 402x37 · color #212121"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "12px",
+        "fontWeight": 400
+      },
+      "$description": "11 occurrences · 2/2 screens · airbnb_home.png @84,1347 383x28 · color #6C6C6C"
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "11px",
+        "fontWeight": 600
+      },
+      "$description": "2 occurrences · 1/2 screens · airbnb_home.png @141,851 226x26 · color #222222"
+    },
+    "caption1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "10px",
+        "fontWeight": 700
+      },
+      "$description": "7 occurrences · 2/2 screens · airbnb_search.png @128,1697 289x26 · color #6C6C6C"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "28.5px",
+        "$description": "6 occurrences · 2/2 screens · airbnb_home.png @83,1401 306x28"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "11.5px",
+        "$description": "1 occurrence · 1/2 screens · airbnb_home.png @885,69 240x78"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "6 occurrences · 2/2 screens · airbnb_home.png @0,216 1170x3"
+      },
+      "navBarHeight": {
+        "$type": "dimension",
+        "$value": "72px",
+        "$description": "1 occurrence · 1/2 screens · airbnb_home.png @0,0 1170x219"
+      },
+      "bottomBarHeight": {
+        "$type": "dimension",
+        "$value": "65px",
+        "$description": "1 occurrence · 1/2 screens · airbnb_home.png @0,2337 1170x195"
+      }
+    },
+    "radius": {}
+  }
+}

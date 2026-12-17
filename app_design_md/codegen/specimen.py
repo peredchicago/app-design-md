@@ -52,6 +52,13 @@ color:var(--color-text-secondary,inherit)}
 .phone .t1{color:var(--color-text-primary,inherit)}
 .phone .t2{color:var(--color-text-secondary,inherit)}
 @media (prefers-reduced-motion:no-preference){.ref img,.phone{transition:opacity 120ms ease-out}}
+html.bare,html.bare body{background:transparent}
+.bare .wrap{max-width:none;margin:0;padding:0}
+.bare header,.bare .modes,.bare .col h2,.bare .nmnote,.bare .col+.col{display:none}
+.bare .cols{margin:0}
+.bare .col{flex:none}
+html.bare{overflow:hidden}
+.bare .phone{min-height:100vh;border:0;border-radius:0}
 """
 
 JS = """
@@ -63,6 +70,12 @@ btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode
 document.querySelectorAll('[data-for]').forEach(function(e){e.hidden=e.getAttribute('data-for')!==m});
 }
 btns.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-mode'))})});
+var h=location.hash;
+if(h.indexOf('#phone')===0){
+document.documentElement.className+=' bare';
+var m=h.slice(7).replace(/^-/,'');
+if(m&&document.querySelector('.mode-btn[data-mode="'+m+'"]'))set(m);
+}
 })();
 """
 

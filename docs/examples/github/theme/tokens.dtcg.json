@@ -1,0 +1,369 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.light.surface3 (not measured on light screens); color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.headline.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.bottomBarHeight (not measured (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)). Observed components, not confirmed (not tokens): outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101; outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169; card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343; card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388. Observed radii, not confirmed (not tokens): 14 px (2 occurrences · 2/4 screens · github_repo.png @47,2330 1076x169); 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98); 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.2.0",
+      "app": "GitHub",
+      "units": "CSS px from a mobile website capture"
+    }
+  },
+  "color": {
+    "light": {
+      "background": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "136 occurrences · 3/4 screens · github_repo.png @0,456 1170x2076"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#F6F8FA",
+        "$description": "40 occurrences · 3/4 screens · github_repo.png @0,159 1170x294"
+      },
+      "surface2": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "15 occurrences · 3/4 screens · github_repo.png @168,0 666x156"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#0969DA",
+        "$description": "5 occurrences · 3/4 screens · github_issues.png @75,1152 9x331"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#D1D9E0",
+        "$description": "11 occurrences · 3/4 screens · github_repo.png @51,2490 1068x3"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#1F2328",
+        "$description": "18 occurrences · 3/4 screens · github_repo.png @49,930 970x47"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#59636E",
+        "$description": "37 occurrences · 3/4 screens · github_explore.png @100,1651 950x42"
+      },
+      "blue50": {
+        "$type": "color",
+        "$value": "#DDF4FF",
+        "$description": "12 occurrences · 2/4 screens · github_repo.png @750,1191 336x78"
+      },
+      "green500": {
+        "$type": "color",
+        "$value": "#1F883D",
+        "$description": "2 occurrences · 2/4 screens · github_repo.png @732,2190 267x90"
+      },
+      "red300": {
+        "$type": "color",
+        "$value": "#FD8C73",
+        "$description": "2 occurrences · 2/4 screens · github_issues.png @219,450 243x6"
+      }
+    },
+    "dark": {
+      "background": {
+        "$type": "color",
+        "$value": "#0D1117",
+        "$description": "55 occurrences · 1/4 screens · github_repo_dark.png @0,456 1170x2076"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#010409",
+        "$description": "4 occurrences · 1/4 screens · github_repo_dark.png @0,159 1170x294"
+      },
+      "surface2": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "5 occurrences · 1/4 screens · github_repo_dark.png @168,0 666x156"
+      },
+      "surface3": {
+        "$type": "color",
+        "$value": "#151B23",
+        "$description": "5 occurrences · 1/4 screens · github_repo_dark.png @51,2334 1068x156"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#4493F8",
+        "$description": "8 occurrences · 1/4 screens · github_repo_dark.png @120,1108 465x42"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#3D444D",
+        "$description": "3 occurrences · 1/4 screens · github_repo_dark.png @51,2490 1068x3"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#F0F6FC",
+        "$description": "11 occurrences · 1/4 screens · github_repo_dark.png @48,930 971x47"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#9198A1",
+        "$description": "13 occurrences · 1/4 screens · github_repo_dark.png @123,1495 386x32"
+      },
+      "gray850": {
+        "$type": "color",
+        "$value": "#212830",
+        "$description": "9 occurrences · 1/4 screens · github_repo_dark.png @51,2190 312x90"
+      },
+      "blue900": {
+        "$type": "color",
+        "$value": "#111D2E",
+        "$description": "7 occurrences · 1/4 screens · github_repo_dark.png @750,1191 336x78"
+      },
+      "gray800": {
+        "$type": "color",
+        "$value": "#2F363E",
+        "$description": "3 occurrences · 1/4 screens · github_repo_dark.png @840,621 123x54"
+      }
+    }
+  },
+  "typography": {
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Segoe UI",
+        "fontSize": "18px",
+        "fontWeight": 600,
+        "lineHeight": "27px"
+      },
+      "$description": "5 occurrences · 3/4 screens · github_repo.png @903,63 36x39 · color #0969DA"
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Segoe UI",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": "24px"
+      },
+      "$description": "10 occurrences · 4/4 screens · github_explore.png @556,2219 267x45 · color #1F2328"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Segoe UI",
+        "fontSize": "14px",
+        "fontWeight": 400,
+        "lineHeight": "21px"
+      },
+      "$description": "44 occurrences · 4/4 screens · github_repo.png @122,1582 306x32 · color #59636E"
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Segoe UI",
+        "fontSize": "14px",
+        "fontWeight": 600
+      },
+      "$description": "11 occurrences · 4/4 screens · github_repo.png @73,370 97x32 · color #1F2328"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Segoe UI",
+        "fontSize": "12px",
+        "fontWeight": 600
+      },
+      "$description": "36 occurrences · 4/4 screens · github_repo.png @137,637 132x34 · color #59636E"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "6 occurrences · 3/4 screens · github_explore.png @46,1907 1078x388"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "16.5px",
+        "$description": "6 occurrences · 2/4 screens · github_repo_dark.png @741,1191 345x78"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "4 occurrences · 2/4 screens · github_repo.png @47,608 599x89"
+      },
+      "stackGap": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "8 occurrences · 2/4 screens · github_repo.png @48,1191 243x177"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "23 occurrences · 4/4 screens · github_repo.png @195,453 975x3"
+      },
+      "navBarHeight": {
+        "$type": "dimension",
+        "$value": "52px",
+        "$description": "1 occurrence · 1/4 screens · github_repo_dark.png @0,0 1170x159"
+      },
+      "grid": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "24 occurrences · 4/4 screens · github_explore.png @46,1907 1078x388"
+      }
+    },
+    "radius": {
+      "small": {
+        "$type": "dimension",
+        "$value": "6.5px",
+        "$description": "9 occurrences · 3/4 screens · github_repo.png @47,2186 320x101"
+      },
+      "medium": {
+        "$type": "dimension",
+        "$value": "11.5px",
+        "$description": "6 occurrences · 4/4 screens · github_explore.png @46,1907 1078x388"
+      },
+      "pill": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded) · 14 occurrences · 2/4 screens · github_repo.png @48,1191 162x78"
+      }
+    }
+  },
+  "component": {
+    "tonalChip": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#DDF4FF"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#0969DA"
+        }
+      },
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#111D2E"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#4493F8"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded), not a measured size"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "16.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)"
+    },
+    "outlinedButton": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#F6F8FA"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#D1D9E0"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#25292E"
+        }
+      },
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#212830"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#3D444D"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#F0F6FC"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "29px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "7px"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "29.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
+    },
+    "filledButton": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#1F883D"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#1F793A"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "17.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed"
+    }
+  }
+}

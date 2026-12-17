@@ -62,11 +62,18 @@ color:var(--color-text-secondary,inherit)}
 .phone .t1{color:var(--color-text-primary,inherit)}
 .phone .t2{color:var(--color-text-secondary,inherit)}
 @media (prefers-reduced-motion:no-preference){.ref img,.phone{transition:opacity 120ms ease-out}}
+html.bare,html.bare body{background:transparent}
+.bare .wrap{max-width:none;margin:0;padding:0}
+.bare header,.bare .modes,.bare .col h2,.bare .nmnote,.bare .col+.col{display:none}
+.bare .cols{margin:0}
+.bare .col{flex:none}
+html.bare{overflow:hidden}
+.bare .phone{min-height:100vh;border:0;border-radius:0}
 </style>
 <style id="tokens">
 .phone{--font:"Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--nav-h:52px;--hair:1px;--card-pad:16.5px;--margin:16px}
 .phone[data-mode="light"]{--color-background:#FFFFFF;--color-surface:#F6F8FA;--color-separator:#D1D9E0;--color-text-primary:#1F2328;--color-text-secondary:#59636E;--c1-fill:#F6F8FA;--c1-border:#D1D9E0;--c1-label:#25292E;--c2-fill:#1F883D;--c2-border:#1F793A;--c2-label:#FFFFFF;--c0-fill:#DDF4FF;--c0-label:#0969DA}
-.phone[data-mode="dark"]{--color-background:#0D1117;--color-surface:#010409;--color-separator:#3D444D;--color-text-primary:#F0F6FC;--color-text-secondary:#9198A1;--c1-fill:#212830;--c1-border:#3D444D;--c1-label:#F0F6FC;--c2-fill:#238636;--c2-border:#449854;--c2-label:#FFFFFF;--c0-fill:#111D2E;--c0-label:#4493F8}
+.phone[data-mode="dark"]{--color-background:#0D1117;--color-surface:#010409;--color-separator:#3D444D;--color-text-primary:#F0F6FC;--color-text-secondary:#9198A1;--c1-fill:#212830;--c1-border:#3D444D;--c1-label:#F0F6FC;--c0-fill:#111D2E;--c0-label:#4493F8}
 .phone .c1{background:var(--c1-fill,transparent);border:1px solid var(--c1-border,transparent);border-radius:7px;height:29px;padding:0 29.5px;color:var(--c1-label,inherit);font-size:12px;font-weight:600}
 .phone .c2{background:var(--c2-fill,transparent);border:1px solid var(--c2-border,transparent);border-radius:6px;height:32px;padding:0 17.5px;color:var(--c2-label,inherit);font-size:14px;font-weight:600}
 .phone .c0{background:var(--c0-fill,transparent);border-radius:999px;height:26px;padding:0 16.5px;color:var(--c0-label,inherit);font-size:12px;font-weight:600}
@@ -82,12 +89,12 @@ color:var(--color-text-secondary,inherit)}
 <div class="nm" title="search field · not measured"><span class="tag">search field · not measured</span></div>
 <div class="card" style="border-radius:11.5px" title="composed from tokens (inferred) · surface #F6F8FA light / #010409 dark · card padding 16.5 px · radius 11.5 px"><div class="t1" style="font-size:14px;font-weight:600">Title</div><div class="t2" style="font-size:12px;font-weight:600">Secondary text</div></div><div class="cap2">composed from tokens (inferred)</div><div class="card" style="border-radius:11.5px" title="composed from tokens (inferred) · surface #F6F8FA light / #010409 dark · card padding 16.5 px · radius 11.5 px"><div class="t1" style="font-size:14px;font-weight:600">Title</div><div class="t2" style="font-size:12px;font-weight:600">Secondary text</div></div>
 <div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div>
-<div class="btns"><span class="cmp c1" title="outlinedButton · fill #F6F8FA light / #212830 dark · border 1 px · radius 7 px · height 29 px · padding 29.5 px · label 12 px/600">Button</span><span class="cmp c2" title="filledButton · fill #1F883D light / #238636 dark · border 1 px · radius 6 px · height 32 px · padding 17.5 px · label 14 px/600">Button</span></div>
+<div class="btns"><span class="cmp c1" title="outlinedButton · fill #F6F8FA light / #212830 dark · border 1 px · radius 7 px · height 29 px · padding 29.5 px · label 12 px/600">Button</span><span class="cmp c2" title="filledButton · fill #1F883D light · border 1 px · radius 6 px · height 32 px · padding 17.5 px · label 14 px/600">Button</span></div>
 <div class="btns"><span class="cmp c0" title="tonalChip · fill #DDF4FF light / #111D2E dark · radius pill · height 26 px · padding 16.5 px · label 12 px/600">Chip</span></div>
 <div class="nm" title="tab bar · not measured"><span class="tag">tab bar · not measured</span></div>
 </div>
 <p class="nmnote" data-for="light">Not measured in light: list row height, tab bar height</p>
-<p class="nmnote" data-for="dark" hidden>Not measured in dark: list row height, tab bar height</p>
+<p class="nmnote" data-for="dark" hidden>Not measured in dark: filledButton fill, filledButton label colour, list row height, tab bar height</p>
 </div>
 <div class="col"><h2>Original screenshot</h2>
 <div class="ref" data-for="light"><img src="screens/github_repo.png" alt="Original screenshot (light mode)" width="390"></div>
@@ -103,5 +110,11 @@ btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode
 document.querySelectorAll('[data-for]').forEach(function(e){e.hidden=e.getAttribute('data-for')!==m});
 }
 btns.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-mode'))})});
+var h=location.hash;
+if(h.indexOf('#phone')===0){
+document.documentElement.className+=' bare';
+var m=h.slice(7).replace(/^-/,'');
+if(m&&document.querySelector('.mode-btn[data-mode="'+m+'"]'))set(m);
+}
 })();
 </script></body></html>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>app-design-md</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>app-design-md: copy a mobile app&#x27;s design system from its screenshots</title><meta name="description" content="Measured colours, type, spacing, radii and components from screenshots, each value with its source box."><style>
 :root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--ink-2:#5E554C;--rule:#E4DDD3;
 --accent:#B4532A;--accent-wash:rgba(180,83,42,.16);
 --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
@@ -19,25 +19,118 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 .muted{color:var(--ink-2)}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none}
 
-.wrap{max-width:760px}
-.lead{color:var(--ink-2);margin:6px 0 0}
-.apps{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--rule)}
-.app{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:24px 0;
-border-bottom:1px solid var(--rule)}
-.app img{display:block;width:96px;height:auto;border-radius:12px;border:1px solid var(--rule)}
-.app h2{font-size:22px;line-height:1.25;margin:0}
-.app .stats{margin:4px 0 0;color:var(--ink-2)}
-.chips{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none}
-.chips li{display:flex;align-items:center;gap:6px}
-.chips i{display:block;width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
-.app .links{margin-top:12px}
-footer{margin-top:32px;color:var(--ink-2);font-size:13px}
+a:hover{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){a:hover{color:var(--accent)}}
+body{font-size:16px;line-height:1.5}
+.wrap{max-width:1168px;padding:0 24px 80px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.mark{font:22px/1.2 var(--serif);text-decoration:none}
+.bar nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+.bar nav a{text-decoration:none;padding:4px 0}
+.bar nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px}
+h1{font-size:clamp(32px,3.4vw,48px);line-height:1.1;margin:24px 0 0;letter-spacing:-.01em}
+h2{font-size:32px;line-height:1.2;margin:96px 0 16px}
+h3{font-size:22px;line-height:1.3;margin:0}
+p,li{max-width:75ch}
+.lede{font-size:18px;line-height:1.5;color:var(--ink-2);margin:12px 0 0;max-width:68ch}
+.cmd{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:0 8px 0 0;background:var(--surface);border:1px solid var(--rule);border-radius:10px;max-width:100%;width:max-content}
+.cmd pre{flex:1 1 auto;min-width:0;margin:0;padding:12px 8px 12px 16px;overflow-x:auto;font:13px/1.6 var(--mono)}
+@media (max-width:560px){.cmd{flex-direction:column;align-items:stretch;padding:0 0 8px}.cmd .cp{align-self:flex-start;margin-left:16px}}
+.cmd code{font:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+.cp{flex:none;margin-top:8px;min-width:72px;min-height:32px;padding:4px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-size:13px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:active{transform:scale(.97)}
+button{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.cp:hover{border-color:var(--ink-2)}}
+.loop{--w:clamp(200px,calc((100vh - 404px) / 2.1641),300px);margin:24px 0 0;display:grid;grid-template-columns:var(--w) minmax(0,1fr) var(--w);gap:32px;align-items:start}
+.loop figure{margin:0;min-width:0}
+.loop figcaption{margin-top:8px;font-size:13px;color:var(--ink-2)}
+.frame{position:relative;width:var(--w);aspect-ratio:1170 / 2532;border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--surface)}
+.frame img{display:block;width:100%;height:auto}
+.frame svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.bx{fill:var(--accent-wash);fill-opacity:.35;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;transition:opacity 160ms ease-out,fill-opacity 160ms ease-out}
+.tg{position:absolute;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font:600 11px/16px var(--mono);text-align:center;pointer-events:none;transition:opacity 160ms ease-out}
+.frame.has-on .bx,.frame.has-on .tg{opacity:.3}
+.frame.has-on .bx.on{opacity:1;fill-opacity:1}
+.frame.has-on .tg.on{opacity:1}
+.ph iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:transparent}
+.toks{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.toks li{max-width:none;border-bottom:1px solid var(--rule)}
+.tk{display:grid;grid-template-columns:20px 16px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;margin:0;padding:8px;border:0;border-radius:0;background:none;text-align:left}
+.tk.plain{cursor:default}
+.tk .n{font:12px/1 var(--mono);color:var(--ink-2);text-align:right}
+.tk .sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--rule)}
+.tk .nm{overflow-wrap:anywhere}
+.tk .v{font:13px/1.4 var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.tk .pv{grid-column:3 / -1;margin-top:2px;font:12px/1.4 var(--mono);font-variant-numeric:tabular-nums;color:var(--ink-2);overflow-wrap:anywhere}
+.tk.plain .nm{grid-column:2 / 4}
+@media (hover:hover) and (pointer:fine){button.tk:hover{background:var(--surface)}}
+button.tk:focus-visible{background:var(--surface)}
+.apps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.apps .app{max-width:none;display:grid;grid-template-columns:96px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.app img{display:block;width:96px;height:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.app p{margin:4px 0 0}
+.app .note,.facts{color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:center;gap:8px;font:12px/1.4 var(--mono)}
+.chips i{width:12px;height:12px;border-radius:3px;border:1px solid var(--rule);display:block}
+.lk{display:flex;flex-wrap:wrap;gap:4px 20px;margin:12px 0 0;padding:0;list-style:none}
+.lk li{display:block}
+.lk .lab{color:var(--ink-2)}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 16px 8px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+td.fail{color:var(--accent);font-weight:600}
+table.sm{width:auto;min-width:min(100%,360px)}
+code{font:13px/1.4 var(--mono)}
+.prose h1{margin-top:40px}
+.prose h2{font-size:28px;margin:56px 0 12px}
+.prose h3{font-size:22px;margin:40px 0 8px}
+.prose p,.prose li{margin:12px 0}
+.prose ul,.prose ol{padding-left:24px}
+.prose pre{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+.more{margin:16px 0 0}
+footer{margin-top:96px;padding-top:24px;border-top:1px solid var(--rule);color:var(--ink-2);font-size:14px}
+footer p{margin:0;max-width:75ch}
+@media (max-width:860px){
+.loop{--w:min(300px,100%);grid-template-columns:minmax(0,1fr);gap:24px}
+.tk{padding:8px 0}
+h2{margin-top:64px}
+}
+@media (max-width:480px){.apps .app{grid-template-columns:minmax(0,1fr);gap:16px}h2{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body>
-<main class="wrap"><header><h1>app-design-md</h1><p class="lead">Design systems measured on the screen, not invented. <a href="../README.md">README</a></p></header>
-<ul class="apps"><li class="app"><div><img src="../examples/airbnb/screens/airbnb_home.png" alt="airbnb_home.png screenshot"></div><div><h2>Airbnb</h2><p class="stats mono">2 screens · body 14 pt · margin 28.5 pt · radii 7, 10, 14 pt</p><ul class="chips"><li><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></li><li><i style="background:#222222"></i><span class="mono">#222222</span></li><li><i style="background:#DA1249"></i><span class="mono">#DA1249</span></li></ul><ul class="links"><li><a href="../examples/airbnb/preview.html">Preview</a></li><li><a href="../examples/airbnb/DESIGN.md">DESIGN.md</a></li><li><a href="../examples/airbnb/COMPARISON.md">Comparison</a></li><li><a href="../examples/airbnb/SOURCES.md">Sources</a></li></ul></div></li>
-<li class="app"><div><img src="../examples/github/screens/github_repo.png" alt="github_repo.png screenshot"></div><div><h2>GitHub</h2><p class="stats mono">4 screens · body 14 pt · margin 16 pt · radii 6.5, 11.5, 13 pt</p><ul class="chips"><li><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></li><li><i style="background:#F6F8FA"></i><span class="mono">#F6F8FA</span></li><li><i style="background:#1F2328"></i><span class="mono">#1F2328</span></li><li><i style="background:#0969DA"></i><span class="mono">#0969DA</span></li></ul><ul class="links"><li><a href="../examples/github/preview.html">Preview</a></li><li><a href="../examples/github/DESIGN.md">DESIGN.md</a></li><li><a href="../examples/github/COMPARISON.md">Comparison</a></li><li><a href="../examples/github/SOURCES.md">Sources</a></li></ul></div></li>
-<li class="app"><div><img src="../examples/mastodon/screens/mastodon_explore.png" alt="mastodon_explore.png screenshot"></div><div><h2>Mastodon</h2><p class="stats mono">3 screens · body 16 pt · margin 16.5 pt · radii 16, 20 pt</p><ul class="chips"><li><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></li><li><i style="background:#21212C"></i><span class="mono">#21212C</span></li><li><i style="background:#47309C"></i><span class="mono">#47309C</span></li></ul><ul class="links"><li><a href="../examples/mastodon/preview.html">Preview</a></li><li><a href="../examples/mastodon/DESIGN.md">DESIGN.md</a></li><li><a href="../examples/mastodon/COMPARISON.md">Comparison</a></li><li><a href="../examples/mastodon/SOURCES.md">Sources</a></li></ul></div></li>
-<li class="app"><div><img src="../examples/spotify/screens/spotify_home.png" alt="spotify_home.png screenshot"></div><div><h2>Spotify</h2><p class="stats mono">3 screens · body 13 pt · margin 16 pt · radii 6, 8.5, 16 pt</p><ul class="chips"><li><i style="background:#121212"></i><span class="mono">#121212</span></li><li><i style="background:#2A2A2A"></i><span class="mono">#2A2A2A</span></li><li><i style="background:#FFFFFF"></i><span class="mono">#FFFFFF</span></li><li><i style="background:#1ED760"></i><span class="mono">#1ED760</span></li></ul><ul class="links"><li><a href="../examples/spotify/preview.html">Preview</a></li><li><a href="../examples/spotify/DESIGN.md">DESIGN.md</a></li><li><a href="../examples/spotify/COMPARISON.md">Comparison</a></li><li><a href="../examples/spotify/SOURCES.md">Sources</a></li></ul></div></li></ul>
-<footer>Brands and screenshots belong to their owners. Measured from public mobile websites; see each Sources page.</footer></main>
-</body></html>
+<body><div class="wrap"><header class="bar"><a class="mark" href="index.html">app-design-md</a><nav aria-label="Primary"><a href="index.html#examples">Examples</a><a href="bench.html">Bench</a><a href="accuracy.html">Accuracy</a><a href="https://github.com/peredchicago/app-design-md">Source</a></nav></header><main><section class="hero" aria-labelledby="h1"><h1 id="h1">Copy a mobile app's design system from its screenshots</h1><p class="lede">Colours, type, spacing, radii and components are measured on the pixels. Every value keeps the box it was read from; what cannot be measured says so.</p><div class="cmd"><pre><code id="cmd">pipx install git+https://github.com/peredchicago/app-design-md
+app-design-md analyze shots/*.png --name Acme --platform ios --out design/acme</code></pre><button type="button" class="cp">Copy</button></div><div class="loop"><figure><div class="frame" id="shotframe"><img src="examples/github/screens/github_repo.png" width="1170" height="2532" alt="GitHub light screenshot with the measured boxes drawn on it"><svg viewBox="0 0 1170 2532" preserveAspectRatio="none" aria-hidden="true"><rect class="bx" data-i="1" x="0" y="456" width="1170" height="2076"/><rect class="bx" data-i="2" x="0" y="159" width="1170" height="294"/><rect class="bx" data-i="3" x="49" y="930" width="970" height="47"/><rect class="bx" data-i="4" x="121" y="1108" width="465" height="42"/><rect class="bx" data-i="5" x="51" y="2490" width="1068" height="3"/></svg><span class="tg" data-i="1" style="left:min(calc(0.000% + 4px),calc(100% - 28px));top:min(calc(18.009% + 4px),calc(100% - 24px))">1</span><span class="tg" data-i="2" style="left:min(calc(0.000% + 4px),calc(100% - 28px));top:min(calc(6.280% + 4px),calc(100% - 24px))">2</span><span class="tg" data-i="3" style="left:min(calc(4.188% + 4px),calc(100% - 28px));top:min(calc(36.730% + 4px),calc(100% - 24px))">3</span><span class="tg" data-i="4" style="left:min(calc(10.342% + 4px),calc(100% - 28px));top:min(calc(43.760% + 4px),calc(100% - 24px))">4</span><span class="tg" data-i="5" style="left:min(calc(4.359% + 4px),calc(100% - 28px));top:min(calc(98.341% + 4px),calc(100% - 24px))">5</span></div><figcaption>Screenshot</figcaption></figure><figure><ul class="toks" aria-label="Measured tokens"><li><button type="button" class="tk" data-i="1"><span class="n">1</span><span class="sw" style="background:#FFFFFF"></span><span class="nm">background</span><span class="v">#FFFFFF</span><span class="pv">136 occurrences · 3/4 screens · github_repo.png @0,456 1170×2076</span></button></li><li><button type="button" class="tk" data-i="2"><span class="n">2</span><span class="sw" style="background:#F6F8FA"></span><span class="nm">surface</span><span class="v">#F6F8FA</span><span class="pv">40 occurrences · 3/4 screens · github_repo.png @0,159 1170×294</span></button></li><li><button type="button" class="tk" data-i="3"><span class="n">3</span><span class="sw" style="background:#1F2328"></span><span class="nm">text_primary</span><span class="v">#1F2328</span><span class="pv">18 occurrences · 3/4 screens · github_repo.png @49,930 970×47</span></button></li><li><button type="button" class="tk" data-i="4"><span class="n">4</span><span class="sw" style="background:#0969DA"></span><span class="nm">accent</span><span class="v">#0969DA</span><span class="pv">5 occurrences · 3/4 screens · github_repo.png @121,1108 465×42</span></button></li><li><button type="button" class="tk" data-i="5"><span class="n">5</span><span class="sw" style="background:#D1D9E0"></span><span class="nm">separator</span><span class="v">#D1D9E0</span><span class="pv">11 occurrences · 3/4 screens · github_repo.png @51,2490 1068×3</span></button></li><li><div class="tk plain"><span class="nm">Body text</span><span class="v">14 px / 400 / 21 px</span><span class="pv">44 occurrences · 4/4 screens · github_repo.png @122,1582 306×32</span></div></li><li><div class="tk plain"><span class="nm">Radius</span><span class="v">6.5 px</span><span class="pv">9 occurrences · 3/4 screens · github_repo.png @47,2186 320×101</span></div></li></ul><figcaption>Measured</figcaption></figure><figure><div class="frame ph"><iframe src="examples/github/specimen.html#phone-light" title="Specimen rebuilt from tokens.json" loading="lazy" width="390" height="844"></iframe></div><figcaption>Rebuilt from tokens.json only</figcaption></figure></div></section><section id="examples" aria-labelledby="ex"><h2 id="ex">Four apps, measured</h2><ul class="apps"><li class="app"><img src="examples/airbnb/screens/airbnb_home.png" width="1170" height="2532" loading="lazy" alt="Airbnb, first screen: airbnb_home.png"><div><h3>Airbnb</h3><p class="note">Mobile website (logged out) captured in iPhone emulation, not the native app</p><p class="facts">2 screens, light, Web</p><ul class="chips" aria-label="Role colours"><li><i style="background:#FFFFFF"></i>#FFFFFF</li><li><i style="background:#222222"></i>#222222</li><li><i style="background:#6C6C6C"></i>#6C6C6C</li><li><i style="background:#DA1249"></i>#DA1249</li><li><i style="background:#DCDCDC"></i>#DCDCDC</li></ul><ul class="lk" aria-label="Airbnb files"><li><a href="examples/airbnb/preview.html">Preview</a></li><li><a href="examples/airbnb/specimen.html">Specimen</a></li><li><a href="examples/airbnb/DESIGN.md">DESIGN.md</a></li><li><a href="examples/airbnb/PROMPT.md">Prompt</a></li><li><a href="examples/airbnb/AUDIT.md">Audit</a></li><li><a href="examples/airbnb/COMPARISON.md">Comparison</a></li></ul><ul class="lk" aria-label="Airbnb theme files"><li class="lab">Theme files</li><li><a href="examples/airbnb/theme/Theme.swift" download>Theme.swift</a></li><li><a href="examples/airbnb/theme/Theme.kt" download>Theme.kt</a></li><li><a href="examples/airbnb/theme/theme.ts" download>theme.ts</a></li><li><a href="examples/airbnb/theme/tokens.css" download>tokens.css</a></li><li><a href="examples/airbnb/theme/tailwind.preset.js" download>tailwind.preset.js</a></li><li><a href="examples/airbnb/theme/tokens.dtcg.json" download>tokens.dtcg.json</a></li></ul></div></li><li class="app"><img src="examples/github/screens/github_repo.png" width="1170" height="2532" loading="lazy" alt="GitHub, first screen: github_repo.png"><div><h3>GitHub</h3><p class="note">Mobile website (logged out) captured in iPhone emulation, not the native app</p><p class="facts">4 screens, light and dark, Web</p><ul class="chips" aria-label="Role colours"><li><i style="background:#FFFFFF"></i>#FFFFFF</li><li><i style="background:#F6F8FA"></i>#F6F8FA</li><li><i style="background:#1F2328"></i>#1F2328</li><li><i style="background:#59636E"></i>#59636E</li><li><i style="background:#0969DA"></i>#0969DA</li><li><i style="background:#D1D9E0"></i>#D1D9E0</li></ul><ul class="lk" aria-label="GitHub files"><li><a href="examples/github/preview.html">Preview</a></li><li><a href="examples/github/specimen.html">Specimen</a></li><li><a href="examples/github/DESIGN.md">DESIGN.md</a></li><li><a href="examples/github/PROMPT.md">Prompt</a></li><li><a href="examples/github/AUDIT.md">Audit</a></li><li><a href="examples/github/COMPARISON.md">Comparison</a></li></ul><ul class="lk" aria-label="GitHub theme files"><li class="lab">Theme files</li><li><a href="examples/github/theme/Theme.swift" download>Theme.swift</a></li><li><a href="examples/github/theme/Theme.kt" download>Theme.kt</a></li><li><a href="examples/github/theme/theme.ts" download>theme.ts</a></li><li><a href="examples/github/theme/tokens.css" download>tokens.css</a></li><li><a href="examples/github/theme/tailwind.preset.js" download>tailwind.preset.js</a></li><li><a href="examples/github/theme/tokens.dtcg.json" download>tokens.dtcg.json</a></li></ul></div></li><li class="app"><img src="examples/mastodon/screens/mastodon_explore.png" width="1170" height="2532" loading="lazy" alt="Mastodon, first screen: mastodon_explore.png"><div><h3>Mastodon</h3><p class="note">Mobile website (logged out) captured in iPhone emulation, not the native app</p><p class="facts">3 screens, light, Web</p><ul class="chips" aria-label="Role colours"><li><i style="background:#FFFFFF"></i>#FFFFFF</li><li><i style="background:#21212C"></i>#21212C</li><li><i style="background:#64646B"></i>#64646B</li><li><i style="background:#47309C"></i>#47309C</li><li><i style="background:#E2DFF7"></i>#E2DFF7</li></ul><ul class="lk" aria-label="Mastodon files"><li><a href="examples/mastodon/preview.html">Preview</a></li><li><a href="examples/mastodon/specimen.html">Specimen</a></li><li><a href="examples/mastodon/DESIGN.md">DESIGN.md</a></li><li><a href="examples/mastodon/PROMPT.md">Prompt</a></li><li><a href="examples/mastodon/AUDIT.md">Audit</a></li><li><a href="examples/mastodon/COMPARISON.md">Comparison</a></li></ul><ul class="lk" aria-label="Mastodon theme files"><li class="lab">Theme files</li><li><a href="examples/mastodon/theme/Theme.swift" download>Theme.swift</a></li><li><a href="examples/mastodon/theme/Theme.kt" download>Theme.kt</a></li><li><a href="examples/mastodon/theme/theme.ts" download>theme.ts</a></li><li><a href="examples/mastodon/theme/tokens.css" download>tokens.css</a></li><li><a href="examples/mastodon/theme/tailwind.preset.js" download>tailwind.preset.js</a></li><li><a href="examples/mastodon/theme/tokens.dtcg.json" download>tokens.dtcg.json</a></li></ul></div></li><li class="app"><img src="examples/spotify/screens/spotify_home.png" width="1170" height="2532" loading="lazy" alt="Spotify, first screen: spotify_home.png"><div><h3>Spotify</h3><p class="note">Mobile website (logged out) captured in iPhone emulation, not the native app</p><p class="facts">3 screens, dark, Web</p><ul class="chips" aria-label="Role colours"><li><i style="background:#121212"></i>#121212</li><li><i style="background:#2A2A2A"></i>#2A2A2A</li><li><i style="background:#FFFFFF"></i>#FFFFFF</li><li><i style="background:#939393"></i>#939393</li><li><i style="background:#1ED760"></i>#1ED760</li></ul><ul class="lk" aria-label="Spotify files"><li><a href="examples/spotify/preview.html">Preview</a></li><li><a href="examples/spotify/specimen.html">Specimen</a></li><li><a href="examples/spotify/DESIGN.md">DESIGN.md</a></li><li><a href="examples/spotify/PROMPT.md">Prompt</a></li><li><a href="examples/spotify/AUDIT.md">Audit</a></li><li><a href="examples/spotify/COMPARISON.md">Comparison</a></li></ul><ul class="lk" aria-label="Spotify theme files"><li class="lab">Theme files</li><li><a href="examples/spotify/theme/Theme.swift" download>Theme.swift</a></li><li><a href="examples/spotify/theme/Theme.kt" download>Theme.kt</a></li><li><a href="examples/spotify/theme/theme.ts" download>theme.ts</a></li><li><a href="examples/spotify/theme/tokens.css" download>tokens.css</a></li><li><a href="examples/spotify/theme/tailwind.preset.js" download>tailwind.preset.js</a></li><li><a href="examples/spotify/theme/tokens.dtcg.json" download>tokens.dtcg.json</a></li></ul></div></li></ul></section><section aria-labelledby="bn"><h2 id="bn">Checked against Primer</h2><div class="tw"><table class="sm"><thead><tr><th>Quantity</th><th>Result</th></tr></thead><tbody><tr><td>Colours</td><td>11/12 PASS</td></tr><tr><td>Spacing</td><td>5/5 PASS</td></tr><tr><td>Not benchmarked</td><td>5</td></tr></tbody></table></div><p>One miss: Primer&#x27;s dark bgColor-muted is <code>#151B23</code>; the tool gave the surface role to <code>#010409</code> and measured <code>#151B23</code> as a third surface.</p><p class="more"><a href="bench.html">Full bench</a></p></section><section aria-labelledby="ac"><h2 id="ac">Accuracy on known truths</h2><p>Synthetic screens are drawn from known tokens, then measured as PNG, JPEG, dark and @2x variants: 40 of 40 checks pass.</p><div class="tw"><table class="sm"><thead><tr><th>Variant</th><th>Colors, max dE2000</th><th>Text size error, max pt</th></tr></thead><tbody><tr><td>Light PNG</td><td>1.74</td><td>0.40</td></tr><tr><td>Light JPEG q80</td><td>1.77</td><td>0.10</td></tr><tr><td>Dark PNG</td><td>0.34</td><td>0.40</td></tr><tr><td>Light @2x</td><td>0.00</td><td>0.30</td></tr></tbody></table></div><p class="more"><a href="accuracy.html">Full report</a></p></section></main><footer><p>MIT licence for code and documents. Screenshots belong to their owners and are shown only to document the measurements; private user names and avatars are blurred. <a href="https://github.com/peredchicago/app-design-md">Repository</a></p></footer></div><script>
+(function(){
+var cb=document.querySelector('.cp');
+if(cb){cb.addEventListener('click',function(){
+var t=document.getElementById('cmd').textContent;
+function done(){cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy'},1500)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else{fb()}
+function fb(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(a)}
+})}
+var fr=document.getElementById('shotframe');
+if(fr){
+var els=fr.querySelectorAll('[data-i]');
+var rows=document.querySelectorAll('.tk[data-i]');
+var fine=window.matchMedia('(hover:hover) and (pointer:fine)');
+function show(i){fr.classList.add('has-on');els.forEach(function(e){e.classList.toggle('on',e.getAttribute('data-i')===i)})}
+function clear(){var a=document.activeElement;if(a&&a.classList&&a.classList.contains('tk')&&a.getAttribute('data-i')&&a.matches(':focus-visible')){show(a.getAttribute('data-i'));return}fr.classList.remove('has-on');els.forEach(function(e){e.classList.remove('on')})}
+rows.forEach(function(r){var i=r.getAttribute('data-i');
+r.addEventListener('focus',function(){show(i)});
+r.addEventListener('blur',clear);
+r.addEventListener('click',function(){show(i)});
+r.addEventListener('mouseenter',function(){if(fine.matches)show(i)});
+r.addEventListener('mouseleave',function(){if(fine.matches)clear()});
+});
+}
+var ph=document.querySelector('.ph');
+if(ph){var f=ph.querySelector('iframe');var pw=parseFloat(f.getAttribute('width'));
+function fit(){f.style.transform='scale('+(ph.clientWidth/pw)+')'}
+fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(ph);else window.addEventListener('resize',fit);
+}
+})();
+</script></body></html>

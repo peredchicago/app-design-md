@@ -89,3 +89,11 @@ def test_primary_mode_first():
     assert order[0] == model["primary_mode"] == "light" and sorted(order) == sorted(model["modes"])
     line = [x for x in out["PROMPT.md"].splitlines() if x.startswith("Modes:")][0]
     assert line.startswith("Modes: light, dark")
+
+
+def test_bare_phone_mode():
+    page = render_all(load("github"))["specimen.html"]
+    assert "location.hash" in page and "indexOf('#phone')===0" in page
+    assert "html.bare,html.bare body{background:transparent}" in page
+    assert ".bare header,.bare .modes" in page
+    assert ".bare .phone{min-height:100vh;" in page
