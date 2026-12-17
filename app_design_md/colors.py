@@ -28,13 +28,16 @@ def _contrast(rgb1, rgb2):
     return (l1 + 0.05) / (l2 + 0.05)
 
 
+INK_MERGE = 6  # max RGB channel difference under which two text inks are one color
+
 class _Obs:
     """One observation of a color: a region, a hairline, a text ink or a background."""
-    __slots__ = ("rgb", "kind", "area", "screen", "box", "chars", "weight", "sharp")
+    __slots__ = ("rgb", "kind", "area", "screen", "box", "chars", "weight", "sharp", "on")
 
-    def __init__(self, rgb, kind, area, screen, box, chars=0, weight=0.0, sharp=False):
+    def __init__(self, rgb, kind, area, screen, box, chars=0, weight=0.0, sharp=False, on=None):
         self.rgb, self.kind, self.area, self.screen, self.box = rgb, kind, area, screen, box
         self.chars, self.weight, self.sharp = chars, weight, sharp
+        self.on = on  # ink only: rgb of the background the text sits on
 
 
 class _Group:
@@ -65,6 +68,10 @@ class _Group:
     def ink_weight(self):
         return sum(o.weight for o in self.obs)
 
+    def ink_weight_on(self, pred):
+        """Ink weight of the text lines whose own background satisfies pred(rgb)."""
+        return sum(o.weight for o in self.obs if o.kind == "ink" and o.on is not None and pred(o.on))
+
 
 def _merge_groups(observations, merge):
     """Greedy merge (RGB, max channel), seeds taken by decreasing area then characters."""
@@ -72,7 +79,9 @@ def _merge_groups(observations, merge):
     groups = []
     for o in obs:
         for g in groups:
-            if max(abs(a - b) for a, b in zip(o.rgb, g.rgb)) <= merge:
+            # anti-aliased small text shifts the measured ink by a few levels: merge inks wider
+            tol = max(merge, INK_MERGE) if o.kind == "ink" else merge
+            if max(abs(a - b) for a, b in zip(o.rgb, g.rgb)) <= tol:
                 g.obs.append(o)
                 break
         else:
@@ -80,8 +89,11 @@ def _merge_groups(observations, merge):
     return groups
 
 
-def _sources(group):
-    ordered = sorted(group.obs, key=lambda o: (o.kind not in ("region", "hairline"), -o.area, -o.chars))
+def _sources(group, ink_first=False):
+    if ink_first:  # text roles: point at the text lines, not at a same-colored surface
+        ordered = sorted(group.obs, key=lambda o: (o.kind != "ink", -o.chars))
+    else:
+        ordered = sorted(group.obs, key=lambda o: (o.kind not in ("region", "hairline"), -o.area, -o.chars))
     out = []
     for o in ordered:
         if o.box is None:
@@ -115,7 +127,8 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
             size = max(float(getattr(ln, "size_pt", 0) or 0), 1.0)
             x, y, w, h = (int(v) for v in ln.box)
             obs.append(_Obs(hex_to_rgb(ln.fg), "ink", 0, sc.file, (x, y, w, h), chars=chars,
-                            weight=chars * size * size))
+                            weight=chars * size * size,
+                            on=hex_to_rgb(ln.bg) if getattr(ln, "bg", None) else None))
 
     groups = _merge_groups(obs, merge)
 
@@ -187,31 +200,49 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
 
     # text roles
     if lines_by_screen:
-        cand = [g for g in groups if g.ink_weight > 0 and _chroma(g.rgb) <= CHROMA_MIN]
+        # only text sitting on a neutral background (canvas, cards) defines text roles;
+        # labels on colored buttons are reported as on_accent instead
+        def on_neutral(rgb):
+            return _chroma(rgb) < NEUTRAL_MAX
+        cand = [g for g in groups if g.ink_weight_on(on_neutral) > 0 and _chroma(g.rgb) <= CHROMA_MIN]
         bands = {"text_primary": lambda c: c >= 7,
                  "text_secondary": lambda c: 2 <= c < 7,
                  "text_tertiary": lambda c: c < 2}
         for role, test in bands.items():
             pool = [g for g in cand if test(_contrast(g.rgb, bg_rgb))]
             if pool:
-                put(role, max(pool, key=lambda g: g.ink_weight))
+                put(role, max(pool, key=lambda g: g.ink_weight_on(on_neutral)))
+        acc = roles.get("accent")
+        if acc is not None:
+            def on_acc(rgb):
+                return max(abs(a - b) for a, b in zip(rgb, acc.rgb)) <= 3 * INK_MERGE
+            pool = [g for g in groups if g is not acc and g.ink_weight_on(on_acc) > 0]
+            if pool:
+                roles["on_accent"] = max(pool, key=lambda g: g.ink_weight_on(on_acc))
 
     role_names = ["background", "surface", "surface_2", "surface_3", "accent", "separator",
-                  "text_primary", "text_secondary", "text_tertiary"]
+                  "text_primary", "text_secondary", "text_tertiary", "on_accent"]
     out_roles = {}
     for role in role_names:
         g = roles.get(role)
         if g is None:
-            if role.startswith("text_") and not lines_by_screen:
+            if (role.startswith("text_") or role == "on_accent") and not lines_by_screen:
                 continue
             if role in ("surface_2", "surface_3"):
                 continue
             reason = {"accent": "no chromatic color seen on 2 screens or as a sharp shape",
                       "separator": "no hairline found",
+                      "on_accent": "no text found on the accent color",
                       "surface": "no neutral surface color above 1% of the pixels"}.get(
                           role, "no text of this contrast found" if role.startswith("text_")
                           else "not found")
             out_roles[role] = not_measured(reason)
+            continue
+        is_text = role.startswith("text_") or role == "on_accent"
+        if is_text:
+            n_occ = len(g.of("ink"))
+            out_roles[role] = measured(g.hex, "hex", _sources(g, ink_first=True), n_occ,
+                                       len({o.screen for o in g.of("ink")}), conf(g), role=role)
             continue
         n_occ = len(g.of("region")) + len(g.of("hairline")) or len(g.of("ink"))
         out_roles[role] = measured(g.hex, "hex", _sources(g), n_occ, len(g.screens), conf(g),

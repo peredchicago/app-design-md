@@ -1,2 +1,141 @@
+"""Orchestration: inputs -> screens -> measurements -> tokens.json + DESIGN*.md + preview.html."""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from . import __version__
+from .colors import analyze_colors
+from .regions import segment
+from .render import render_all
+from .screens import load_screens
+from .spacing import analyze_spacing
+from .typography import analyze_typography, read_text
+from .video import extract_keyframes
+
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
+
+
+def _log(msg):
+    print(msg, file=sys.stderr)
+
+
+def _json_default(o):
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.floating):
+        return float(o)
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if isinstance(o, np.ndarray):
+        return o.tolist()
+    if isinstance(o, Path):
+        return str(o)
+    if isinstance(o, (set, tuple)):
+        return list(o)
+    raise TypeError("not JSON serializable: %r" % type(o))
+
+
+def _unique_name(folder, name, taken):
+    """Name unique within this run; a file left by a previous run is overwritten."""
+    stem, suffix = Path(name).stem, Path(name).suffix
+    dest, i = folder / name, 2
+    while dest.name.lower() in taken:
+        dest = folder / ("%s_%d%s" % (stem, i, suffix))
+        i += 1
+    taken.add(dest.name.lower())
+    return dest
+
+
+def _collect(inputs, screens_dir):
+    """Copy images / extract video key frames into screens_dir; return the new paths."""
+    out, taken = [], set()
+    for item in inputs:
+        src = Path(item)
+        if src.suffix.lower() in VIDEO_EXT:
+            tmp = screens_dir / "_keyframes"
+            if tmp.exists():
+                shutil.rmtree(tmp)
+            frames = extract_keyframes(src, tmp)
+            for f in frames:
+                dest = _unique_name(screens_dir, "%s_%s" % (src.stem, f.name), taken)
+                shutil.move(str(f), str(dest))
+                out.append(dest)
+            shutil.rmtree(tmp, ignore_errors=True)
+            _log("video %s: %d key frame%s" % (src.name, len(frames), "" if len(frames) == 1 else "s"))
+        else:
+            dest = _unique_name(screens_dir, src.name, taken)
+            try:
+                same = dest.exists() and dest.resolve() == src.resolve()
+            except OSError:
+                same = False
+            if not same:
+                shutil.copy2(str(src), str(dest))
+            out.append(dest)
+    return out
+
+
+def _fmt(x):
+    x = float(x)
+    return str(int(round(x))) if abs(x - round(x)) < 1e-9 else ("%.2f" % x).rstrip("0").rstrip(".")
+
+
 def analyze(inputs, name, platform, out_dir, scale=None) -> dict:
-    raise NotImplementedError("analyze")
+    out_dir = Path(out_dir)
+    screens_dir = out_dir / "screens"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    screens_dir.mkdir(parents=True, exist_ok=True)
+
+    paths = _collect(list(inputs), screens_dir)
+    if not paths:
+        raise ValueError("no screens to analyze")
+    screens = load_screens([str(p) for p in paths], platform, scale)
+
+    lines_by_screen = {}
+    modes = {}
+    total = len(screens)
+    for i, sc in enumerate(screens, 1):
+        lines = read_text(sc)
+        lines_by_screen[sc.file] = lines
+        modes[sc.file] = segment(sc).mode
+        _log("[%d/%d] %s: %dx%d @%sx (%s pt) - %d text lines" % (
+            i, total, sc.file, sc.rgb.shape[1], sc.rgb.shape[0], _fmt(sc.scale),
+            _fmt(sc.width_pt), len(lines)))
+
+    _log("measuring colors, typography, spacing...")
+    colors = analyze_colors(screens, lines_by_screen)
+    typography = analyze_typography(screens, lines_by_screen)
+    spacing = analyze_spacing(screens, lines_by_screen)
+
+    tokens = {
+        "app": name,
+        "platform": platform,
+        "generator": "app-design-md %s" % __version__,
+        "screens": [{
+            "file": sc.file,
+            "width_px": int(sc.rgb.shape[1]),
+            "height_px": int(sc.rgb.shape[0]),
+            "scale": float(sc.scale),
+            "width_pt": round(float(sc.width_pt), 2),
+            "scale_confidence": float(sc.scale_confidence),
+            "mode": modes[sc.file],
+            "path": "screens/%s" % sc.file,
+        } for sc in screens],
+        "colors": colors,
+        "typography": typography,
+        "spacing": spacing,
+    }
+
+    # normalise numpy types and make sure the document is plain JSON
+    text = json.dumps(tokens, indent=2, ensure_ascii=False, default=_json_default)
+    tokens = json.loads(text)
+    (out_dir / "tokens.json").write_text(text + "\n", encoding="utf-8")
+
+    for fname, content in render_all(tokens).items():
+        (out_dir / fname).write_text(content, encoding="utf-8")
+
+    from .preview import write_preview
+    write_preview(out_dir)
+    return tokens

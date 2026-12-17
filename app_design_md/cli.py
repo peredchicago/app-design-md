@@ -62,8 +62,20 @@ def main(argv=None) -> int:
             return rc
         from . import pipeline
         out = args.out or str(Path("design-out") / args.name)
-        pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale)
+        try:
+            pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale)
+        except ValueError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 1
         print("done: %s" % out)
+        print("files written:")
+        for f in ("tokens.json", "DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md",
+                  "DESIGN-expo.md", "preview.html"):
+            if (Path(out) / f).exists():
+                print("  %s" % (Path(out) / f))
+        shots = Path(out) / "screens"
+        if shots.is_dir():
+            print("  %s (%d images)" % (shots, len([p for p in shots.iterdir() if p.is_file()])))
         return 0
     if args.command == "preview":
         from . import preview

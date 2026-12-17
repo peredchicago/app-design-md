@@ -1,11 +1,11 @@
 import io
-import shutil
 import subprocess
 
 import pytest
 from PIL import Image
 
 import synth
+from app_design_md import video as video_mod
 from app_design_md.video import extract_keyframes, phash
 
 W, H = 584, 1266  # even width required by yuv420p (585 is odd)
@@ -17,11 +17,12 @@ def bits(a, b):
 
 @pytest.fixture(scope="module")
 def video(tmp_path_factory):
-    if shutil.which("ffmpeg") is None:
+    ffmpeg = video_mod.find_ffmpeg()
+    if ffmpeg is None:
         pytest.skip("ffmpeg not available")
     d = tmp_path_factory.mktemp("vid")
     specs = [synth.TRUTH_LIGHT, synth.TRUTH_DARK, synth.TRUTH_PHOTO, synth.TRUTH_LIGHT]
-    cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+    cmd = [ffmpeg, "-y", "-loglevel", "error"]
     for i, s in enumerate(specs):
         p = d / ("f%d.png" % i)
         synth.make_screen(s).resize((W, H), Image.LANCZOS).save(p)
