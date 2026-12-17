@@ -33,7 +33,9 @@ CAP_RATIO = {"ios": 0.705, "android": 0.711}
 # x-height / em: SF Pro 0.526, Roboto 0.528. Measured on Segoe UI (test font,
 # 14-34 pt): 0.516 +- 0.003 -> x-based sizes read ~2 % low (0.35 pt at 17 pt).
 X_RATIO = {"ios": 0.526, "android": 0.528}
-CAP_X_RANGE = (1.15, 1.6)  # plausible cap-height / x-height ratio
+CAP_X_RANGE = (1.15, 1.6)
+BG_TOL = 12          # max channel difference to count a pixel as background
+MIN_BG_SHARE = 0.45  # UI text sits on a flat color covering at least this share of its box  # plausible cap-height / x-height ratio
 
 MIN_OCR_SCORE = 0.5
 MIN_UI_SCORE = 0.7     # ui_lines: lines below this OCR score are noise
@@ -107,6 +109,7 @@ class TextLine:
     baseline_y: float
     left_x: float
     score: float
+    bg_share: float = 1.0  # share of the OCR box covered by the background color
 
 
 # --------------------------------------------------------------------------
@@ -220,8 +223,11 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
     crop = rgb[cy0:cy1, cx0:cx1].astype(np.float64)
     ch, cw = crop.shape[:2]
 
-    border = np.concatenate([crop[0], crop[-1], crop[:, 0], crop[:, -1]]).astype(np.uint8)
-    bg = _dominant_color(border)
+    # background = dominant color INSIDE the OCR box: for a label in a filled button the padded
+    # crop border lies outside the button, which would turn the whole button into "ink"
+    inner = rgb[by0:by1, bx0:bx1].reshape(-1, 3)
+    bg = _dominant_color(inner)
+    bg_share = float((np.abs(inner.astype(np.float64) - bg).max(axis=1) <= BG_TOL).mean())
     d = np.linalg.norm(crop - bg, axis=2)
     p99 = np.percentile(d, 99)
     if p99 < MIN_INK_DIST:
@@ -389,7 +395,8 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
         cap_px=None if cap_px is None else round(cap_px, 2),
         x_px=None if x_px is None else round(x_px, 2),
         weight=int(weight), fg=rgb_to_hex(fg), bg=rgb_to_hex(bg),
-        baseline_y=float(cy0 + baseline), left_x=float(cx0 + left), score=float(score))
+        baseline_y=float(cy0 + baseline), left_x=float(cx0 + left), score=float(score),
+        bg_share=round(bg_share, 3))
     if with_debug:
         return line, dict(stroke=stroke, ratio=ratio, associated=associated,
                           n_groups=len(groups), n_chars=len(chars))
@@ -694,6 +701,8 @@ def ui_lines(screen, lines) -> list:
     out = []
     for ln in lines:
         if ln.score < MIN_UI_SCORE or ln.size_pt < MIN_UI_SIZE_PT:
+            continue
+        if ln.bg_share < MIN_BG_SHARE:  # not sitting on a flat color: artwork / photo text
             continue
         if seg.busy is not None:
             others = [o.box for o in lines if o is not ln]
