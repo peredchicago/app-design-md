@@ -13,13 +13,13 @@ export const colors = {
   other: "#FEF7FF", // light mode — 0.43 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=440 y=389 w=289 h=127
   other2: "#F6F6F7", // light mode — 0.33 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1002 y=2181 w=120 h=120
   other3: "#F3EAE1", // light mode — 0.18 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=440 y=197 w=38 h=127
-  other4: "#64646B", // light mode — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=76 y=204 w=1018 h=3
+  textSecondary: "#64646B", // light mode — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=76 y=204 w=1018 h=3
   chromatic2: "#3E7F63", // light mode — 0.13 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=0 y=232 w=92 h=69
-  other5: "#788062", // light mode — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1046 y=364 w=85 h=72
-  other6: "#F4F2FC", // light mode — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1029 y=1707 w=60 h=36
-  other7: "#CDD7E1", // light mode — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=967 y=190 w=155 h=82
-  other8: "#F4F8FB", // light mode — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=205 y=183 w=199 h=81
-  textSecondary: "#6A6A6A", // light mode — 0.04 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=215 y=1317 w=187 h=26
+  other4: "#788062", // light mode — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1046 y=364 w=85 h=72
+  other5: "#F4F2FC", // light mode — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1029 y=1707 w=60 h=36
+  other6: "#CDD7E1", // light mode — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=967 y=190 w=155 h=82
+  other7: "#F4F8FB", // light mode — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=205 y=183 w=199 h=81
+  other8: "#6A6A6A", // light mode — 0.04 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_explore.png @ x=215 y=1317 w=187 h=26
   chromatic3: "#5C905D", // light mode — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=0 y=468 w=58 h=48
   accent: "#47309C", // light mode — 0.01 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=137 y=483 w=116 h=9
   other9: "#7B574A", // light mode — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1077 y=440 w=22 h=44

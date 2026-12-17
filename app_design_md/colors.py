@@ -81,7 +81,8 @@ def _merge_groups(observations, merge):
     for o in obs:
         for g in groups:
             # anti-aliased small text shifts the measured ink by a few levels: merge inks wider
-            tol = max(merge, INK_MERGE) if o.kind == "ink" else merge
+            # (only ink-to-ink: an ink must not be absorbed by a nearby flat region color)
+            tol = max(merge, INK_MERGE) if (o.kind == "ink" and g.obs[0].kind == "ink") else merge
             if max(abs(a - b) for a, b in zip(o.rgb, g.rgb)) <= tol:
                 g.obs.append(o)
                 break

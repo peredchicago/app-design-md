@@ -18,7 +18,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - Horizontal margin: 16 pt
 - Corner radii: 6.5, 9.5, 11.5, 13, 14.5, 19 pt
 - Spacing grid: *not measured*
-- Palette: 32 measured colors
+- Palette: 33 measured colors
 
 ## 2. Color Palette & Roles
 
@@ -35,7 +35,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 ### Text
 
-- **Text primary** — `#25292E` — 26 occurrences · 3/4 screens · confidence 0.9 · e.g. `github_repo.png` @ x=49 y=930 w=970 h=47
+- **Text primary** — `#1F2328` — 20 occurrences · 3/4 screens · confidence 0.7 · e.g. `github_repo.png` @ x=49 y=930 w=970 h=47
 - **Text secondary** — `#59636E` — 0.01 % of screen area · 3/4 screens · confidence 0.9 · e.g. `github_explore.png` @ x=100 y=1651 w=950 h=42
 - **Text tertiary** — *not measured* (no text of this contrast found)
 - **Text on accent** — *not measured* (no text found on the accent color)
@@ -52,6 +52,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - `#FD8C73` (chromatic) — 0.01 % of screen area · 2/4 screens · confidence 0.9 · e.g. `github_issues.png` @ x=219 y=450 w=243 h=6
 - `#191F1B` (other) — 3 occurrences · 3/4 screens · confidence 0.9 · e.g. `github_repo.png` @ x=1167 y=0 w=3 h=159
 - `#F1E05A` (chromatic) — 1 occurrence · 1/4 screens · confidence 0.7 · e.g. `github_explore.png` @ x=496 y=2461 w=28 h=28
+- `#25292E` (other) — 1 occurrence · 2/4 screens · confidence 0.9 · e.g. `github_issues.png` @ x=81 y=558 w=6 h=42
 
 ### Dark Mode
 
@@ -185,7 +186,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 - Do use `#0969DA` for primary actions (accent on 3/4 screens)
 - Do use `#FFFFFF` as the screen background
-- Do use `#25292E` for primary text
+- Do use `#1F2328` for primary text
 - Do use `#59636E` for secondary text
 - Do set body text at 14 pt, weight 400
 - Do keep a horizontal margin of 16 pt
@@ -194,7 +195,7 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 ### Don't
 
 - Don't introduce corner radii outside 6.5, 9.5, 11.5, 13, 14.5, 19 pt
-- Don't use colors outside the 32 measured palette entries
+- Don't use colors outside the 33 measured palette entries
 - Don't use type sizes outside the measured scale: 18, 16, 14, 12.5, 11.5, 10.5 pt
 
 ## 8. Responsive Behavior
@@ -226,14 +227,14 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - Surface 2: `#000000`
 - Accent: `#0969DA`
 - Separator: `#D1D9E0`
-- Text primary: `#25292E`
+- Text primary: `#1F2328`
 - Text secondary: `#59636E`
 - Text tertiary: *not measured* (no text of this contrast found)
 - Text on accent: *not measured* (no text found on the accent color)
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of GitHub (iOS). Background `#FFFFFF`. Primary actions use `#0969DA`. Body text 14 pt, color `#25292E`, weight 400. Horizontal margin 16 pt. Corner radii: 6.5, 9.5, 11.5, 13, 14.5, 19 pt. Card padding 16.5 pt.
+> Build a screen in the measured style of GitHub (iOS). Background `#FFFFFF`. Primary actions use `#0969DA`. Body text 14 pt, color `#1F2328`, weight 400. Horizontal margin 16 pt. Corner radii: 6.5, 9.5, 11.5, 13, 14.5, 19 pt. Card padding 16.5 pt.
 
 ### Iteration Guide
 

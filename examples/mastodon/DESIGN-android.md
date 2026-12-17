@@ -16,13 +16,13 @@ object AppColors {
     val other = Color(0xFFFEF7FF) // #FEF7FF — light mode — 0.43 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=440 y=389 w=289 h=127
     val other2 = Color(0xFFF6F6F7) // #F6F6F7 — light mode — 0.33 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1002 y=2181 w=120 h=120
     val other3 = Color(0xFFF3EAE1) // #F3EAE1 — light mode — 0.18 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=440 y=197 w=38 h=127
-    val other4 = Color(0xFF64646B) // #64646B — light mode — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=76 y=204 w=1018 h=3
+    val textSecondary = Color(0xFF64646B) // #64646B — light mode — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=76 y=204 w=1018 h=3
     val chromatic2 = Color(0xFF3E7F63) // #3E7F63 — light mode — 0.13 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=0 y=232 w=92 h=69
-    val other5 = Color(0xFF788062) // #788062 — light mode — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1046 y=364 w=85 h=72
-    val other6 = Color(0xFFF4F2FC) // #F4F2FC — light mode — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1029 y=1707 w=60 h=36
-    val other7 = Color(0xFFCDD7E1) // #CDD7E1 — light mode — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=967 y=190 w=155 h=82
-    val other8 = Color(0xFFF4F8FB) // #F4F8FB — light mode — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=205 y=183 w=199 h=81
-    val textSecondary = Color(0xFF6A6A6A) // #6A6A6A — light mode — 0.04 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=215 y=1317 w=187 h=26
+    val other4 = Color(0xFF788062) // #788062 — light mode — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1046 y=364 w=85 h=72
+    val other5 = Color(0xFFF4F2FC) // #F4F2FC — light mode — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. mastodon_profile.png @ x=1029 y=1707 w=60 h=36
+    val other6 = Color(0xFFCDD7E1) // #CDD7E1 — light mode — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=967 y=190 w=155 h=82
+    val other7 = Color(0xFFF4F8FB) // #F4F8FB — light mode — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=205 y=183 w=199 h=81
+    val other8 = Color(0xFF6A6A6A) // #6A6A6A — light mode — 0.04 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_explore.png @ x=215 y=1317 w=187 h=26
     val chromatic3 = Color(0xFF5C905D) // #5C905D — light mode — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=0 y=468 w=58 h=48
     val accent = Color(0xFF47309C) // #47309C — light mode — 0.01 % of screen area · 3/3 screens · confidence 0.9 · e.g. mastodon_explore.png @ x=137 y=483 w=116 h=9
     val other9 = Color(0xFF7B574A) // #7B574A — light mode — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. mastodon_profile.png @ x=1077 y=440 w=22 h=44

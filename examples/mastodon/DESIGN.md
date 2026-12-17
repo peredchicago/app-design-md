@@ -35,7 +35,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 ### Text
 
 - **Text primary** — `#21212C` — 38 occurrences · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=50 y=1142 w=950 h=43
-- **Text secondary** — `#6A6A6A` — 0.04 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=50 y=2469 w=424 h=34
+- **Text secondary** — `#64646B` — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=50 y=2469 w=424 h=34
 - **Text tertiary** — *not measured* (no text of this contrast found)
 - **Text on accent** — *not measured* (no text found on the accent color)
 
@@ -45,12 +45,12 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - `#FEF7FF` (other) — 0.43 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=440 y=389 w=289 h=127
 - `#F6F6F7` (other) — 0.33 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=1002 y=2181 w=120 h=120
 - `#F3EAE1` (other) — 0.18 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=440 y=197 w=38 h=127
-- `#64646B` (other) — 0.14 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=76 y=204 w=1018 h=3
 - `#3E7F63` (chromatic) — 0.13 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=232 w=92 h=69
 - `#788062` (other) — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1046 y=364 w=85 h=72
 - `#F4F2FC` (other) — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=1029 y=1707 w=60 h=36
 - `#CDD7E1` (other) — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=967 y=190 w=155 h=82
 - `#F4F8FB` (other) — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=205 y=183 w=199 h=81
+- `#6A6A6A` (other) — 0.04 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_explore.png` @ x=215 y=1317 w=187 h=26
 - `#5C905D` (chromatic) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=468 w=58 h=48
 - `#7B574A` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1077 y=440 w=22 h=44
 - `#4D4D56` (other) — 2 occurrences · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=757 y=1997 w=11 h=12
@@ -161,7 +161,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - Do use `#47309C` for primary actions (accent on 3/3 screens)
 - Do use `#FFFFFF` as the screen background
 - Do use `#21212C` for primary text
-- Do use `#6A6A6A` for secondary text
+- Do use `#64646B` for secondary text
 - Do set body text at 16 pt, weight 400
 - Do keep a horizontal margin of 16.5 pt
 - Do align spacing to the 8 pt grid
@@ -202,7 +202,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - Accent: `#47309C`
 - Separator: `#E2DFF7`
 - Text primary: `#21212C`
-- Text secondary: `#6A6A6A`
+- Text secondary: `#64646B`
 - Text tertiary: *not measured* (no text of this contrast found)
 - Text on accent: *not measured* (no text found on the accent color)
 

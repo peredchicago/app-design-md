@@ -26,7 +26,8 @@ object AppColors {
     val chromatic2 = Color(0xFFFD8C73) // #FD8C73 — light mode — 0.01 % of screen area · 2/4 screens · confidence 0.9 · e.g. github_issues.png @ x=219 y=450 w=243 h=6
     val other7 = Color(0xFF191F1B) // #191F1B — light mode — 3 occurrences · 3/4 screens · confidence 0.9 · e.g. github_repo.png @ x=1167 y=0 w=3 h=159
     val chromatic3 = Color(0xFFF1E05A) // #F1E05A — light mode — 1 occurrence · 1/4 screens · confidence 0.7 · e.g. github_explore.png @ x=496 y=2461 w=28 h=28
-    val textPrimary = Color(0xFF25292E) // #25292E — light mode — 1 occurrence · 3/4 screens · confidence 0.9 · e.g. github_issues.png @ x=81 y=558 w=6 h=42
+    val other8 = Color(0xFF25292E) // #25292E — light mode — 1 occurrence · 2/4 screens · confidence 0.9 · e.g. github_issues.png @ x=81 y=558 w=6 h=42
+    val textPrimary = Color(0xFF1F2328) // #1F2328 — light mode — 20 occurrences · 3/4 screens · confidence 0.7 · e.g. github_repo.png @ x=49 y=930 w=970 h=47
     val darkBackground = Color(0xFF0D1117) // #0D1117 — dark mode — 15 % of screen area · 1/4 screens · confidence 0.9 · e.g. github_repo_dark.png @ x=0 y=456 w=1170 h=2076
     val darkSurface = Color(0xFF010409) // #010409 — dark mode — 2.7 % of screen area · 1/4 screens · confidence 0.7 · e.g. github_repo_dark.png @ x=0 y=159 w=1170 h=294
     val darkSurface2 = Color(0xFF000000) // #000000 — dark mode — 1.4 % of screen area · 1/4 screens · confidence 0.7 · e.g. github_repo_dark.png @ x=168 y=0 w=666 h=156
