@@ -123,7 +123,12 @@ def single_err(spa, key, truth):
 
 
 def radii_errors(spa):
-    vals = [_val(r) for r in spa.get("radii", []) if _val(r) is not None]
+    vals = []
+    for r in spa.get("radii", []):
+        if r.get("kind") == "pill":  # the capsule carries its half heights
+            vals += [h for h in (r.get("half_height_pt") or [])]
+        elif isinstance(_val(r), (int, float)):
+            vals.append(_val(r))
     out = []
     for t in (12, 20, 25):
         out.append(min((abs(v - t) for v in vals), default=float("inf")))

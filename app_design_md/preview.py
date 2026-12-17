@@ -375,6 +375,14 @@ def _spacing_html(t, reg, total, screens):
                 continue
             kind = m.get("kind")
             lab = label + (" (%s)" % kind if kind else "")
+            if _num(m) is None:  # the pill / capsule entry: value "full", half heights in the list
+                hh = m.get("half_height_pt")
+                txt = "capsule" + (", half heights %s %s" % (", ".join(_fmt(h) for h in hh), t.get("unit") or "pt")
+                                   if isinstance(hh, list) and hh else "")
+                k = reg.add("%s:pill" % pre, lab, txt, _sources(m))
+                icon = "<span class=\"ic rd\" style=\"border-radius:999px\"></span>"
+                rows.append(_button(k, icon, lab, txt, meta(m)))
+                continue
             k = reg.add("%s:%s" % (pre, _fmt(m["value"])), lab, val(m), _sources(m))
             icon = ""
             if pre == "radius":

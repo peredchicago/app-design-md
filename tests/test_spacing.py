@@ -24,10 +24,14 @@ def test_margins_gutter(sp):
 
 
 def test_radii(sp):
-    vals = [num(r) for r in sp["radii"]]
+    vals = [num(r) for r in sp["radii"] if r.get("kind") != "pill"]
     assert any(abs(v - 12) <= 2 for v in vals), vals
     assert any(abs(v - 20) <= 2 for v in vals), vals
-    assert any(r.get("kind") == "pill" or abs(num(r) - 25) <= 2 for r in sp["radii"])
+    pills = [r for r in sp["radii"] if r.get("kind") == "pill"]
+    assert len(pills) == 1, sp["radii"]
+    assert pills[0]["value"] == "full" and pills[0]["unit"] == "capsule"
+    assert any(abs(h - 25) <= 2 for h in pills[0]["half_height_pt"]), pills[0]
+    assert all("confirmed" in r for r in sp["radii"])
 
 
 def test_bars(sp):
@@ -40,6 +44,30 @@ def test_bars(sp):
 def test_grid_and_touch(sp):
     assert sp["grid"]["value"] in (4, 8)
     assert any(abs(num(t) - 50) <= 1 for t in sp["touch_targets"])
+
+
+def test_grid_weighted_by_occurrences():
+    # GitHub-like: margin 16 (x6), padding 16.5 (x6), gutter 8 (x4), stack 8 (x8) and a few
+    # one-off content heights. Counting distinct values said "no grid"; occurrences say 8.
+    from app_design_md.measure import measured
+    from app_design_md.spacing import _grid
+
+    def m(v, n):
+        return measured(v, "pt", [{"file": "a.png", "box": [0, 0, 1, 1]}], n, 1, 0.9)
+
+    class _S:
+        def __init__(self, h):
+            self.h = h
+
+        def src(self):
+            return {"file": "a.png", "box": [0, 0, 1, 1]}
+
+    class _C:
+        scale, file = 1.0, "a.png"
+        shapes = [_S(h) for h in (53, 26, 28.5, 114, 129)]
+
+    g = _grid([_C()], [m(16, 6), m(16.5, 6), m(8, 4), m(8, 8), None])
+    assert g["value"] == 8, g
 
 
 def test_sources(sp):
@@ -64,9 +92,42 @@ def test_jpeg(spec_name, tmp_path):
     r = analyze_spacing([sc], {sc.file: read_text(sc)})
     near(r["margin_horizontal"], 16, 1)
     near(r["gutter"], 12, 1)
-    vals = [num(m) for m in r["radii"]]
+    vals = [num(m) for m in r["radii"] if m.get("kind") != "pill"]
     assert any(abs(v - 12) <= 2 for v in vals), vals
     assert any(abs(v - 20) <= 2 for v in vals), vals
-    assert any(m.get("kind") == "pill" and abs(num(m) - 25) <= 2 for m in r["radii"]), r["radii"]
+    assert any(m.get("kind") == "pill" and any(abs(h - 25) <= 2 for h in m["half_height_pt"])
+               for m in r["radii"]), r["radii"]
     near(r["tab_bar_height"], 83, 1)
     near(r["nav_bar_height"], 44, 1)
+
+
+def test_radii_confirmation_gate():
+    """A radius is confirmed only with >= 2 occurrences and confidence >= 0.8."""
+    from app_design_md.spacing import _Shape, _radii
+
+    class Reg:  # minimal context: _radii only reads shapes, scale, W, H
+        pass
+
+    def shape(r, x0=20, y0=100):
+        s = _Shape("a.png", x0, y0, x0 + 200, y0 + 100, None)
+        s.kind, s.r_px, s.ncorners = "rounded", r * 2.0, 4
+        return s
+
+    def pill(y0):
+        s = _Shape("a.png", 20, y0, 320, y0 + 100, None)
+        s.kind, s.r_px, s.ncorners = "pill", 50.0, 4
+        return s
+
+    c = Reg()
+    c.scale, c.W, c.H, c.file = 2.0, 400, 2000, "a.png"
+    c.shapes = [shape(12, y0=100 + 150 * i) for i in range(5)] + [shape(30, y0=1000), shape(30, y0=1200)] \
+        + [pill(1500), pill(1700), pill(1850)]
+    out = _radii([c])
+    byk = {(m["kind"], m["value"]): m for m in out}
+    assert byk[("rounded", 12.0)]["confirmed"] is True
+    assert byk[("rounded", 30.0)]["confirmed"] is False  # 2 shapes: confidence < 0.8
+    assert byk[("rounded", 30.0)]["occurrences"] == 2
+    pills = [m for m in out if m["kind"] == "pill"]
+    assert len(pills) == 1 and pills[0]["value"] == "full"
+    assert pills[0]["occurrences"] == 3 and pills[0]["half_height_pt"] == [25.0]
+    assert pills[0]["confirmed"] == (pills[0]["occurrences"] >= 2 and pills[0]["confidence"] >= 0.8)

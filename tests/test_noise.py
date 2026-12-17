@@ -84,8 +84,12 @@ def test_edge_banner_gives_no_radius(tmp_path):
     s["rects"].append(_rect(0, 728, 120, 28, "#34C759"))   # flush left, above the tab bar
     sc = load_one(s, tmp_path)
     r = analyze_spacing([sc], {sc.file: read_text(sc)})
-    assert not any(m.get("kind") == "square" or num(m) < 1 for m in r["radii"]), r["radii"]
-    vals = [num(m) for m in r["radii"]]
+    nums = [m for m in r["radii"] if m.get("kind") != "pill"]
+    assert not any(m.get("kind") == "square" or num(m) < 1 for m in nums), r["radii"]
+    vals = [num(m) for m in nums]
+    for m in r["radii"]:
+        if m.get("kind") == "pill":
+            vals += m["half_height_pt"]
     for target in (12, 20, 25):
         assert any(abs(v - target) <= 2 for v in vals), (target, vals)
 
@@ -109,11 +113,12 @@ def test_ui_lines_drops_text_over_photo(photo_text):
     sc, lines = photo_text
     assert any("holiday" in l.text.lower() for l in lines), "precondition: OCR reads the overlay"
     raw = analyze_typography([sc], {sc.file: lines})
-    assert any("holiday" in e["sample"].lower() for e in raw["scale"])
+    assert any("holiday" in e["sample"].lower() for e in raw["scale"] + raw["other_sizes"])
     kept = ui_lines(sc, lines)
     assert not any("holiday" in l.text.lower() for l in kept)
     res = analyze_typography([sc], {sc.file: kept})
-    assert not any("holiday" in e["sample"].lower() for e in res["scale"]), res["scale"]
+    assert not any("holiday" in e["sample"].lower()
+                   for e in res["scale"] + res["other_sizes"]), res["scale"]
     sizes = [num(e["size_pt"]) for e in res["scale"]]
     for target in (34, 22, 17):
         assert any(abs(s - target) <= 1 for s in sizes), (target, sizes)

@@ -172,7 +172,8 @@ class T:
         self.raw = tokens or {}
         self.app = str(self.raw.get("app") or "App")
         self.platform = str(self.raw.get("platform") or "ios").lower()
-        self.platform_label = "Android" if self.platform == "android" else "iOS"
+        self.platform_label = {"android": "Android", "web": "mobile web"}.get(self.platform, "iOS")
+        self.unit = "px" if self.platform == "web" else "pt"  # web measurements are CSS px
         self.screens = list(self.raw.get("screens") or [])
         self.n = len(self.screens)
         c = self.raw.get("colors") or {}
@@ -182,6 +183,8 @@ class T:
         ty = self.raw.get("typography") or {}
         self.font = ty.get("font_family")
         self.scale = list(ty.get("scale") or [])
+        self.other_sizes = list(ty.get("other_sizes") or [])
+        self.roles_note = ty.get("roles_note")
         self.sp = self.raw.get("spacing") or {}
         self.primary_mode = self._primary_mode()
         self.names = self._names()
@@ -239,16 +242,72 @@ class T:
         return self.sp.get(key)
 
     def radii(self):
-        out = [r for r in (self.sp.get("radii") or []) if num(r) is not None]
+        """Numeric radii (rounded / square), confirmed or not; the pill is `pill()`."""
+        out = [r for r in (self.sp.get("radii") or [])
+               if isinstance(r, dict) and num(r) is not None
+               and str(r.get("kind", "")).lower() != "pill"]
         return sorted(out, key=lambda r: num(r))
 
-    def radii_values(self):
+    @staticmethod
+    def is_confirmed(r):
+        """Confirmed flag of a radius entry (derived from its counts for older tokens)."""
+        if "confirmed" in r:
+            return bool(r["confirmed"])
+        occ, conf = num(r.get("occurrences")), num(r.get("confidence"))
+        return occ is not None and conf is not None and occ >= 2 and conf >= 0.8
+
+    def radius_rules(self):
+        """Confirmed numeric radii (>= 2 occurrences, confidence >= 0.8), sorted."""
+        return [r for r in self.radii() if self.is_confirmed(r)]
+
+    def radius_observations(self):
+        return [r for r in self.radii() if not self.is_confirmed(r)]
+
+    def pill(self):
+        for r in (self.sp.get("radii") or []):
+            if isinstance(r, dict) and str(r.get("kind", "")).lower() == "pill":
+                return r
+        return None
+
+    def pill_confirmed(self):
+        p = self.pill()
+        return p is not None and self.is_confirmed(p)
+
+    def radii_values(self, rs=None):
         seen = []
-        for r in self.radii():
+        for r in (self.radii() if rs is None else rs):
             v = fmt(num(r))
             if v not in seen:
                 seen.append(v)
         return seen
+
+    def radius_text(self):
+        """'6, 12 pt and pill (capsule) — observations: 9.5, 14 pt'; None when nothing."""
+        rules = self.radii_values(self.radius_rules())
+        obs = self.radii_values(self.radius_observations())
+        head = ", ".join(rules) + " " + self.unit if rules else None
+        if self.pill_confirmed():
+            head = (head + " and " if head else "") + "pill (capsule)"
+        tail = ("observations: %s %s" % (", ".join(obs), self.unit)) if obs else None
+        if self.pill() is not None and not self.pill_confirmed():
+            tail = (tail + ", " if tail else "observations: ") + "pill (capsule)"
+        if head and tail:
+            return "%s — %s" % (head, tail)
+        if head:
+            return head
+        if tail:
+            return "none confirmed — %s" % tail
+        return None
+
+    def radius_rule_text(self):
+        """Confirmed radii only ('6, 12 pt and pill (capsule)'); None when none confirmed."""
+        rules = self.radii_values(self.radius_rules())
+        parts = []
+        if rules:
+            parts.append(", ".join(rules) + " " + self.unit)
+        if self.pill_confirmed():
+            parts.append("pill (capsule)")
+        return " and ".join(parts) if parts else None
 
     def touch(self):
         return [x for x in (self.sp.get("touch_targets") or []) if num(x) is not None]
@@ -257,6 +316,9 @@ class T:
         seen = []
         for s in self.scale:
             n = num(s.get("size_pt"))
+            occ = (s.get("size_pt") or {}).get("occurrences") if isinstance(s.get("size_pt"), dict) else None
+            if occ is not None and occ < 2:   # seen once: not a scale step
+                continue
             if n is not None and fmt(n) not in seen:
                 seen.append(fmt(n))
         return seen
@@ -267,7 +329,7 @@ class T:
 
 
 def title_role(t):
-    for want in ("large_title", "title", "title_2", "title_3", "headline"):
+    for want in ("large_title", "title_1", "title_2", "title_3", "headline"):
         for s in t.scale:
             if s.get("role") == want and num(s.get("size_pt")) is not None:
                 return s
@@ -275,7 +337,7 @@ def title_role(t):
 
 
 def caption_role(t):
-    for want in ("caption", "footnote", "subheadline"):
+    for want in ("caption_1", "caption_2", "footnote", "subheadline"):
         for s in t.scale:
             if s.get("role") == want and num(s.get("size_pt")) is not None:
                 return s
@@ -295,7 +357,7 @@ def lh_text(s):
 
 
 def screens_table(t):
-    rows = ["| File | Size (px) | Scale | Width (pt) | Mode | Scale confidence |",
+    rows = ["| File | Size (px) | Scale | Width (%s) | Mode | Scale confidence |" % t.unit,
             "|---|---|---|---|---|---|"]
     for s in t.screens:
         w, h = s.get("width_px"), s.get("height_px")
@@ -395,10 +457,10 @@ def render_design_md(t):
     else:
         a("- Body text: %s" % nm_text(None, "no body style in tokens"))
     sz = t.sizes()
-    a("- Type scale: %s" % ("%d sizes — %s pt" % (len(sz), ", ".join(sz)) if sz else NM))
+    a("- Type scale: %s" % ("%d sizes — %s %s" % (len(sz), ", ".join(sz), t.unit) if sz else NM))
     a("- Horizontal margin: %s" % mdv(t.sp_get("margin_horizontal")))
-    rv = t.radii_values()
-    a("- Corner radii: %s" % (", ".join(rv) + " pt" if rv else nm_text(None, "no radius in tokens")))
+    rt = t.radius_text()
+    a("- Corner radii: %s" % (rt if rt else nm_text(None, "no radius in tokens")))
     a("- Spacing grid: %s" % mdv(t.sp_get("grid")))
     a("- Palette: %d measured colors" % len(t.palette))
     a("")
@@ -478,23 +540,31 @@ def render_design_md(t):
     a("| Role | Size | Weight (estimated) | Line Height | Letter Spacing (not measured) | "
       "Color | Occurrences | Nearest platform style | Sample |")
     a("|---|---|---|---|---|---|---|---|---|")
-    for s in t.scale:
+    for s in t.scale + t.other_sizes:
         sm = s.get("size_pt")
         occ = sm.get("occurrences") if isinstance(sm, dict) else None
         wt = weight_num(s.get("weight"))
+        wcell = str(wt) if wt is not None else NM
+        extra = [str(w.get("weight")) for w in (s.get("weights") or [])
+                 if w.get("weight") is not None and w.get("weight") != wt]
+        if wt is not None and extra:
+            wcell += " (also %s)" % ", ".join(extra)
         sample = str(s.get("sample") or "")
         if len(sample) > 40:
             sample = sample[:37] + "..."
         a("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
-            cell(s.get("role", NM)), cell(scale_size_text(s)),
-            wt if wt is not None else NM, cell(lh_text(s)), NM,
+            cell(s.get("role") or "other size (no role)"), cell(scale_size_text(s)),
+            wcell, cell(lh_text(s)), NM,
             "`%s`" % s["color"] if s.get("color") else NM,
             occ if occ is not None else NM,
             cell(s.get("nearest_platform_style") or NM),
             cell(sample) if sample else NM))
-    if not t.scale:
+    if not t.scale and not t.other_sizes:
         a("| %s | | | | | | | | |" % NM)
     a("")
+    if t.roles_note:
+        a("*%s*" % t.roles_note)
+        a("")
     a("### Typography provenance")
     a("")
     for s in t.scale:
@@ -514,13 +584,19 @@ def render_design_md(t):
         a("- Touch target%s: %s%s" % (
             "", vs(x), dash(prov(x, N)) + (" (meets minimum: %s)" % ("yes" if x.get("meets_minimum") else "no")
                                            if "meets_minimum" in x else "")))
-    pills = [r for r in t.radii() if str(r.get("kind", "")).lower() == "pill"]
-    for r in pills:
-        a("- Pill radius: %s%s" % (vs(r), dash(prov(r, N))))
+    pill = t.pill()
+    if pill is not None:
+        hh = pill.get("half_height_pt")
+        a("- Pill (capsule) shapes: %s occurrence%s%s%s" % (
+            pill.get("occurrences", "?"), "" if pill.get("occurrences") == 1 else "s",
+            ", half heights %s %s" % (", ".join(fmt(h) for h in hh), t.unit)
+            if isinstance(hh, list) and hh
+            else (", half height %s" % vs(pill) if num(pill) is not None else ""),
+            dash(prov(pill, N, occ=False)) + ("" if t.is_confirmed(pill) else " (observation, not confirmed)")))
     if not btn:
         a("- Button touch target: %s" % nm_text(None, "no button-sized target in tokens"))
-    if not pills:
-        a("- Pill radius: %s" % nm_text(None, "no pill radius in tokens"))
+    if pill is None:
+        a("- Pill (capsule) shapes: %s" % nm_text(None, "no pill shape in tokens"))
     a("")
     a("<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->")
     a("")
@@ -530,7 +606,8 @@ def render_design_md(t):
     if rr:
         for r in rr:
             k = r.get("kind")
-            a("- Corner radius %s%s%s" % (vs(r), " (%s)" % k if k else "", dash(prov(r, N))))
+            a("- Corner radius %s%s%s%s" % (vs(r), " (%s)" % k if k else "", dash(prov(r, N)),
+                                           "" if t.is_confirmed(r) else " (observation, not confirmed)"))
     else:
         a("- Corner radii: %s" % nm_text(t.sp.get("radii") if isinstance(t.sp.get("radii"), dict)
                                          else None, "no radius in tokens"))
@@ -579,7 +656,7 @@ def render_design_md(t):
     a("### Spacing System")
     a("")
     grid = t.sp_get("grid")
-    a("- Base grid: %s%s" % (mdv(grid, "pt"), dash(prov(grid, N)) if vs(grid) else ""))
+    a("- Base grid: %s%s" % (mdv(grid, t.unit), dash(prov(grid, N)) if vs(grid) else ""))
     for key, label in (("card_padding", "Card padding"), ("stack_gap", "Stack gap"),
                        ("gutter", "Gutter")):
         m = t.sp_get(key)
@@ -594,12 +671,27 @@ def render_design_md(t):
     a("")
     a("### Border Radius Scale")
     a("")
-    if rr:
-        for r in rr:
+    scale_r = t.radius_rules()
+    obs_r = t.radius_observations()
+    for r in scale_r:
+        k = r.get("kind")
+        a("- %s%s%s" % (vs(r), " (%s)" % k if k else "", dash(prov(r, N))))
+    if t.pill_confirmed():
+        a("- full (pill / capsule): half heights %s %s%s" % (
+            ", ".join(fmt(h) for h in (t.pill().get("half_height_pt") or [])) or NM, t.unit,
+            dash(prov(t.pill(), N))))
+    if not scale_r and not t.pill_confirmed():
+        a("- %s" % nm_text(None, "no confirmed radius in tokens (seen >= 2 times with confidence >= 0.8)"
+                          if (obs_r or t.pill()) else "no radius in tokens"))
+    if obs_r or (t.pill() is not None and not t.pill_confirmed()):
+        a("")
+        a("Observations (not rules: fewer than 2 shapes or confidence below 0.8):")
+        a("")
+        for r in obs_r:
             k = r.get("kind")
-            a("- %s%s%s" % (vs(r), " (%s)" % k if k else "", dash(prov(r, N))))
-    else:
-        a("- %s" % nm_text(None, "no radius in tokens"))
+            a("  - %s%s%s" % (vs(r), " (%s)" % k if k else "", dash(prov(r, N))))
+        if t.pill() is not None and not t.pill_confirmed():
+            a("  - full (pill / capsule)%s" % dash(prov(t.pill(), N)))
     a("")
 
     # 6 ------------------------------------------------------------------
@@ -633,10 +725,11 @@ def render_design_md(t):
         do.append("Do keep a horizontal margin of %s" % mm)
     g = num(grid)
     if g:
-        do.append("Do align spacing to the %s pt grid" % fmt(g))
-    if rv:
-        do.append("Do use only the measured corner radii: %s pt" % ", ".join(rv))
-        dont.append("Don't introduce corner radii outside %s pt" % ", ".join(rv))
+        do.append("Do align spacing to the %s %s grid" % (fmt(g), t.unit))
+    rrule = t.radius_rule_text()
+    if rrule:
+        do.append("Do use only the measured corner radii: %s" % rrule)
+        dont.append("Don't introduce corner radii outside %s" % rrule)
     if t.palette:
         role_hex = []
         for r in ("background", "surface", "surface_2", "text_primary", "text_secondary", "accent",
@@ -648,9 +741,9 @@ def render_design_md(t):
             dont.append("Don't add base colors beyond the role colors %s" % ", ".join(
                 "`%s`" % h for h in role_hex))
     if sz:
-        dont.append("Don't use type sizes outside the measured scale: %s pt" % ", ".join(sz))
+        dont.append("Don't use type sizes outside the measured scale: %s %s" % (", ".join(sz), t.unit))
     if g:
-        dont.append("Don't use spacing values off the %s pt grid" % fmt(g))
+        dont.append("Don't use spacing values off the %s %s grid" % (fmt(g), t.unit))
     a("### Do")
     a("")
     L += ["- " + x for x in do] or ["- %s" % nm_text(None, "no measured values to derive rules from")]
@@ -673,7 +766,7 @@ def render_design_md(t):
                 s.get("file", "?"),
                 "%s × %s" % (fmt(w), fmt(h)) if w is not None and h is not None else NM,
                 ", @%sx" % fmt(s["scale"]) if num(s.get("scale")) is not None else "",
-                ", %s pt wide" % fmt(wpt) if wpt is not None else ""))
+                ", %s %s wide" % (fmt(wpt), t.unit) if wpt is not None else ""))
     else:
         a("- %s" % NM)
     a("")
@@ -722,7 +815,7 @@ def render_design_md(t):
     else:
         bits.append("Body text %s." % NM)
     bits.append("Horizontal margin %s." % (mm or NM))
-    bits.append("Corner radii: %s." % (", ".join(rv) + " pt" if rv else NM))
+    bits.append("Corner radii: %s." % (t.radius_rule_text() or NM))
     if t.sp_get("card_padding") is not None:
         bits.append("Card padding %s." % (vs(t.sp_get("card_padding")) or NM))
     a("> " + " ".join(bits))
@@ -768,8 +861,9 @@ def spacing_items(t):
 
 
 def radius_items(t):
+    """Confirmed numeric radii only (the others are comments, see `radius_obs_items`)."""
     used, out = set(), []
-    for r in t.radii():
+    for r in t.radius_rules():
         v = fmt(num(r))
         k = r.get("kind")
         base = camel("%s %s" % (k, v)) if k else "r" + v.replace(".", "_")
@@ -780,6 +874,17 @@ def radius_items(t):
         used.add(name)
         out.append((name, r))
     return out
+
+
+def radius_obs_items(t):
+    """Unconfirmed radii (observations): never exported as tokens."""
+    return t.radius_observations() + ([t.pill()] if t.pill() is not None and not t.pill_confirmed() else [])
+
+
+def _obs_text(r):
+    if str(r.get("kind", "")).lower() == "pill":
+        return "pill (capsule)"
+    return fmt(num(r))
 
 
 def bar_items(t):
@@ -893,8 +998,12 @@ def render_swiftui(t):
     ri = radius_items(t)
     for name, r in ri:
         a("    static let %s: CGFloat = %s // %s" % (name, fmt(num(r)), prov(r, N, md=False) or "radius"))
-    if not ri:
-        a("    // %s: no corner radius in tokens" % NM)
+    if t.pill_confirmed():
+        a("    // pill: use Capsule() (fully rounded; %s)" % (prov(t.pill(), N, md=False) or "pill"))
+    for r in radius_obs_items(t):
+        a("    // %s: observed, not confirmed (%s)" % (_obs_text(r), prov(r, N, md=False) or "radius"))
+    if not ri and not t.pill_confirmed():
+        a("    // %s: no confirmed corner radius in tokens" % NM)
     a("}")
     a("```")
     a("")
@@ -949,7 +1058,8 @@ def render_android(t):
       "Provenance; a value that could not be measured is a `// not measured: <reason>` comment.")
     if t.platform != "android":
         a("")
-        a("Values are iOS points used as dp (1 pt ≈ 1 dp).")
+        a("Values are %s used as dp (1 %s ≈ 1 dp)." % (
+            ("CSS px", "px") if t.platform == "web" else ("iOS points", "pt")))
     a("")
     a("## 1. Color Tokens")
     a("")
@@ -1046,8 +1156,13 @@ def render_android(t):
     for name, r in ri:
         a("    val %s = RoundedCornerShape(%s.dp) // %s" % (name, fmt(num(r)),
                                                            prov(r, N, md=False) or "radius"))
-    if not ri:
-        a("    // %s: no corner radius in tokens" % NM)
+    if t.pill_confirmed():
+        a("    // pill: use CircleShape / RoundedCornerShape(50) (fully rounded; %s)" % (
+            prov(t.pill(), N, md=False) or "pill"))
+    for r in radius_obs_items(t):
+        a("    // %s: observed, not confirmed (%s)" % (_obs_text(r), prov(r, N, md=False) or "radius"))
+    if not ri and not t.pill_confirmed():
+        a("    // %s: no confirmed corner radius in tokens" % NM)
     a("}")
     a("```")
     a("")
@@ -1183,8 +1298,12 @@ def render_expo(t):
     ri = radius_items(t)
     for name, r in ri:
         a("  %s: %s, // %s" % (name, fmt(num(r)), prov(r, N, md=False) or "radius"))
-    if not ri:
-        a("  // %s: no corner radius in tokens" % NM)
+    if t.pill_confirmed():
+        a("  pill: 9999, // capsule (fully rounded); %s" % (prov(t.pill(), N, md=False) or "pill"))
+    for r in radius_obs_items(t):
+        a("  // %s: observed, not confirmed (%s)" % (_obs_text(r), prov(r, N, md=False) or "radius"))
+    if not ri and not t.pill_confirmed():
+        a("  // %s: no confirmed corner radius in tokens" % NM)
     a("} as const;")
     a("```")
     a("")
@@ -1244,9 +1363,8 @@ def render_expo(t):
     aref = color_ref(hexval(t.role("accent"))) if hexval(t.role("accent")) else None
     if aref:
         props.append("backgroundColor: %s" % aref)
-    pill = [r for r in ri if str(r[1].get("kind", "")).lower() == "pill"]
-    if pill:
-        props.append("borderRadius: radii.%s" % pill[0][0])
+    if t.pill_confirmed():
+        props.append("borderRadius: radii.pill")
     btn = [x for x in t.touch() if str(x.get("kind", "")).lower() == "button"]
     if btn:
         props.append("minHeight: %s" % fmt(num(btn[0])))

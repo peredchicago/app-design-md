@@ -7,6 +7,7 @@ from PIL import Image
 
 IOS_WIDTHS = (320, 375, 390, 393, 402, 414, 428, 430, 440)
 ANDROID_DENSITIES = [1.5, 2, 2.625, 2.75, 3, 3.5, 4]
+WEB_ANDROID_WIDTHS = (360, 384, 393, 411, 412)  # common Android CSS viewport widths (web captures)
 
 
 @dataclass
@@ -36,7 +37,17 @@ def detect_scale(width_px, platform):
         w = width_px / s
         for known in IOS_WIDTHS:
             if abs(w - known) <= 1:
-                return (s, float(known), 0.95)
+                # web: a viewport width is ambiguous (device pixel ratio unknown), lower confidence
+                return (s, float(known), 0.8 if platform == "web" else 0.95)
+    if platform == "web":
+        best = None
+        for d in ANDROID_DENSITIES:
+            w = width_px / d
+            dist = min(abs(w - k) for k in WEB_ANDROID_WIDTHS)
+            if dist <= 1 and (best is None or dist < best[0]):
+                best = (dist, d, w)
+        if best:
+            return (best[1], round(best[2], 2), 0.6)
     return (width_px / 390, 390.0, 0.3)
 
 

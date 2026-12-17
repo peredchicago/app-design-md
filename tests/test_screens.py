@@ -21,6 +21,15 @@ def test_android_scale():
     assert detect_scale(1440, "android")[0] == 3.5
 
 
+def test_web_scale():
+    assert detect_scale(1170, "web") == (3, 390.0, 0.8)
+    assert detect_scale(750, "web") == (2, 375.0, 0.8)
+    s, wpt, conf = detect_scale(1080, "web")  # 360@3 (or ~411@2.625): ambiguous, lower confidence
+    assert conf == 0.6 and s == 3 and abs(wpt - 360) < 1e-9
+    s, wpt, conf = detect_scale(1000, "web")
+    assert conf == 0.3 and wpt == 390.0 and abs(s - 1000 / 390) < 1e-9
+
+
 def test_forced_scale_and_load(tmp_path):
     p = tmp_path / "a.png"
     Image.new("RGBA", (1000, 2000), (0, 0, 0, 0)).save(p)

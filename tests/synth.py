@@ -50,6 +50,8 @@ def make_screen(spec):
 
     img = big.resize((wpt * sc, hpt * sc), Image.LANCZOS)
 
+    _paste_soft(img, spec, sc)
+
     g = spec.get("gradient")
     if g:
         x, y, w, h = (int(round(g[k] * sc)) for k in ("x", "y", "w", "h"))
@@ -82,6 +84,36 @@ def make_screen(spec):
         x1 = int(round((ln["x"] + ln["w"]) * sc)) - 1
         dl.rectangle((x0, y0, x1, y0 + th - 1), fill=_hex(ln["color"]))
     return img
+
+
+def _soft_mask(size, shape, box, radius, blur):
+    m = Image.new("L", size, 0)
+    d = ImageDraw.Draw(m)
+    if shape == "disc":
+        d.ellipse(box, fill=255)
+    else:
+        d.rounded_rectangle(box, radius=radius, fill=255)
+    return m.filter(ImageFilter.GaussianBlur(blur)) if blur > 0 else m
+
+
+def _paste_soft(img, spec, sc):
+    """spec['blurs']: Gaussian-blurred bar/disc (privacy blur); spec['shadows']: soft drop shadow
+    under a card (the card itself must be in 'rects'; the shadow is not painted over it)."""
+    for b in spec.get("blurs", []):
+        box = (b["x"] * sc, b["y"] * sc, (b["x"] + b["w"]) * sc - 1, (b["y"] + b["h"]) * sc - 1)
+        m = _soft_mask(img.size, b.get("kind", "bar"), box, b.get("radius", 0) * sc,
+                       b.get("blur", 3) * sc)
+        img.paste(Image.new("RGB", img.size, _hex(b["color"])), (0, 0), m)
+    for s in spec.get("shadows", []):
+        dy = s.get("dy", 4) * sc
+        box = (s["x"] * sc, s["y"] * sc + dy, (s["x"] + s["w"]) * sc - 1,
+               (s["y"] + s["h"]) * sc - 1 + dy)
+        m = _soft_mask(img.size, "bar", box, s.get("radius", 0) * sc, s.get("blur", 6) * sc)
+        card = _soft_mask(img.size, "bar", (s["x"] * sc, s["y"] * sc, (s["x"] + s["w"]) * sc - 1,
+                                            (s["y"] + s["h"]) * sc - 1), s.get("radius", 0) * sc, 0)
+        keep = np.minimum(np.asarray(m, np.int32), 255 - np.asarray(card, np.int32))
+        img.paste(Image.new("RGB", img.size, _hex(s.get("color", "#000000"))), (0, 0),
+                  Image.fromarray(keep.astype(np.uint8), "L").point(lambda v: int(v * s.get("alpha", 0.25))))
 
 
 def save_jpeg(img, path, quality=80):

@@ -81,10 +81,55 @@ def _window(scale):
     return max(3, k)
 
 
-def _flat_mask(rgb, k, tol):
+def _range_map(rgb, k):
+    """Per-pixel colour range (max channel) over the k x k window."""
     kern = np.ones((k, k), np.uint8)
     ext = cv2.dilate(rgb, kern).astype(np.int16) - cv2.erode(rgb, kern).astype(np.int16)
-    return ext.max(axis=2) <= tol
+    return ext.max(axis=2)
+
+
+def _flat_mask(rgb, k, tol):
+    return _range_map(rgb, k) <= tol
+
+
+SOFT_STEP_RATIO = 0.45  # a blur ramp: no single pixel step explains more than this share of the range
+SOFT_STEP_SLACK = 1      # levels: 8-bit quantisation noise on the step of a shallow ramp
+SOFT_RING_SHARE = 0.5   # share of non-flat ring pixels that are smooth for the region to be soft
+SOFT_RING_MIN = 10
+
+
+def _smooth_mask(rgb, rng, k, tol):
+    """Pixels whose colour changes over the window without any sharp step (blur ramp, soft gradient)."""
+    c = rgb.astype(np.int16)
+    step = np.zeros(rng.shape, np.int16)
+    step[:, :-1] = np.abs(c[:, 1:] - c[:, :-1]).max(axis=2)
+    step[:-1, :] = np.maximum(step[:-1, :], np.abs(c[1:] - c[:-1]).max(axis=2))
+    maxstep = cv2.dilate(step, np.ones((k, k), np.uint8))
+    return (rng > tol) & (maxstep <= SOFT_STEP_RATIO * rng + SOFT_STEP_SLACK)
+
+
+def _mark_soft(regions, labels, rng, smooth, k, tol):
+    """A region ringed by smooth (blurred) pixels is a blurred zone: flag it as a soft gradient
+    (every consumer skips gradient regions). A card with a drop shadow has a sharp edge inside the
+    ring, so it is not flagged."""
+    H, W = labels.shape
+    m = k // 2 + 1
+    kern = np.ones((2 * m + 1, 2 * m + 1), np.uint8)
+    nonflat = rng > tol
+    for i, r in enumerate(regions):
+        if r.gradient or r.busy:
+            continue
+        x, y, w, h = r.box
+        x0, y0 = max(0, int(x) - m), max(0, int(y) - m)
+        x1, y1 = min(W, int(x + w) + m), min(H, int(y + h) + m)
+        inside = labels[y0:y1, x0:x1] == i
+        if not inside.any():
+            continue
+        ring = cv2.dilate(inside.astype(np.uint8), kern).astype(bool) & ~inside
+        ring &= nonflat[y0:y1, x0:x1]
+        n = int(ring.sum())
+        if n >= SOFT_RING_MIN and smooth[y0:y1, x0:x1][ring].sum() >= SOFT_RING_SHARE * n:
+            r.gradient = True
 
 
 def _busy_mask(flat, scale):
@@ -134,11 +179,13 @@ def _segment(screen):
     tol, merge = tolerances(screen)
     k = _window(scale)
 
-    flat = _flat_mask(rgb, k, tol)
+    rng = _range_map(rgb, k)
+    flat = rng <= tol
     busy = _busy_mask(flat, scale)
 
     regions, labels = _regions(screen, rgb, flat, busy, k, scale, tol, merge)
     _mark_gradients(regions, labels, tol)
+    _mark_soft(regions, labels, rng, _smooth_mask(rgb, rng, k, tol), k, tol)
     background = _background(rgb, scale, merge)
     L = float(rgb_to_lab(np.array(background[1], np.float64))[0])
     mode = "dark" if L < 50 else "light"

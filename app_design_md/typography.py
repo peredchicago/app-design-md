@@ -9,9 +9,10 @@ Pipeline for one screen (`read_text`):
      split it into glyphs (connected components, i-dots/accents merged).
   4. Heights/baseline are measured from coverage profiles (integral of partial
      coverage at the edges), so they are sub-pixel (1 px = 0.47 pt at @3x).
-  5. size_pt = cap height / CAP_RATIO (or x-height / X_RATIO when the line has
-     no capital or digit); weight = stroke / em from a distance transform.
+  5. size_pt = cap height / cap ratio of the font metrics (or x-height / x ratio when the
+     line has no capital or digit; see FONTS / font_metrics); weight = stroke / em from a distance transform.
 """
+import math
 import re
 from collections import Counter
 from dataclasses import dataclass
@@ -27,12 +28,52 @@ from .regions import segment
 # Constants
 # --------------------------------------------------------------------------
 
-# Cap height / font size (em) of the *assumed* platform font: SF Pro 0.705,
-# Roboto 0.711. Deliberately NOT tuned to the Segoe UI test font (0.700).
-CAP_RATIO = {"ios": 0.705, "android": 0.711}
-# x-height / em: SF Pro 0.526, Roboto 0.528. Measured on Segoe UI (test font,
-# 14-34 pt): 0.516 +- 0.003 -> x-based sizes read ~2 % low (0.35 pt at 17 pt).
-X_RATIO = {"ios": 0.526, "android": 0.528}
+# Font metrics: name -> (cap height / em, x-height / em, source). The platform default is
+# *assumed* (the family cannot be identified from pixels); --font / --font-ratio override it.
+FONTS = {
+    "SF Pro": (0.705, 0.526, "Apple SF Pro metrics"),
+    "Roboto": (0.711, 0.528, "Roboto metrics"),
+    "Segoe UI": (0.700, 0.500, "measured from segoeui.ttf (H and x rendered at 1000 px)"),
+    "Arial": (0.716, 0.519, "measured from arial.ttf"),
+    "Inter": (0.728, 0.546, "measured from InterVariable.ttf"),
+}
+RATIO_RANGE = (0.5, 0.9)
+
+
+def font_metrics(platform, font=None, font_ratio=None) -> dict:
+    """Cap / x-height ratios used to turn pixel heights into point sizes."""
+    if font_ratio is not None:
+        if not (RATIO_RANGE[0] <= font_ratio <= RATIO_RANGE[1]):
+            raise ValueError("--font-ratio must be between %s and %s (cap height / font size), got %s"
+                             % (RATIO_RANGE[0], RATIO_RANGE[1], font_ratio))
+        name = font or "unknown"
+        if font:
+            known = {k.lower(): k for k in FONTS}
+            name = known.get(font.lower(), font)
+        return {"name": name, "cap_ratio": float(font_ratio),
+                "x_ratio": float(font_ratio) * FONTS["SF Pro"][1] / FONTS["SF Pro"][0],
+                "status": "given",
+                "reason": "cap-height ratio given with --font-ratio; the x-height ratio is derived "
+                          "from SF Pro's x/cap proportion"}
+    if font:
+        known = {k.lower(): k for k in FONTS}
+        key = known.get(str(font).strip().lower())
+        if key is None:
+            raise ValueError("unknown font %r; known fonts: %s (or give the cap-height ratio with "
+                             "--font-ratio)" % (font, ", ".join(FONTS)))
+        cap, x, _src = FONTS[key]
+        return {"name": key, "cap_ratio": cap, "x_ratio": x, "status": "given",
+                "reason": "font as rendered in the capture, given with --font"}
+    if platform == "android":
+        name, reason = "Roboto", "platform default; the font family is not identified from pixels"
+    elif platform == "web":
+        name, reason = "SF Pro", "iOS Safari system font assumed"
+    else:
+        name, reason = "SF Pro", "platform default; the font family is not identified from pixels"
+    cap, x, _src = FONTS[name]
+    return {"name": name, "cap_ratio": cap, "x_ratio": x, "status": "assumed", "reason": reason}
+
+
 CAP_X_RANGE = (1.15, 1.6)
 BG_TOL = 12          # max channel difference to count a pixel as background
 MIN_BG_SHARE = 0.45  # UI text sits on a flat color covering at least this share of its box  # plausible cap-height / x-height ratio
@@ -124,6 +165,9 @@ def _ocr():
     return _OCR
 
 
+MIN_CORE_PX = 15
+
+
 def _dominant_color(pixels):
     """Mode of the quantised colours, refined by the mean of the winning bin."""
     q = (pixels // 8).astype(np.int32)
@@ -206,7 +250,9 @@ def _weight_class(ratio):
 # One OCR box -> TextLine
 # --------------------------------------------------------------------------
 
-def _measure_box(screen, box_pts, text, score, with_debug=False):
+def _measure_box(screen, box_pts, text, score, with_debug=False, fmetrics=None):
+    if fmetrics is None:
+        fmetrics = font_metrics(screen.platform)
     rgb = screen.rgb
     H, W = rgb.shape[:2]
     xs = [p[0] for p in box_pts]
@@ -297,6 +343,15 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
         return None
     groups = _merge_groups(comps)
 
+    # ink colour read on the stroke core: erode the binary ink mask so that anti-aliased edge
+    # pixels (blended with the background) are dropped; fall back to the strong-ink rule
+    fg_ink = fg
+    core = cv2.erode(binm, np.ones((3, 3), np.uint8)) > 0
+    if core.sum() < MIN_CORE_PX:
+        core = cv2.erode(binm, np.ones((2, 2), np.uint8)) > 0
+    if core.sum() >= MIN_CORE_PX:
+        fg_ink = _dominant_color(crop[core].astype(np.uint8))
+
     # sub-pixel metrics per group
     metrics = []
     for g in groups:
@@ -361,15 +416,14 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
         cap_px = float(np.percentile(heights[tall], 25)) if (tall and has_cap) else None
         x_px = float(np.median(heights[small])) if small else None
 
-    plat = screen.platform
     # cross-check: cap/x ratio of text faces is ~1.2-1.55 (SF 1.34). Outside that range the
     # cap height caught something else (merged line, icon): trust the x-height instead.
     if cap_px and x_px and not (CAP_X_RANGE[0] <= cap_px / x_px <= CAP_X_RANGE[1]):
         cap_px = None
     if cap_px is not None and cap_px > 0:
-        size = cap_px / screen.scale / CAP_RATIO[plat]
+        size = cap_px / screen.scale / fmetrics["cap_ratio"]
     elif x_px is not None and x_px > 0:
-        size = x_px / screen.scale / X_RATIO[plat]
+        size = x_px / screen.scale / fmetrics["x_ratio"]
     else:
         return None
 
@@ -396,7 +450,7 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
         size_pt=round(float(size), 1),
         cap_px=None if cap_px is None else round(cap_px, 2),
         x_px=None if x_px is None else round(x_px, 2),
-        weight=int(weight), fg=rgb_to_hex(fg), bg=rgb_to_hex(bg),
+        weight=int(weight), fg=rgb_to_hex(fg_ink), bg=rgb_to_hex(bg),
         baseline_y=float(cy0 + baseline), left_x=float(cx0 + left), score=float(score),
         bg_share=round(bg_share, 3))
     if with_debug:
@@ -405,17 +459,28 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
     return line
 
 
-def read_text(screen) -> list:
-    """OCR one screen and measure every text line (see module docstring)."""
+def ocr_raw(screen) -> list:
+    """Raw OCR boxes of one screen: [[[[x, y] * 4], text, score], ...] (plain JSON, rounded).
+
+    The only stage whose output can drift with the OCR engine or the OS; the examples commit it
+    (ocr.json) so the rest of the pipeline is reproduced exactly from it."""
     bgr = cv2.cvtColor(np.ascontiguousarray(screen.rgb), cv2.COLOR_RGB2BGR)
     result, _ = _ocr()(bgr)
+    return [[[[round(float(x), 2), round(float(y), 2)] for x, y in box], str(text), round(float(score), 4)]
+            for box, text, score in (result or [])]
+
+
+def read_text(screen, metrics=None, raw=None) -> list:
+    """OCR one screen (or reuse `raw` from ocr_raw) and measure every text line."""
+    if metrics is None:
+        metrics = font_metrics(screen.platform)
     lines = []
-    for box, text, score in (result or []):
+    for box, text, score in (ocr_raw(screen) if raw is None else raw):
         score = float(score)
         text = str(text).strip()
         if score < MIN_OCR_SCORE or not text:
             continue
-        ln = _measure_box(screen, box, text, score)
+        ln = _measure_box(screen, box, text, score, fmetrics=metrics)
         if ln is not None:
             lines.append(ln)
     lines.sort(key=lambda l: (l.baseline_y, l.left_x))
@@ -448,28 +513,9 @@ def _weighted_median_weight(items):
     return int(pairs[-1][0])
 
 
-def _unique_roles(bases):
-    """Unique role names, in order. The first entry of a role keeps its name, the next ones
-    get the next free number of the role stem: title, title_2, title_3...; a duplicate of
-    title_3 becomes title_4 (never title_3_2). Names that are the base role of another entry
-    are skipped, so a role is never renamed because of the order of its duplicates."""
-    reserved = set(bases)
-    used = set()
-    out = []
-    for base in bases:
-        if base not in used:
-            name = base
-        else:
-            stem, n = re.sub(r"_\d+$", "", base), 2
-            while "%s_%d" % (stem, n) in reserved or "%s_%d" % (stem, n) in used:
-                n += 1
-            name = "%s_%d" % (stem, n)
-        used.add(name)
-        reserved.add(name)
-        out.append(name)
-    return out
-
 def _nearest_style(platform, size, weight):
+    if platform not in ("ios", "android"):
+        return None
     styles = IOS_STYLES if platform == "ios" else ANDROID_STYLES
     best = None
     for name, s in styles:
@@ -481,24 +527,6 @@ def _nearest_style(platform, size, weight):
         if best is None or dist < best[0] - 1e-9:
             best = (dist, name, s)
     return "{} ({})".format(best[1], best[2])
-
-
-def _role(size, body_size, weight, body_weight):
-    if abs(size - body_size) <= 0.75:
-        return "headline" if (weight >= 600 and body_weight < 600) else "body"
-    if size > body_size:
-        if size >= 30:
-            return "large_title"
-        if size >= 24:
-            return "title"
-        if size >= 19.5:
-            return "title_2"
-        return "title_3"
-    if size >= 14.5:
-        return "subheadline"
-    if size >= 12.5:
-        return "footnote"
-    return "caption"
 
 
 def _union_box(lines):
@@ -514,9 +542,83 @@ def _rgb(h):
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], dtype=np.float64)
 
 
-def analyze_typography(screens, lines_by_screen) -> dict:
+LADDER_ABOVE = [("title_3", 20 / 17), ("title_2", 22 / 17), ("title_1", 28 / 17),
+                ("large_title", 34 / 17)]
+LADDER_BELOW = [("callout", 16 / 17), ("subheadline", 15 / 17), ("footnote", 13 / 17),
+                ("caption_1", 12 / 17), ("caption_2", 11 / 17)]
+ROLE_ORDER = ["large_title", "title_1", "title_2", "title_3", "body", "headline", "callout",
+              "subheadline", "footnote", "caption_1", "caption_2"]
+LEVEL_PT = 0.75         # entries within this many pt form one size level
+MAX_ROLE_DIST = 0.15    # max |ln(size/body) - ln(slot ratio)| for a level to take a role
+ROLES_NOTE = ("role names are inferred: measured sizes mapped onto the iOS text-style ladder "
+              "by their ratio to body size")
+
+
+def _assign_levels(sizes, body_size, ratios):
+    """Monotonic assignment of size levels to ladder slots (both ordered outward from body).
+
+    Minimises the sum of |ln(size/body) - ln(ratio)|; a level left without a slot costs
+    MAX_ROLE_DIST and a slot is only taken within MAX_ROLE_DIST. Returns, per level, the
+    slot index or None."""
+    n, m = len(sizes), len(ratios)
+    U = MAX_ROLE_DIST
+    d = [[abs(math.log(sizes[i] / body_size) - math.log(ratios[j])) for j in range(m)]
+         for i in range(n)]
+    f = [[0.0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        f[i][0] = i * U
+    choice = [[None] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            best, ch = f[i - 1][j] + U, "skip_level"
+            if f[i][j - 1] < best - 1e-12:
+                best, ch = f[i][j - 1], "skip_slot"
+            if d[i - 1][j - 1] <= U and f[i - 1][j - 1] + d[i - 1][j - 1] < best - 1e-12:
+                best, ch = f[i - 1][j - 1] + d[i - 1][j - 1], "take"
+            f[i][j], choice[i][j] = best, ch
+    picks = [None] * n
+    i, j = n, m
+    while i > 0 and j > 0:
+        ch = choice[i][j]
+        if ch == "take":
+            picks[i - 1] = j - 1
+            i, j = i - 1, j - 1
+        elif ch == "skip_slot":
+            j -= 1
+        else:
+            i -= 1
+    return picks
+
+
+def _snap_size(raw, scale, cap_ratio):
+    """Snap a measured size to the one integer size compatible with the pixel grid.
+
+    Hinting draws cap heights up to +1 px, rounding costs -0.5 px: the true size lies in
+    [raw - 1/(s*c), raw + 0.5/(s*c)]. Exactly one integer in it -> that integer; otherwise
+    the raw size rounded to 0.5. Returns (value, snapped)."""
+    k = 1.0 / (scale * cap_ratio)
+    lo, hi = raw - k, raw + 0.5 * k
+    ints = [n for n in range(max(1, math.ceil(lo - 1e-9)), math.floor(hi + 1e-9) + 1)]
+    if len(ints) == 1:
+        return ints[0], True
+    return round(raw * 2) / 2.0, False
+
+
+def _screen_mode(screen) -> str:
+    """'light' or 'dark' from the (cached) segmentation; screens without pixels count as light."""
+    if not hasattr(screen, "rgb"):
+        return getattr(screen, "mode", "light")
+    return segment(screen).mode
+
+
+def analyze_typography(screens, lines_by_screen, metrics=None) -> dict:
     platform = screens[0].platform if screens else "ios"
+    if metrics is None:
+        metrics = font_metrics(platform)
     by_file = {s.file: s for s in screens}
+    mode_of = {s.file: _screen_mode(s) for s in screens}
+    n_mode = Counter(mode_of.values())
+    major = max(n_mode, key=lambda m: (n_mode[m], m == "light")) if n_mode else "light"
 
     items = []  # dict(line, screen)
     for s in screens:
@@ -546,11 +648,10 @@ def analyze_typography(screens, lines_by_screen) -> dict:
         e["items"].append(it)
         it["entry"] = e
 
-    font = {"value": "SF Pro" if platform == "ios" else "Roboto", "status": "assumed",
-            "reason": "font family cannot be identified reliably from pixels; "
-                      "platform default assumed"}
+    font = {"value": metrics["name"], "status": metrics["status"], "reason": metrics["reason"],
+            "cap_ratio": metrics["cap_ratio"], "x_ratio": metrics["x_ratio"]}
     if not entries:
-        return {"font_family": font, "scale": []}
+        return {"font_family": font, "scale": [], "other_sizes": [], "roles_note": ROLES_NOTE}
 
     for e in entries:
         sizes = [x["line"].size_pt for x in e["items"]]
@@ -618,39 +719,110 @@ def analyze_typography(screens, lines_by_screen) -> dict:
             gaps[id(ent)].append(float(np.median(g)))
             blocks[id(ent)].append(blk)
 
+    # ---- size levels: entries whose median sizes are within LEVEL_PT
+    def _lvl(es):
+        return float(np.median([x["line"].size_pt for e in es for x in e["items"]]))
+
+    body_level = [e for e in entries if abs(e["median_size"] - body_size) <= LEVEL_PT]
+    rest = sorted((e for e in entries if e not in body_level), key=lambda e: e["median_size"])
+    levels = []
+    for e in rest:
+        if levels and e["median_size"] - levels[-1][0]["median_size"] <= LEVEL_PT:
+            levels[-1].append(e)
+        else:
+            levels.append([e])
+    body_ref = _lvl(body_level)
+    above = [lv for lv in levels if _lvl(lv) > body_ref]            # ascending
+    below = [lv for lv in reversed(levels) if _lvl(lv) < body_ref]  # descending
+    slot_of = {}
+    for lvs, ladder in ((above, LADDER_ABOVE), (below, LADDER_BELOW)):
+        picks = _assign_levels([_lvl(lv) for lv in lvs], body_ref, [r for _, r in ladder])
+        for lv, k in zip(lvs, picks):
+            slot_of[id(lv)] = ladder[k][0] if k is not None else None
+
+    # ---- body / headline slots
+    slots = []   # (role, [entries])
+    head_entry = None
+    if body["family"] == "regular":
+        bold = [e for e in body_level if e["family"] == "bold"]
+        if bold:
+            head_entry = max(bold, key=lambda e: e["chars"])
+    slots.append(("body", [e for e in body_level if e is not head_entry]))
+    if head_entry is not None:
+        slots.append(("headline", [head_entry]))
+    others = []
+    for lv in levels:
+        role = slot_of.get(id(lv))
+        if role:
+            slots.append((role, lv))
+        else:
+            others.append(lv)
+
     # ---- build scale entries
-    entries.sort(key=lambda e: (-e["size"], -e["chars"]))
-    bases = [("body" if e is body else _role(e["median_size"], body_size, e["weight"], body_weight))
-             for e in entries]
-    names = _unique_roles(bases)
-    out = []
-    for e, role in zip(entries, names):
-        lines = [x["line"] for x in e["items"]]
+    cap_ratio = metrics["cap_ratio"]
+
+    def build(role, es):
+        lines = [x["line"] for e in es for x in e["items"]]
         files = {l.file for l in lines}
+        raw = float(np.median([l.size_pt for l in lines]))
         conf = float(np.mean([l.score for l in lines])) * float(
             np.mean([by_file[f].scale_confidence for f in files]))
         srcs = [source(l.file, *l.box) for l in lines]
-        if gaps[id(e)]:
-            bl = blocks[id(e)]
-            lh = measured(round(float(np.median(gaps[id(e)])), 1), "pt",
+        gl = [g for e in es for g in gaps[id(e)]]
+        if gl:
+            bl = [b for e in es for b in blocks[id(e)]]
+            lh = measured(round(float(np.median(gl)), 1), "pt",
                           [source(b[0].file, *_union_box(b)) for b in bl],
                           len(bl), len({b[0].file for b in bl}), conf)
         else:
             lh = not_measured("no multi-line text block")
-        colors = Counter(l.fg for l in lines)
+        size, snapped = _snap_size(raw, float(np.median([by_file[f].scale for f in files])), cap_ratio)
+        wts = {}
+        for e in es:
+            w = wts.setdefault(e["weight"], dict(weight=e["weight"], chars=0, occurrences=0))
+            w["chars"] += e["chars"]
+            w["occurrences"] += len(e["items"])
+        weights = sorted(wts.values(), key=lambda w: (-w["chars"], w["weight"]))
+        def _ink(ls):
+            ink = Counter()
+            for l in ls:
+                ink[l.fg] += max(1, len(re.sub(r"\s", "", l.text)))
+            return [{"hex": h, "chars": n} for h, n in ink.most_common(3)]
+
+        # colours never mix light and dark screens: primary mode first, other mode apart
+        in_major = [l for l in lines if mode_of[l.file] == major]
+        extra = {}
+        if in_major:
+            colors = _ink(in_major)
+            for m in sorted({mode_of[l.file] for l in lines} - {major}):
+                oc = _ink([l for l in lines if mode_of[l.file] == m])
+                extra["color_" + m] = oc[0]["hex"]
+                extra["colors_" + m] = oc
+        else:
+            colors = _ink(lines)
+            extra["color_mode"] = mode_of[lines[0].file]
         sample = max(lines, key=lambda l: len(l.text)).text
-        out.append({
+        return {
             "role": role,
-            "size_pt": measured(e["size"], "pt", srcs, len(lines), len(files), conf),
-            "weight": measured(e["weight"], "weight", srcs, len(lines), len(files),
+            "size_pt": measured(size, "pt", srcs, len(lines), len(files), conf,
+                                raw=round(raw, 2), snapped=snapped),
+            "weight": measured(weights[0]["weight"], "weight", srcs, len(lines), len(files),
                                conf * 0.8, status="estimated"),
+            "weights": weights,
             "line_height_pt": lh,
-            "chars": e["chars"],
-            "color": colors.most_common(1)[0][0],
+            "chars": sum(e["chars"] for e in es),
+            "color": colors[0]["hex"],
+            "colors": colors,
+            **extra,
             "sample": sample,
-            "nearest_platform_style": _nearest_style(platform, e["median_size"], e["weight"]),
-        })
-    return {"font_family": font, "scale": out}
+            "nearest_platform_style": _nearest_style(platform, raw, weights[0]["weight"]),
+        }
+
+    order = {r: i for i, r in enumerate(ROLE_ORDER)}
+    out = [build(role, es) for role, es in sorted(slots, key=lambda t: order[t[0]]) if es]
+    other_sizes = [build(None, lv) for lv in sorted(others, key=lambda lv: -_lvl(lv))]
+    return {"font_family": font, "scale": out, "other_sizes": other_sizes,
+            "roles_note": ROLES_NOTE}
 
 
 def _ring_texture(ln, seg, boxes, scale):

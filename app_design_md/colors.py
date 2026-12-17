@@ -3,12 +3,16 @@ import numpy as np
 
 from .colorutil import hex_to_rgb, rgb_to_hex, rgb_to_lab
 from .measure import measured, not_measured, source
+from .colorutil import delta_e
 from .regions import is_jpeg, segment
 
 CHROMA_MIN = 20.0       # C* above this = chromatic
 NEUTRAL_MAX = 8.0       # C* below this = neutral
 SURFACE_MIN_SHARE = 0.01
 CANVAS_CONTRAST_MAX = 1.5  # text bg vs screen bg: above this the text is not on canvas/card
+EDGE_STRIP_PT = 2       # x scale: a region touching the image edge thinner than this is a strip
+SMALL_SHAPE_PT = 44     # x scale: logos, icons, avatars are no larger than this
+NEAR_DUPLICATE_DE = 2.0  # DeltaE2000 under which a non-solid color is absorbed by a stronger one
 
 
 def _chroma(rgb):
@@ -109,16 +113,25 @@ def _sources(group, ink_first=False):
 def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
     obs = []
     bg_obs = []
+    scale_of = {sc.file: float(sc.scale) for sc in screens}
     for sc in screens:
         seg = segs[sc.file]
         scale = float(sc.scale)
+        img_h, img_w = sc.rgb.shape[:2]
+        strips = []
         for r in seg.regions:
             if r.gradient or r.busy:
                 continue
             x, y, w, h = r.box
+            if (x <= 0 or y <= 0 or x + w >= img_w or y + h >= img_h) and min(w, h) < EDGE_STRIP_PT * scale:
+                strips.append(r.rgb)  # thin strip along the image edge: capture border, not a design color
+                continue
             sharp = r.fill >= 0.6 and min(w, h) >= 4 * scale
             obs.append(_Obs(r.rgb, "region", r.area, sc.file, r.box, sharp=sharp))
         for h in seg.hairlines:
+            hc = hex_to_rgb(h.hex)
+            if any(max(abs(a - b) for a, b in zip(hc, c)) <= merge for c in strips):
+                continue  # same colour as this screen's capture border strip
             obs.append(_Obs(hex_to_rgb(h.hex), "hairline", (h.x1 - h.x0) * h.thickness, sc.file,
                             (h.x0, h.y, h.x1 - h.x0, h.thickness)))
         bg_obs.append((hex_to_rgb(seg.background), sc))
@@ -162,6 +175,13 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
         kept.append(g)
     groups = kept
 
+    # small isolated blobs (logos, icons, avatars): no ink, no hairline, only small regions
+    for g in groups:
+        regs = g.of("region")
+        g.small_shapes_only = bool(
+            g is not bg_group and regs and not g.of("ink") and not g.of("hairline")
+            and all(max(o.box[2], o.box[3]) <= SMALL_SHAPE_PT * scale_of[o.screen] for o in regs))
+
     for g in groups:
         g.share = g.area / float(total_px)
     # confidence needs the share
@@ -182,7 +202,8 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
     put("background", bg_group)
 
     # surfaces: neutral, different from the background
-    surf = [g for g in groups if g is not bg_group and _chroma(g.rgb) < NEUTRAL_MAX
+    surf = [g for g in groups if g is not bg_group and not g.small_shapes_only
+            and _chroma(g.rgb) < NEUTRAL_MAX
             and g.share >= SURFACE_MIN_SHARE
             and max(abs(a - b) for a, b in zip(g.rgb, bg_rgb)) > merge]
     surf.sort(key=lambda g: -g.share)
@@ -253,15 +274,61 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
         out_roles[role] = measured(g.hex, "hex", _sources(g), n_occ, len(g.screens), conf(g),
                                    role=role)
 
+    def n_occ_of(g):
+        return len(g.of("region")) + len(g.of("hairline")) or len(g.of("ink"))
+
+    # near-duplicate merge (palette only): a non-solid color within DeltaE2000 < 2 of a color with
+    # more evidence is absorbed; roles (solid) are never merged away
+    role_ids = {id(g) for g in roles.values()} | set(entry_role)
+
+    def solid(g):
+        return (id(g) in role_ids or g.share >= SURFACE_MIN_SHARE
+                or len({o.screen for o in g.of("region") if o.sharp}) >= 2)
+
+    def evidence(g):
+        return (solid(g), n_occ_of(g), g.share)
+
+    labs = {id(g): rgb_to_lab(np.array(g.rgb, dtype=np.float64)) for g in groups}
+    into = {}
+    for g in groups:
+        if solid(g):
+            continue
+        best = None
+        for o in groups:
+            if o is g or evidence(o) <= evidence(g):
+                continue
+            d = float(delta_e(labs[id(g)], labs[id(o)]))
+            if d < NEAR_DUPLICATE_DE and (best is None or d < best[0]):
+                best = (d, o)
+        if best is not None:
+            into[id(g)] = best[1]
+    absorbed = {}
+    for g in groups:
+        if id(g) in into:
+            t = into[id(g)]
+            while id(t) in into:
+                t = into[id(t)]
+            absorbed.setdefault(id(t), []).append(g)
+
     palette = []
     for g in sorted(groups, key=lambda g: -g.share):
+        if id(g) in into:
+            continue
         role = entry_role.get(id(g))
         if role is None:
-            role = "chromatic" if _chroma(g.rgb) > CHROMA_MIN else "other"
-        n_occ = len(g.of("region")) + len(g.of("hairline")) or len(g.of("ink"))
-        palette.append({"hex": g.hex, "role": role, "area_share": round(g.share, 4),
-                        "screens": len(g.screens), "occurrences": n_occ,
-                        "confidence": round(conf(g), 2), "sources": _sources(g), "mode": mode})
+            if g.small_shapes_only:
+                role = "icon"
+            else:
+                role = "chromatic" if _chroma(g.rgb) > CHROMA_MIN else "other"
+        entry = {"hex": g.hex, "role": role, "area_share": round(g.share, 4),
+                 "screens": len(g.screens), "occurrences": n_occ_of(g),
+                 "confidence": round(conf(g), 2), "sources": _sources(g), "mode": mode}
+        if g.small_shapes_only:
+            entry["small_shapes_only"] = True
+        if id(g) in absorbed:
+            entry["merged"] = [{"hex": m.hex, "occurrences": n_occ_of(m),
+                                "area_share": round(m.share, 4)} for m in absorbed[id(g)]]
+        palette.append(entry)
     return palette, out_roles
 
 

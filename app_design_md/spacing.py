@@ -27,7 +27,9 @@ STATUS_BAR_IOS = {
 }
 STATUS_BAR_ANDROID = 24
 HOME_INDICATOR_PT = 34
-MIN_TOUCH = {"ios": 44.0, "android": 48.0}
+MIN_TOUCH = {"ios": 44.0, "android": 48.0, "web": 44.0}
+MIN_TOUCH_SOURCE = {"ios": "Apple HIG", "android": "Material", "web": "WCAG 2.5.5"}
+CONFIRM_CONF = 0.8                  # radius confirmed: >= RADIUS_MIN_OCC occurrences and this confidence
 CLUSTER_TOL = 0.75  # pt, half-window of a "mode"
 TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
 # Other short status bar texts (battery %, network). A generic "any short line in the top zone"
@@ -38,6 +40,7 @@ TAB_FLAT_SHARE = 0.6                # share of the band in one flat colour
 TAB_MIN_GROUPS = 2                  # ink / icon groups spread across the band...
 TAB_MIN_SPAN = 0.4                  # ...covering more than this share of the width
 RADIUS_MIN_SIDE_PT = 12.0           # smaller shapes (chips, badges) are not measured for radii
+GRID_MIN_SHARE = 2 / 3.0            # occurrence share of spacing values on the step to call it a grid
 RADIUS_MIN_OCC = 2                  # a radius group needs this many shapes (or 3+ measured corners)
 
 # ---------------------------------------------------------------- helpers
@@ -296,7 +299,8 @@ def _build_ctx(screen, lines):
     c.H, c.W = screen.rgb.shape[:2]
     c.height_pt = c.H / c.scale
     c.lines_all = list(lines or [])
-    c.has_status = any(_is_status_line(l, c.scale) for l in c.lines_all)
+    # a web page capture has no system status bar: never infer one from text near the top
+    c.has_status = screen.platform != "web" and any(_is_status_line(l, c.scale) for l in c.lines_all)
     c.status_pt = _status_pt(screen, c.height_pt) if c.has_status else None
     default_status = c.status_pt if c.status_pt is not None else (24.0 if screen.platform == "android" else 44.0)
     # without a status bar (web page capture) everything is measured from y = 0
@@ -455,13 +459,26 @@ def _radii(ctxs):
             by_kind[s.kind].append((s.r_px / c.scale if s.kind != "square" else 0.0, s.src(), c.file,
                                     s.ncorners))
     out = []
-    for kind, items in by_kind.items():
-        for cl in _clusters(items, 1.5):
+    for kind in ("rounded", "square"):
+        for cl in _clusters(by_kind[kind], 1.5):
             # one lone shape is only trusted when most of its corners agree
             if len(cl) < RADIUS_MIN_OCC and sum(o[3] for o in cl) < 3:
                 continue
             out.append(_meas(cl, total, kind=kind))
     out.sort(key=lambda m: (-m["occurrences"], m["value"]))
+    # pill shapes (radius = half height) are one capsule shape, not numeric radii
+    pills = by_kind["pill"]
+    if pills and not (len(pills) < RADIUS_MIN_OCC and sum(o[3] for o in pills) < 3):
+        halves = sorted({_meas(cl, len(pills))["value"] for cl in _clusters(pills, 1.5)})
+        srcs = []
+        for o in pills:
+            if o[1] is not None and o[1] not in srcs:
+                srcs.append(o[1])
+        out.append(measured("full", "capsule", srcs, len(pills), len({o[2] for o in pills}),
+                            _conf(len(pills), total), kind="pill", half_height_pt=halves))
+    for m in out:
+        # a value becomes a rule / exported token only when seen >= 2 times with confidence >= 0.8
+        m["confirmed"] = bool(m["occurrences"] >= RADIUS_MIN_OCC and m["confidence"] >= CONFIRM_CONF)
     return out
 
 
@@ -503,8 +520,10 @@ def _separator(ctxs):
 
 def _status_bar(ctxs):
     obs = []
+    if ctxs and all(c.screen.platform == "web" for c in ctxs):
+        return not_measured("not applicable: web page capture (no system status bar)")
     if not any(c.has_status for c in ctxs):
-        return not_measured("no status bar in the capture (e.g. web page)")
+        return not_measured("no status bar in the capture")
     for c in ctxs:
         if c.status_pt is None:
             continue
@@ -630,14 +649,14 @@ def _tab_bar(ctxs):
     total = float(np.median([o[0] for o in cl]))
     c0 = obs[0][4]
     extra = {}
-    if c0.screen.platform != "android" and c0.height_pt >= 812:
+    if c0.screen.platform == "ios" and c0.height_pt >= 812:
         extra = {"includes_home_indicator": True, "content_height": _r05(total - HOME_INDICATOR_PT)}
     return _meas(cl, len(obs), conf=min(o[3] for o in obs), **extra)
 
 
 def _touch_targets(ctxs, list_items):
-    ios = all(c.screen.platform != "android" for c in ctxs)
-    minimum = MIN_TOUCH["ios"] if ios else MIN_TOUCH["android"]
+    plat = ctxs[0].screen.platform if ctxs[0].screen.platform in MIN_TOUCH else "ios"
+    minimum = MIN_TOUCH[plat]
     btn = []
     for c in ctxs:
         for s in c.shapes:
@@ -652,36 +671,35 @@ def _touch_targets(ctxs, list_items):
                 continue
             m = _meas(cl, total, kind=kind)
             m["meets_minimum"] = bool(m["value"] >= minimum)
+            m["minimum"] = minimum
+            m["minimum_source"] = MIN_TOUCH_SOURCE[plat]
             out.append(m)
     out.sort(key=lambda m: (m["kind"], -m["occurrences"]))
     return out
 
 
 def _grid(ctxs, parts):
-    vals, srcs = [], []
+    # spacing values only (shape heights are content-driven); each weighs its occurrences
+    vals, wts, srcs = [], [], []
     for m in parts:
         if m is not None and m.get("value") is not None:
             vals.append(m["value"])
+            wts.append(max(1, int(m.get("occurrences") or 1)))
             srcs.extend(m["sources"][:1])
-    hs = []
-    for c in ctxs:
-        for s in c.shapes:
-            hs.append((s.h / c.scale, s.src(), c.file))
-    for cl in _clusters(hs, 1.0):
-        vals.append(_r05(float(np.median([o[0] for o in cl]))))
-        srcs.append(cl[0][1])
-    if len(vals) < 3:
-        return not_measured("fewer than 3 spacing values to detect a grid")
-    vals = [v for v in vals if v > 0]
+    if len(set(vals)) < 3:
+        return not_measured("fewer than 3 distinct spacing values to detect a grid")
+    pos = [(v, w) for v, w in zip(vals, wts) if v > 0]
+    vals = [v for v, _ in pos]
+    total = float(sum(w for _, w in pos))
 
     def share(step):
-        return sum(1 for v in vals if abs(v - step * round(v / step)) <= 0.5) / len(vals)
+        return sum(w for v, w in pos if abs(v - step * round(v / step)) <= 0.5) / total
 
     s4, s8 = share(4), share(8)
     files = {c.file for c in ctxs}
     for step, s in ((8, s8), (4, s4)):
-        if s >= 0.75:
-            return measured(step, "pt", srcs, len(vals), len(files), min(0.95, 0.4 + 0.5 * s),
+        if s >= GRID_MIN_SHARE:
+            return measured(step, "pt", srcs, int(total), len(files), min(0.95, 0.4 + 0.5 * s),
                             share_on_grid=round(s, 2), values=[round(v, 2) for v in vals])
     return {"value": None, "status": "no grid detected", "share_on_4": round(s4, 2),
             "share_on_8": round(s8, 2), "values": [round(v, 2) for v in vals]}

@@ -29,12 +29,18 @@ def build_parser():
     a.add_argument("inputs", nargs="+",
                    help="images (png jpg jpeg webp bmp) or videos (mp4 mov m4v webm)")
     a.add_argument("--name", required=True, help="app name")
-    a.add_argument("--platform", choices=["ios", "android"], default="ios",
+    a.add_argument("--platform", choices=["ios", "android", "web"], default="ios",
                    help="source platform (default: ios)")
     a.add_argument("--out", default=None,
                    help="output folder (default: ./design-out/<name>)")
     a.add_argument("--scale", type=float, default=None,
                    help="force the pixel density (e.g. 3 for @3x) instead of detecting it")
+    a.add_argument("--font", default=None, metavar="NAME",
+                   help="font as rendered in the capture (SF Pro, Roboto, Segoe UI, Arial, Inter); "
+                        "default: the platform font, assumed")
+    a.add_argument("--font-ratio", type=float, default=None, metavar="FLOAT",
+                   help="cap height / font size of the rendered font (0.5 to 0.9), for a font "
+                        "not in the list")
     a.add_argument("--note", default=None,
                    help='source note printed under the title, e.g. "Mobile website, not the native app"')
     v = sub.add_parser("preview", help="(re)write preview.html for an output folder")
@@ -63,9 +69,16 @@ def main(argv=None) -> int:
         if rc:
             return rc
         from . import pipeline
+        from .typography import font_metrics
+        try:
+            font_metrics(args.platform, args.font, args.font_ratio)
+        except ValueError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
         out = args.out or str(Path("design-out") / args.name)
         try:
-            pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale, note=args.note)
+            pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale, note=args.note,
+                             font=args.font, font_ratio=args.font_ratio)
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 1

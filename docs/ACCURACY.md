@@ -9,7 +9,7 @@ Variants: LIGHT PNG, LIGHT JPEG q80, DARK PNG, LIGHT @2x.
 | LIGHT PNG | 1.74 | 0.29 | dE < 2 | PASS |
 | LIGHT JPEG q80 | 1.77 | 0.72 | dE < 2 | PASS |
 | DARK PNG | 0.34 | 0.06 | dE < 2 | PASS |
-| LIGHT @2x | 3.18 | 0.53 | dE < 2 | FAIL |
+| LIGHT @2x | 0.00 | 0.00 | dE < 2 | PASS |
 
 ### Text size error (pt, truth texts >= 12 pt)
 

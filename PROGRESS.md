@@ -1,74 +1,96 @@
 # PROGRESS — app-design-md
 
-Mesure le système de design d'une appli mobile à partir de captures / vidéo. Local, gratuit, sans IA ni réseau.
+Measures the design system of a mobile app from screenshots / screen recordings. Local, free, no AI, no network.
 
-## Jalons
+## v0.1 milestones (done)
 
-- [x] J1 Squelette paquet + CLI + tests de vérité connue (rouges)
-- [x] J2 Couleurs (palette, rôles, provenance)
-- [x] J3 Typographie (OCR, tailles, échelle, graisse, interlignage)
-- [x] J4 Espacements, rayons, barres, grille
-- [x] J5 Vidéo + tokens.json + 4 gabarits DESIGN*.md
+- [x] J1 Package skeleton + CLI + known-truth tests
+- [x] J2 Colors (palette, roles, provenance)
+- [x] J3 Typography (OCR, sizes, scale, weight, line height)
+- [x] J4 Spacing, radii, bars, grid
+- [x] J5 Video + tokens.json + 4 DESIGN*.md templates
 - [x] J6 preview.html + docs/index.html + docs/img/
-- [x] J7 3-5 applis réelles dans examples/ + COMPARAISON.md
-- [x] J8 SKILL.md, README, LICENSE, relecture finale
+- [x] J7 4 real apps in examples/ + hand-checked comparison
+- [x] J8 SKILL.md, README, LICENSE, final review
 
-## Contrat d'architecture (source de vérité pour les sous-agents)
+## v0.2 lots (design copier)
 
-Paquet `app_design_md/` :
+- [x] L1 Reliability: audit findings 1-7 + 10, each with a known-truth test; examples regenerated and reproducible; docs/ACCURACY.md
+- [ ] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
+- [ ] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
+- [ ] L4 Component specs + WCAG contrast table
+- [ ] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
+- [ ] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
+- [ ] L7 Hygiene + CI
+- [ ] L8 Presentation: README, docs/ site, images
 
-| Module | Rôle | API publique |
+## Architecture contract
+
+Package `app_design_md/`:
+
+| Module | Role | Public API |
 |---|---|---|
 | `__main__.py` | `python -m app_design_md` → `cli.main()` | |
-| `cli.py` | argparse : `analyze <inputs…> --name --platform ios\|android --out [--scale]`, `preview <dossier>` | `main(argv=None) -> int` |
-| `measure.py` | forme commune des mesures | `measured(value, unit, sources, occurrences, screens, confidence, **extra) -> dict`, `not_measured(reason) -> dict`, `source(file, x, y, w, h) -> dict` |
-| `screens.py` | chargement images + échelle | `Screen` (dataclass: `file`, `path`, `rgb` HxWx3 uint8, `scale`, `width_pt`, `platform`, `scale_confidence`), `detect_scale(width_px, platform) -> (scale, width_pt, confidence)`, `load_screens(paths, platform, scale=None) -> list[Screen]` |
-| `colorutil.py` | conversions | `hex_to_rgb`, `rgb_to_hex`, `rgb_to_lab` (sRGB D65, CIE Lab), `delta_e` (CIEDE2000) |
-| `colors.py` | palette | `analyze_colors(screens, text_lines) -> dict` |
-| `typography.py` | OCR + échelle | `read_text(screen) -> list[TextLine]`, `analyze_typography(screens, lines_by_screen) -> dict` |
-| `spacing.py` | marges, rayons, barres, grille | `analyze_spacing(screens, lines_by_screen) -> dict` |
-| `video.py` | images clés | `extract_keyframes(video_path, out_dir) -> list[Path]`, `phash(img) -> int` |
-| `pipeline.py` | orchestration | `analyze(inputs, name, platform, out_dir, scale=None) -> dict` (écrit tokens.json + 4 DESIGN*.md + preview.html + screens/) |
-| `render.py` | gabarits sans IA | `render_all(tokens) -> dict[filename, str]` |
-| `preview.py` | page HTML | `write_preview(out_dir) -> Path` |
+| `cli.py` | argparse: `analyze <inputs…> --name --platform ios\|android\|web --out [--scale] [--note] [--font] [--font-ratio]`, `preview <folder>` | `main(argv=None) -> int` |
+| `measure.py` | common shape of a measurement | `measured(value, unit, sources, occurrences, screens, confidence, **extra)`, `not_measured(reason)`, `source(file, x, y, w, h)` |
+| `screens.py` | image loading + pixel density | `Screen`, `detect_scale(width_px, platform)`, `load_screens(paths, platform, scale=None)` |
+| `colorutil.py` | conversions | `hex_to_rgb`, `rgb_to_hex`, `rgb_to_lab` (sRGB D65), `delta_e` (CIEDE2000) |
+| `regions.py` | shared segmentation (flat regions, hairlines, busy/soft zones) | `segment(screen)` |
+| `colors.py` | palette + roles | `analyze_colors(screens, text_lines) -> dict` |
+| `typography.py` | OCR + type scale | `read_text(screen)`, `ui_lines(screen, lines)`, `analyze_typography(screens, lines_by_screen)` |
+| `spacing.py` | margins, radii, bars, grid | `analyze_spacing(screens, lines_by_screen) -> dict` |
+| `video.py` | key frames | `extract_keyframes(video_path, out_dir)` |
+| `pipeline.py` | orchestration | `analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None, font_ratio=None) -> dict` |
+| `render.py` | templates, no AI | `render_all(tokens) -> dict[filename, str]` |
+| `preview.py` | HTML page | `write_preview(out_dir) -> Path` |
 
-Forme d'une mesure (tokens.json) :
+Measurement shape (tokens.json):
 ```json
 {"value": 16, "unit": "pt", "occurrences": 12, "screens": 3, "confidence": 0.8,
  "sources": [{"file": "01.png", "box": [48, 360, 1074, 240]}]}
 ```
-`box` = [x, y, w, h] en PIXELS de l'image source. Non mesuré : `{"value": null, "status": "not measured", "reason": "…"}`.
-Police : `{"value": "SF Pro", "status": "assumed", "reason": "…"}`.
+`box` = [x, y, w, h] in PIXELS of the source image. Not measured: `{"value": null, "status": "not measured", "reason": "…"}`.
+Font: `{"value": "SF Pro", "status": "assumed", "reason": "…"}`.
 
-`TextLine` (dataclass) : `file, text, box (x,y,w,h px, encre serrée), size_pt, cap_px, x_px, weight, fg (hex), bg (hex), baseline_y (px), left_x (px), score`.
+## Decisions
 
-## Décisions (prises seul, la nuit)
+### v0.1
+- Demo apps: public mobile websites (logged out) captured in CDP iPhone emulation (390×844 @3); cookie banners refused by click; noted in each SOURCES.md. Bluesky / Apple Music dropped (empty page / country picker that cannot be closed).
+- `--window-size` alone is not enough (headless Chrome enforces a minimum width): CDP via `websocket-client` (demo scripts only).
+- ffmpeg: the one on PATH (WindowsApps) cannot be launched; `video.find_ffmpeg()` tries env var, PATH, WinGet package, then an OpenCV fallback.
+- Only ΔE2000 ≥ 2 gaps are reported as gaps in the comparisons.
+- Subagent scratch files (`_calib_tmp.py`, `tests/_dbg*.py`…) could not be deleted (security) → ignored via .gitignore.
+- Generated outputs are in English; "not measured" is written `not measured`.
+- Plan kept here (PROGRESS.md) rather than tasks/plan.md: one tracking file.
+- Color: CIE Lab + ΔE2000 implemented in numpy (no colormath/skimage).
+- Text size = measured cap height / cap-height ratio of the assumed font; x-height if the line has no capital or digit.
+- Scale: iOS → @3x then @2x giving a known pt width; Android → density giving the dp width closest to 411. `--scale` forces it.
+- Known-truth tests: Windows Segoe UI font (cap height 0.700 ≈ SF 0.705).
+- Line ink = dominant (mode) color of the strong-ink pixels, not the median.
+- Gradients: groups of touching regions whose color span exceeds 4 × tolerance.
+- Video: ffmpeg scene threshold 0.08 (white UI cuts only score 0.11-0.15).
+- `--note` free text copied into tokens.json and the DESIGN.md header.
+- The full-width bottom bar is labelled "Bottom bar height" (nothing proves it holds tabs); the key stays `tab_bar_height`.
+- LICENSE: MIT for code and docs; `examples/*/screens/` and `docs/img/` excluded (third-party content).
 
-- Applis de démo : versions web mobiles publiques (sans compte) capturées en émulation iPhone CDP (390×844 @3) ; bandeaux cookies refusés par clic (« Only necessary » / « Reject all ») ; noté dans chaque SOURCES.md. Bluesky / Apple Music écartés (page vide / sélecteur de pays non fermable).
-- `--window-size` seul ne suffit pas (Chrome headless impose une largeur minimale → mise en page tronquée) : passage au protocole CDP avec `websocket-client` (dépendance des scripts de démo seulement).
-- ffmpeg : celui du PATH (WindowsApps) n'est pas lançable ; `video.find_ffmpeg()` essaie variable d'env, PATH, paquet WinGet, puis repli OpenCV.
-- COMPARAISON.md en anglais (repo public) ; seuls les écarts ΔE2000 ≥ 2 sont présentés comme écarts.
-- Fichiers temporaires des sous-agents (`_calib_tmp.py`, `tests/_dbg*.py`…) : suppression bloquée par la sécurité → ignorés via .gitignore.
+### v0.2
 
-- Sorties (DESIGN*.md, tokens.json, README) en anglais pour être un remplaçant direct de awesome-ios-design-md ; « non mesuré » s'écrit donc `not measured` dans les fichiers générés.
-- Plan tenu ici (PROGRESS.md) plutôt que dans tasks/plan.md : un seul fichier de suivi.
-- Couleur : CIE Lab + ΔE2000 implémentés en numpy (pas de dépendance colormath/skimage).
-- Taille de texte = hauteur de capitale mesurée / ratio de hauteur de capitale de la police supposée (SF Pro 0,705 ; Roboto 0,711) ; x-height (0,526 / 0,528) si la ligne n'a pas de capitale ni de chiffre.
-- Échelle : iOS → on cherche @3x puis @2x donnant une largeur en pt connue (320, 375, 390, 393, 402, 414, 428, 430, 440) ; Android → densité donnant une largeur en dp la plus proche de 411 parmi [1.5, 2, 2.625, 2.75, 3, 3.5, 4]. `--scale` force la valeur.
-- Tests de vérité connue : police Segoe UI de Windows (hauteur de capitale 0,700 ≈ SF 0,705).
-- Encre d'une ligne = couleur dominante (mode) des pixels d'encre forte, pas la médiane : sombre ΔE 2,01 → 0,34 ; @2x passe de 2,45 à 3,18 (échec documenté, générateur synthétique gardé tel quel).
-- Dégradés : groupes de régions voisines (union-find) dont l'écart de couleur dépasse 4 × la tolérance ; corrige les cartes @2x prises pour des dégradés.
-- Vidéo : seuil de scène ffmpeg 0,08 (les coupes d'UI blanches ne scorent que 0,11-0,15) ; test de régression.
-- Option `--note` (texte libre recopié dans tokens.json et en tête de DESIGN.md) : les exemples portent « Mobile website (logged out), not the native iOS app ».
-- La barre basse pleine largeur s'affiche « Bottom bar height » (rien ne prouve qu'elle contient des onglets) ; la clé `tab_bar_height` reste dans tokens.json.
-- DESIGN.md : rôles et Do/Don't marqués « inférés » ; le Don't couleur se limite aux couleurs de rôle.
-- LICENSE : MIT pour le code et les documents ; captures `examples/*/screens/` et `docs/img/` exclues (contenu de tiers).
-- COMPARAISON / README : la colonne de référence s'appelle « Reference » (le dépôt de référence se dit rétro-ingénié, on ne peut pas affirmer qu'il devine).
+L1 (reliability), reviewed by an advisor before building:
+- Blurred zones (privacy blur of avatars/names): pixel-level "smooth" mask (colour range over the flatness window > tol but no single sharp step explains it: max step ≤ 0.45 × range, +1 level for 8-bit quantisation). A region whose inner ring (k//2+1 px) is ≥ 50 % smooth is marked `gradient` (a blur is a soft gradient; every consumer already skips gradients). The inner ring keeps drop-shadowed cards (sharp card edge) out of it. Explicit `--redact` zones were considered and not built: the committed screens carry no record of where the blur was applied.
+- Palette: edge strips (touching the image edge, thinner than 2 pt) dropped; groups seen only as small shapes (≤ 44 pt, no text, no hairline) are flagged `small_shapes_only`, may not be background/surface and are listed with role `icon`; non-solid groups (no role, < 1 % area, sharp shapes on < 2 screens) merge into the nearest stronger group under ΔE2000 2 with `merged: [...]`. A blanket ΔE < 2 merge was rejected: GitHub's #FFFFFF vs #F6F8FA is ΔE 1.91 and both are Primer tokens.
+- Radii: a pill is one entry `{"value": "full", "unit": "capsule", "half_height_pt": [...]}`; every radius has `confirmed` = ≥ 2 occurrences and confidence ≥ 0.8 (owner's rule). Only confirmed radii feed Do/Don't and code scales; others are listed as observations. With the current confidence formula 2 shapes give < 0.8, so a radius needs ~4 shapes to be confirmed.
+- Grid: spacing values only (shape heights are content-driven), each weighted by its occurrences, ≥ 3 distinct values, ±0.5 pt, threshold 2/3 of the occurrences (0.75 failed the synthetic truth because card padding is measured on ink, 1.5 pt after the text origin).
+- Type roles: one ladder (large_title, title_1, title_2, title_3, headline, body, callout, subheadline, footnote, caption_1, caption_2), levels assigned by a monotonic DP on log(size/body) against iOS ratios, max distance 0.15; unassigned levels → `other_sizes`; one slot per size level with `weights` variants; colour = character-weighted mode per screen mode (`color`, `color_dark`). Role names are labelled inferred (`roles_note`).
+- Fonts: `--font` table (SF Pro, Roboto from published metrics; Segoe UI, Arial, Inter measured from the font files at 1000 px) and `--font-ratio`. Mona Sans is not installed here, so it is not in the table (use `--font-ratio`). The GitHub captures render Segoe UI (checked by overlaying Segoe UI on a crop): it is the font as rendered in the capture, not GitHub's design font.
+- Size snapping: true size ∈ [raw − 1 px, raw + 0.5 px] / (scale × cap ratio) (hinting draws cap heights up to +1 px); exactly one integer inside → snap (`snapped: true`), else 0.5. Example: 12 px text at @3x has a 26 px cap height → 12.29 → 12.
+- `--platform web`: CSS px units (only `unit` values change; `*_pt` key names then hold px), status bar `not applicable`, touch minimum 44 (WCAG 2.5.5), label "mobile web". Examples are regenerated as web.
+- Ink at @2x: colour read on the eroded stroke core (≥ 15 px, else previous rule): LIGHT @2x ΔE max 3.18 → 0.00.
+- Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
-## Journal
+## Log
 
-- J1-J5 : 82 tests verts (vérité connue PNG + JPEG q80 + sombre + photo/dégradé). Conseil d'un relecteur appliqué (fusion RGB, capitales seulement, aire de coin pour les rayons).
-- Durcissement sur vraies captures : pas de barre d'état sur le web, barres plausibles, rayons hors bords, texte d'illustration écarté (fond dans la boîte OCR), familles de graisse, rôles texte sur fond neutre + `on_accent`, contrôle capitale / x-height.
-- J7 : GitHub (4 écrans dont sombre), Airbnb (2), Mastodon (3), Spotify (3), captures web mobiles via CDP (émulation iPhone réelle). COMPARAISON.md vérifiées par `scripts/pixel_probe.py` (indépendant de l'analyseur).
-- J6 : preview.html autonome (pastilles cliquables, cadres de provenance, échelle typographique, repères d'espacement), docs/index.html, captures docs/img/.
-- J8 : SKILL.md, README, LICENSE, rapport de précision ; relecture finale par le conseiller → corrections de formulation (sources, inférences, licence) ; exemples régénérés.
+- L1: 119 tests green (2 skipped); docs/ACCURACY.md all PASS (LIGHT @2x colour fixed); 4 examples regenerated as `--platform web`, reproducible from ocr.json.
+
+- J1-J5: 82 known-truth tests green (PNG + JPEG q80 + dark + photo/gradient).
+- J7: GitHub (4 screens incl. dark), Airbnb (2), Mastodon (3), Spotify (3), mobile web captures via CDP.
+- J8: SKILL.md, README, LICENSE, accuracy report; examples regenerated.

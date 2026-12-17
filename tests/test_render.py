@@ -55,3 +55,62 @@ def test_render_all():
         assert "not measured" in text, name
     for s in SECTIONS:
         assert s in out["DESIGN.md"], s
+
+
+def _radius_tokens():
+    t = tokens()
+    src = [source("a.png", 0, 0, 10, 10)]
+    r1 = measured(6.5, "pt", src, 5, 1, 0.9, kind="rounded", confirmed=True)
+    r2 = measured(9.5, "pt", src, 1, 1, 0.55, kind="rounded", confirmed=False)
+    pill = measured("full", "capsule", src, 4, 1, 0.9, kind="pill", half_height_pt=[12.5, 13.0],
+                    confirmed=True)
+    t["spacing"]["radii"] = [r1, r2, pill]
+    return t
+
+
+def _section(text, start, end):
+    i = text.index(start)
+    return text[i:text.index(end, i)]
+
+
+def test_confirmed_radii_gate_rules():
+    out = render_all(_radius_tokens())
+    md = out["DESIGN.md"]
+    s7 = _section(md, "## 7. Do's and Don'ts", "## 8.")
+    assert "6.5" in s7 and "pill (capsule)" in s7
+    assert "9.5" not in s7
+    s5 = _section(md, "### Border Radius Scale", "## 6.")
+    assert "Observations" in s5
+    assert "9.5" in s5.split("Observations")[1]
+    assert "9.5" not in s5.split("Observations")[0]
+    s1 = _section(md, "- Corner radii:", "- Spacing grid")
+    assert "6.5" in s1 and "and pill (capsule)" in s1 and "observations: 9.5" in s1
+    assert "Pill (capsule) shapes: 4 occurrences" in md and "12.5" in md
+    assert "Pill radius" not in md
+    prompt = _section(md, "### Example Component Prompts", "### Iteration Guide")
+    assert "9.5" not in prompt and "6.5" in prompt
+    sw, kt, ex = out["DESIGN-swiftui.md"], out["DESIGN-android.md"], out["DESIGN-expo.md"]
+    for txt in (sw, kt, ex):
+        assert "observed, not confirmed" in txt
+    assert not re.search(r"static let \w+: CGFloat = 9\.5", sw)
+    assert "Capsule()" in sw
+    assert "RoundedCornerShape(9.5.dp)" not in kt and "CircleShape" in kt
+    assert not re.search(r"^\s+\w+: 9\.5,", ex, re.M) and "9999" in ex
+
+
+def test_no_confirmed_radius_no_rule():
+    t = tokens()
+    src = [source("a.png", 0, 0, 10, 10)]
+    t["spacing"]["radii"] = [measured(9.5, "pt", src, 1, 1, 0.55, kind="rounded", confirmed=False)]
+    md = render_all(t)["DESIGN.md"]
+    s7 = _section(md, "## 7. Do's and Don'ts", "## 8.")
+    assert "corner radii" not in s7.lower()
+
+
+def test_web_units_and_label():
+    t = _radius_tokens()
+    t["platform"] = "web"
+    md = render_all(t)["DESIGN.md"]
+    assert "(mobile web)" in md.splitlines()[0]
+    s1 = _section(md, "- Corner radii:", "- Spacing grid")
+    assert " px" in s1 and " pt" not in s1

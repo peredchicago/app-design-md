@@ -12,7 +12,7 @@ from .regions import segment
 from .render import render_all
 from .screens import load_screens
 from .spacing import analyze_spacing
-from .typography import analyze_typography, read_text, ui_lines
+from .typography import analyze_typography, font_metrics, read_text, ui_lines
 from .video import extract_keyframes
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
@@ -82,7 +82,23 @@ def _fmt(x):
     return str(int(round(x))) if abs(x - round(x)) < 1e-9 else ("%.2f" % x).rstrip("0").rstrip(".")
 
 
-def analyze(inputs, name, platform, out_dir, scale=None, note=None) -> dict:
+def _px_units(o):
+    """Replace every `"unit": "pt"` by "px" (web captures are measured in CSS px)."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == "unit" and v == "pt":
+                o[k] = "px"
+            else:
+                _px_units(v)
+    elif isinstance(o, (list, tuple)):
+        for v in o:
+            _px_units(v)
+
+
+def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
+            font_ratio=None, ocr=None) -> dict:
+    """`ocr` (optional): {screen file name: typography.ocr_raw() output} reused instead of OCR."""
+    metrics = font_metrics(platform, font, font_ratio)  # fails early on an unknown font
     out_dir = Path(out_dir)
     screens_dir = out_dir / "screens"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -97,26 +113,28 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None) -> dict:
     modes = {}
     total = len(screens)
     for i, sc in enumerate(screens, 1):
-        raw = read_text(sc)
+        raw = read_text(sc, metrics, (ocr or {}).get(sc.file))
         lines = ui_lines(sc, raw)
         lines_by_screen[sc.file] = lines
         modes[sc.file] = segment(sc).mode
-        _log("[%d/%d] %s: %dx%d @%sx (%s pt) - %d UI text lines" % (
+        _log("[%d/%d] %s: %dx%d @%sx (%s %s) - %d UI text lines" % (
             i, total, sc.file, sc.rgb.shape[1], sc.rgb.shape[0], _fmt(sc.scale),
-            _fmt(sc.width_pt), len(lines)))
+            _fmt(sc.width_pt), "px" if platform == "web" else "pt", len(lines)))
         if len(lines) < len(raw):
             _log("    %d non-UI text line%s ignored (photo, low OCR score, tiny)" % (
                 len(raw) - len(lines), "" if len(raw) - len(lines) == 1 else "s"))
 
     _log("measuring colors, typography, spacing...")
     colors = analyze_colors(screens, lines_by_screen)
-    typography = analyze_typography(screens, lines_by_screen)
+    typography = analyze_typography(screens, lines_by_screen, metrics)
     spacing = analyze_spacing(screens, lines_by_screen)
 
     tokens = {
         "app": name,
         **({"note": note} if note else {}),
         "platform": platform,
+        **({"font": font} if font else {}),
+        **({"font_ratio": font_ratio} if font_ratio is not None else {}),
         "generator": "app-design-md %s" % __version__,
         "screens": [{
             "file": sc.file,
@@ -132,6 +150,15 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None) -> dict:
         "typography": typography,
         "spacing": spacing,
     }
+
+    # Web measurements are CSS px: only the "unit" values change, so the `*_pt` key names
+    # (size_pt, width_pt, half_height_pt...) then hold CSS px.
+    if platform == "web":
+        _px_units(tokens)
+        if not scale and any(sc.scale_confidence < 0.9 for sc in screens):
+            _log("hint: pass --scale if the device pixel ratio is known "
+                 "(a web viewport width is ambiguous: 1080 px = 360 CSS px @3 or ~411 @2.625)")
+    tokens["unit"] = "px" if platform == "web" else "pt"  # android stays "pt" (dp == pt numerically)
 
     # normalise numpy types and make sure the document is plain JSON
     text = json.dumps(tokens, indent=2, ensure_ascii=False, default=_json_default)
