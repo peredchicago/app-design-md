@@ -120,3 +120,81 @@ def test_web_units_and_label():
     assert "(mobile web)" in md.splitlines()[0]
     s1 = _section(md, "- Corner radii:", "- Spacing grid")
     assert " px" in s1 and " pt" not in s1
+
+
+# ------------------------------------------------------------ components + contrast
+
+def _component_tokens():
+    t = tokens()
+    src = [source("a.png", 16, 640, 358, 50)]
+    lab_src = [source("a.png", 160, 655, 70, 20)]
+    btn = {
+        "kind": "button", "variant": "filled", "inferred": True,
+        "fill": measured("#007AFF", "hex", src, 2, 1, 0.85),
+        "border": not_measured("no border detected"),
+        "radius": measured("full", "capsule", src, 2, 1, 0.85, kind="pill"),
+        "height": measured(50, "pt", src, 2, 1, 0.85),
+        "padding_horizontal": not_measured("full-width: label centred"),
+        "label": {"size_pt": measured(17, "pt", lab_src, 2, 1, 0.85),
+                  "weight": measured(600, "weight", lab_src, 2, 1, 0.85),
+                  "color": measured("#FFFFFF", "hex", lab_src, 2, 1, 0.85),
+                  "text_style": "headline", "color_role": None},
+        "occurrences": 2, "screens": 1, "confidence": 0.85, "confirmed": True, "sources": src,
+    }
+    card = {
+        "kind": "card", "variant": "card", "inferred": True,
+        "fill": measured("#FFFFFF", "hex", src, 1, 1, 0.65),
+        "border": measured("#C6C6C8", "hex", src, 1, 1, 0.65,
+                           thickness=measured(0.5, "pt", src, 1, 1, 0.65)),
+        "radius": measured(12, "pt", src, 1, 1, 0.65, kind="rounded"),
+        "height": not_measured("content-driven"),
+        "padding_horizontal": measured(16, "pt", src, 1, 1, 0.65),
+        "label": not_measured("card holds several text rows"),
+        "occurrences": 1, "screens": 1, "confidence": 0.65, "confirmed": False, "sources": src,
+    }
+    t["components"] = [btn, card]
+    t["contrast"] = [
+        {"fg": "#000000", "bg": "#FFFFFF", "mode": "light", "ratio": 21.0, "occurrences": 5,
+         "chars": 90 - i, "min_size_pt": 17, "large_text": False, "aa": "pass", "aaa": "pass",
+         "sources": src} for i in range(14)]
+    t["contrast"][0].update({"fg": "#8E8E93", "bg": "#F2F2F7", "ratio": 2.95, "aa": "fail",
+                             "aaa": "fail", "min_size_pt": 13})
+    return t
+
+
+def test_component_bullets():
+    md = render_all(_component_tokens())["DESIGN.md"]
+    s4 = _section(md, "## 4. Component Stylings", "## 5.")
+    assert "<!-- agent" not in s4
+    for h in ("### Buttons", "### Chips", "### Text fields", "### Cards", "### List rows",
+              "### Navigation", "### Lists"):
+        assert h in s4, h
+    assert ("- **filled button** (inferred) — fill `#007AFF` · no border detected · radius pill · "
+            "height 50 pt · padding not measured (full-width: label centred) · "
+            "label 17 pt / 600 `#FFFFFF` (headline) · 2 occurrences · 1/1 screens · e.g. `a.png`") in s4
+    btn_line = [l for l in s4.splitlines() if l.startswith("- **filled button**")][0]
+    assert "not confirmed" not in btn_line
+    card_line = [l for l in s4.splitlines() if l.startswith("- **card**")][0]
+    assert "border `#C6C6C8` 0.5 pt" in card_line and "height not measured (content-driven)" in card_line
+    assert card_line.endswith("(observation, not confirmed)")
+    assert "- *not measured* — no chip detected" in s4
+    assert "- *not measured* — no text field detected" in s4
+    assert "- *not measured* — no list row detected" in s4
+
+
+def test_no_components_all_not_measured():
+    md = render_all(tokens())["DESIGN.md"]
+    s4 = _section(md, "## 4. Component Stylings", "## 5.")
+    assert "- *not measured* — no button detected" in s4 and "no card detected" in s4
+    assert "<!-- agent" not in s4
+
+
+def test_contrast_table():
+    md = render_all(_component_tokens())["DESIGN.md"]
+    s2 = _section(md, "### Contrast (WCAG 2.x)", "## 3.")
+    assert "| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |" in s2
+    assert "| `#8E8E93` | `#F2F2F7` | light | 2.95:1 | fail | fail | 13 pt | 5 |" in s2
+    assert s2.count("\n| `#") == 12
+    assert "2 more pairs in tokens.json" in s2
+    assert md.index("### Contrast (WCAG 2.x)") < md.index("## 3. Typography Rules")
+    assert md.index("### Contrast (WCAG 2.x)") > md.index("## 2. Color Palette & Roles")

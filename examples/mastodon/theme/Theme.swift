@@ -76,6 +76,10 @@ enum AppTheme {
     enum Radius {
         // pill: use Capsule() — 5 occurrences · 3/3 screens · mastodon_explore.png @777,2397 225x96
     }
+
+    enum Components {
+        // observed, not confirmed: filled button (fill #705DD6) seen once · 1 occurrence · 1/3 screens · mastodon_profile.png @48,2181 930x120
+    }
 }
 
 // Usage:

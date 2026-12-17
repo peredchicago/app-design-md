@@ -18,7 +18,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 - [x] L1 Reliability: audit findings 1-7 + 10, each with a known-truth test; examples regenerated and reproducible; docs/ACCURACY.md
 - [x] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
 - [x] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
-- [ ] L4 Component specs + WCAG contrast table
+- [x] L4 Component specs + WCAG contrast table
 - [ ] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
 - [ ] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
 - [ ] L7 Hygiene + CI
@@ -91,9 +91,14 @@ L1 (reliability), reviewed by an advisor before building:
 - (L3) Compose: M3 slots filled only from measured roles (primary←accent, background/surface←background, surfaceVariant←surface, onSurfaceVariant←text_secondary, outline←separator, …); type roles → M3 slots by a fixed table stated in the file as a naming convention. Package line = `<app>.theme`.
 - (L3) Fonts are not embedded: system font in code, the measured/assumed family stated in the header (and `--font-family` in CSS when given).
 - (L3) Syntax checks available here: Node 24 (`node --check` for the Tailwind preset; theme.ts checked by `module.stripTypeScriptTypes` then `node --check`, because `--check` does not strip types), JSON parse, CSS brace/semicolon checks. No swiftc/kotlinc on this machine: Swift/Kotlin are covered by golden tests and bracket-balance checks only (compile tests run when the compilers are on PATH).
+- (L4) `components.py` reuses the spacing shapes (regions + hairlines). A shape is a component only if it is whole (not cut by the screenshot edge: bars and header blocks are excluded). Kinds are inferred from geometry + text, and always labelled "(inferred)": chip = pill < 36 pt high, one text row, < half the width; text field = 32-60 pt, ≥ 60 % width, one left-aligned line whose contrast is ≤ 0.8 x that of text_primary on the same fill (placeholder); button = one text row, 28-60 pt, < 95 % width; card = ≥ 56 pt and ≥ 40 % width; list rows from text rows between separators. Variants (filled/tonal/outlined…) group look-alikes by fill, border, radius, height. Border = a colour just inside the edge on ≥ 3 sides that is not on the fill→background anti-aliasing segment.
+- (L4) Code export: only variants seen ≥ 2 times with a measured fill reach theme code (Swift `ButtonStyle`/`ViewModifier`, Kotlin `AppComponents` + `ButtonDefaults.buttonColors` helper, theme.ts `components`, CSS variables + a class, DTCG `component` group); single observations stay comments. The other mode's values come from the look-alike on the other mode's screens (same kind, pill-ness, radius ±1.5, height ±1.5, text style, chromatic or not), said "inferred" in the code. Pressed states are never measured (static screenshots) and are said so.
+- (L4) Contrast: every (text colour, background) pair on UI text lines, clustered per mode, WCAG 2.x ratio with AA/AAA verdicts; "large text" = ≥ 24 px or ≥ 18.67 px bold (WCAG's 18 pt / 14 pt bold in CSS px). Table in DESIGN.md §2 and `contrast` in tokens.json.
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L4: components + contrast in tokens.json, DESIGN.md §4 and theme code; 162 tests green, 6 skipped.
 
 - L3: theme/ written for every analysis (6 files); 143 tests green, 6 skipped (no swiftc).
 

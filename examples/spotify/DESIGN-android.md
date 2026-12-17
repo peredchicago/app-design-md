@@ -111,6 +111,37 @@ object Dimens {
     // grid: not measured (fewer than 3 distinct spacing values to detect a grid)
 }
 
+// Components measured on the screenshots (only measured members exist; the rest are comments).
+object AppComponents {
+    // card card (inferred) · 3 occurrences · 1/3 screens · spotify_search.png @48,1281 514x276 · observation, not confirmed
+    object Card {
+        // height: not measured
+        val shape = RoundedCornerShape(6.dp)
+        val horizontalPadding = 8.5.dp
+        val containerDark = Color(0xFF1F1F1F)
+        // label: not measured
+    }
+    // filled chip (inferred) · 2 occurrences · 2/3 screens · spotify_home.png @651,36 279x96 · observation, not confirmed
+    object FilledChip {
+        val height = 32.dp
+        val shape = RoundedCornerShape(50)
+        val horizontalPadding = 16.5.dp
+        val containerDark = Color(0xFFFFFFFF)
+        val labelDark = Color(0xFF000000)
+        val labelStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
+    // observed, not confirmed: filled button (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,279 1074x132
+    // observed, not confirmed: filled chip (fill #1ED760) seen once · 1 occurrence · 1/3 screens · spotify_home.png @96,666 444x96
+    // observed, not confirmed: card card (fill #2A2A2A) seen once · 1 occurrence · 1/3 screens · spotify_home.png @48,216 1074x798
+    // observed, not confirmed: card card (fill #E8115B) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,633 512x276
+    // observed, not confirmed: card card (fill #006450) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,633 513x276
+    // observed, not confirmed: card card (fill #1E3264) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,957 513x276
+    // observed, not confirmed: card card (fill #8400E7) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276
+    // observed, not confirmed: card card (fill #608108) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276
+    // observed, not confirmed: card card (fill #8C1932) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,1929 513x276
+    // observed, not confirmed: card card (fill #777777) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1929 508x276
+}
+
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     // only dark screens were measured: no light scheme

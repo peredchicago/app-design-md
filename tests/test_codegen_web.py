@@ -238,3 +238,104 @@ def test_files_parse(name, tokens, tmp_path):
             assert c["name"] in colors
         else:
             assert c["name"] not in colors
+
+
+# ---------------------------------------------------------------- components
+def _comp(kind, variant, mode, fill, occ=3, confirmed=True, radius=None, height=None, pad=None,
+          border=None, label=None):
+    c = {"kind": kind, "variant": variant, "mode": mode, "fill": _m(fill, unit="hex", occ=occ),
+         "occurrences": occ, "screens": 1, "confirmed": confirmed,
+         "sources": [{"file": "home.png", "box": [0, 0, 100, 40]}]}
+    if radius == "pill":
+        c["radius"] = {"value": "full", "unit": "capsule", "kind": "pill", "occurrences": occ, "screens": 1,
+                       "sources": [{"file": "home.png", "box": [0, 0, 1, 1]}]}
+    elif radius is not None:
+        c["radius"] = _m(radius, kind="rounded")
+    if height is not None:
+        c["height"] = _m(height)
+    if pad is not None:
+        c["padding_horizontal"] = _m(pad)
+    if border:
+        c["border"] = dict(_m(border, unit="hex"), thickness=_m(1.0))
+    if label:
+        c["label"] = {"size_pt": _m(label[0]), "weight": _m(label[1], unit="weight"),
+                      "color": _m(label[2], unit="hex")}
+    return c
+
+
+def comp_tokens():
+    t = hand_tokens()
+    t["components"] = [
+        _comp("button", "filled", "light", "#1F883D", radius=6, height=32, pad=16, border="#1F793A",
+              label=(14, 600, "#FFFFFF")),
+        _comp("button", "filled", "dark", "#238636", radius=6, height=32, pad=16, border="#449854",
+              label=(14, 600, "#FFFFFF")),
+        _comp("chip", "tonal", "light", "#DDF4FF", radius="pill", height=26, label=(12, 600, "#0969DA")),
+        _comp("card", "card", "light", "#F6F8FA", occ=1, confirmed=False),
+    ]
+    return t
+
+
+def test_components_css_ts_dtcg_tailwind():
+    m = build(comp_tokens())
+    names = [c["name"] for c in m["components"]]
+    assert "filledButton" in names and "tonalChip" in names
+    css = web.render_css(m)
+    root, media = css.split("@media (prefers-color-scheme: dark)")
+    assert "--filled-button-bg: #1F883D;" in root
+    assert "--filled-button-bg: #238636;" in media
+    assert "--filled-button-height: 32px;" in root and "--filled-button-radius: 6px;" in root
+    assert "--filled-button-padding-x: 16px;" in root
+    assert "--filled-button-font-size: 14px;" in root and "--filled-button-font-weight: 600;" in root
+    assert ".filled-button {" in css and "border: 1px solid var(--filled-button-border);" in css
+    assert "--tonal-chip-radius: 9999px;" in root
+    # chip has no padding measured: a comment, never a number
+    assert "/* --tonal-chip-padding-x:" in root
+    assert not re.search(r"^\s*--tonal-chip-padding-x:", css, re.M)
+    assert "padding: 0 var(--tonal-chip-padding-x)" not in css
+    assert css.count("{") == css.count("}")
+    ts = web.render_ts(m)
+    assert "export const components = {" in ts
+    assert 'light: { backgroundColor: "#1F883D", borderColor: "#1F793A", color: "#FFFFFF" },' in ts
+    assert 'dark: { backgroundColor: "#238636"' in ts
+    assert "borderRadius: 9999," in ts and 'fontWeight: "600",' in ts
+    assert "    components," in ts
+    chip = ts.split("tonalChip: {")[1].split("  },")[0]
+    assert "paddingHorizontal" not in chip.replace("// paddingHorizontal", "")
+    d = json.loads(web.render_dtcg(m))
+    fb = d["component"]["filledButton"]
+    assert fb["light"]["background"] == {"$type": "color", "$value": "#1F883D"}
+    assert fb["height"] == {"$type": "dimension", "$value": "32px"}
+    assert fb["fontWeight"]["$value"] == 600
+    assert "paddingHorizontal" not in d["component"]["tonalChip"]
+    assert "component.tonalChip.paddingHorizontal" in d["$description"]
+    assert "card" in d["$description"] and "card" not in json.dumps(d["component"])
+    assert "// components: see tokens.css classes" in web.render_tailwind(m)
+
+
+def test_unconfirmed_component_observation_is_comment_only():
+    m = build(comp_tokens())
+    for out, com in ((web.render_ts(m), "//"), (web.render_css(m), "/*")):
+        for line in out.splitlines():
+            if "seen once" in line:
+                assert line.strip().startswith(com), line
+
+
+@pytest.mark.parametrize("fn", ["theme.ts", "tailwind.preset.js"])
+def test_component_files_parse(fn, tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    m = build(comp_tokens())
+    if fn == "theme.ts":
+        (tmp_path / fn).write_text(web.render_ts(m), encoding="utf-8")
+        strip = ("const m=require('module'),fs=require('fs');"
+                 "fs.writeFileSync(process.argv[2],m.stripTypeScriptTypes(fs.readFileSync(process.argv[1],'utf8')))")
+        r = subprocess.run([node, "-e", strip, str(tmp_path / fn), str(tmp_path / "t.mjs")],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        r = subprocess.run([node, "--check", str(tmp_path / "t.mjs")], capture_output=True, text=True)
+    else:
+        (tmp_path / fn).write_text(web.render_tailwind(m), encoding="utf-8")
+        r = subprocess.run([node, "--check", str(tmp_path / fn)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

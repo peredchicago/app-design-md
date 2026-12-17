@@ -81,6 +81,39 @@ export const radii = {
   // observed, not confirmed (not a token): 19 px (1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276)
 } as const;
 
+// Components measured on the screenshots (only measured members are present).
+// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
+export const components = {
+  // card card (inferred) · 3 occurrences · 1/3 screens · spotify_search.png @48,1281 514x276 · observation, not confirmed
+  card: {
+    dark: { backgroundColor: "#1F1F1F" },
+    borderRadius: 6,
+    paddingHorizontal: 8.5,
+    // height: not measured
+    // label: not measured
+  },
+  // filled chip (inferred) · 2 occurrences · 2/3 screens · spotify_home.png @651,36 279x96 · observation, not confirmed
+  filledChip: {
+    dark: { backgroundColor: "#FFFFFF", color: "#000000" },
+    height: 32,
+    borderRadius: 9999,
+    paddingHorizontal: 16.5,
+    fontSize: 13,
+    fontWeight: "700",
+    // borderRadius 9999 means capsule (fully rounded), not a measured size
+  },
+  // observed, not confirmed: filled button (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,279 1074x132
+  // observed, not confirmed: filled chip (fill #1ED760) seen once · 1 occurrence · 1/3 screens · spotify_home.png @96,666 444x96
+  // observed, not confirmed: card card (fill #2A2A2A) seen once · 1 occurrence · 1/3 screens · spotify_home.png @48,216 1074x798
+  // observed, not confirmed: card card (fill #E8115B) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,633 512x276
+  // observed, not confirmed: card card (fill #006450) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,633 513x276
+  // observed, not confirmed: card card (fill #1E3264) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,957 513x276
+  // observed, not confirmed: card card (fill #8400E7) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276
+  // observed, not confirmed: card card (fill #608108) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276
+  // observed, not confirmed: card card (fill #8C1932) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,1929 513x276
+  // observed, not confirmed: card card (fill #777777) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1929 508x276
+} as const;
+
 export type ThemeColors = typeof dark.colors;
 
 export function useTheme() {
@@ -91,6 +124,7 @@ export function useTheme() {
     typography,
     spacing,
     radii,
+    components,
   };
 }
 ```

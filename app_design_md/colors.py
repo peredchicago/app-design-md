@@ -358,3 +358,64 @@ def analyze_colors(screens, lines_by_screen=None) -> dict:
             result["palette"].extend(palettes[m][0])
             result["roles_" + m] = palettes[m][1]
     return result
+
+
+# ---------------------------------------------------------------- WCAG contrast of text
+
+def _hex_clusters(chars_by_hex, tol=INK_MERGE):
+    """hex -> representative hex (the most-characters hex of each group of near colours)."""
+    rep = {}
+    centres = []
+    for hx, _ in sorted(chars_by_hex.items(), key=lambda kv: (-kv[1], kv[0])):
+        rgb = hex_to_rgb(hx)
+        for c, crgb in centres:
+            if max(abs(a - b) for a, b in zip(rgb, crgb)) <= tol:
+                rep[hx] = c
+                break
+        else:
+            centres.append((hx, rgb))
+            rep[hx] = hx
+    return rep
+
+
+def _is_large(size_pt, weight):
+    # WCAG "large" = 18 typographic pt or 14 pt bold = 24 / 18.67 CSS px; our sizes are CSS px / iOS pt
+    return size_pt >= 24.0 or (size_pt >= 18.66 and (weight or 0) >= 700)
+
+
+def contrast_pairs(screens, lines_by_screen) -> list:
+    """WCAG 2.x contrast of every (text colour, background colour) pair seen on UI text lines."""
+    by_mode = {}
+    for sc in screens:
+        mode = segment(sc).mode
+        for ln in (lines_by_screen or {}).get(sc.file, []):
+            fg, bg = getattr(ln, "fg", None), getattr(ln, "bg", None)
+            if not fg or not bg:
+                continue
+            by_mode.setdefault(mode, []).append((ln, fg.upper(), bg.upper()))
+    out = []
+    for mode, items in by_mode.items():
+        n_fg, n_bg = {}, {}
+        for ln, fg, bg in items:
+            n = len(ln.text.strip())
+            n_fg[fg] = n_fg.get(fg, 0) + n
+            n_bg[bg] = n_bg.get(bg, 0) + n
+        rf, rb = _hex_clusters(n_fg), _hex_clusters(n_bg)
+        groups = {}
+        for ln, fg, bg in items:
+            groups.setdefault((rf[fg], rb[bg]), []).append(ln)
+        for (fg, bg), lns in groups.items():
+            large = all(_is_large(float(l.size_pt), l.weight) for l in lns)
+            ratio = round(float(_contrast(hex_to_rgb(fg), hex_to_rgb(bg))), 2)
+            out.append({
+                "fg": fg, "bg": bg, "mode": mode, "ratio": ratio,
+                "occurrences": len(lns),
+                "chars": sum(len(l.text.strip()) for l in lns),
+                "min_size_pt": round(min(float(l.size_pt) for l in lns), 1),
+                "large_text": bool(large),
+                "aa": "pass" if ratio >= (3.0 if large else 4.5) else "fail",
+                "aaa": "pass" if ratio >= (4.5 if large else 7.0) else "fail",
+                "sources": [source(l.file, *l.box) for l in lns[:4]],
+            })
+    out.sort(key=lambda p: (-p["chars"], -p["occurrences"], p["fg"], p["bg"]))
+    return out

@@ -300,6 +300,93 @@ class T:
 
 
 
+KIND_SECTIONS = [("button", "Buttons", "button"), ("chip", "Chips", "chip"),
+                 ("text_field", "Text fields", "text field"), ("card", "Cards", "card"),
+                 ("list_row", "List rows", "list row")]
+CONTRAST_ROWS = 12
+
+
+def _plain(m, unit="pt"):
+    """Value with unit, or 'not measured (reason)' (plain text, for the component bullets)."""
+    s = vs(m, unit)
+    if s is not None:
+        return s
+    r = reason(m)
+    return NM + (" (%s)" % r if r else "")
+
+
+def _component_bullet(t, c):
+    N = t.n
+    kind = c.get("kind")
+    label_kind = {k: lk for k, _, lk in KIND_SECTIONS}.get(kind, str(kind))
+    var = c.get("variant")
+    name = label_kind if var in (None, "card", "row") else "%s %s" % (var, label_kind)
+    parts = []
+    if kind != "list_row":
+        fill = hexval(c.get("fill"))
+        parts.append("fill `%s`" % fill if fill else "fill " + _plain(c.get("fill")))
+        bd = c.get("border")
+        if hexval(bd):
+            th = bd.get("thickness")
+            parts.append("border `%s`%s" % (hexval(bd), " %s" % vs(th, t.unit) if vs(th, t.unit) else ""))
+        else:
+            parts.append("no border detected")
+        rad = c.get("radius") or {}
+        if str(rad.get("kind", "")).lower() == "pill":
+            parts.append("radius pill")
+        else:
+            parts.append("radius " + _plain(rad, t.unit) + (" (%s)" % rad["kind"] if num(rad) is not None
+                                                            and rad.get("kind") else ""))
+    parts.append("height " + _plain(c.get("height"), t.unit))
+    if kind == "list_row":
+        sep = hexval(c.get("separator"))
+        parts.append("separator `%s`" % sep if sep else "separator " + _plain(c.get("separator")))
+    else:
+        parts.append("padding " + _plain(c.get("padding_horizontal"), t.unit))
+    lab = c.get("label")
+    if isinstance(lab, dict) and "size_pt" in lab:
+        w = weight_num(lab.get("weight"))
+        col = hexval(lab.get("color"))
+        extra = [x for x in (lab.get("text_style"),
+                             "color role %s" % lab["color_role"] if lab.get("color_role") else None) if x]
+        parts.append("label %s%s%s%s" % (
+            _plain(lab.get("size_pt"), t.unit), " / %s" % w if w is not None else "",
+            " `%s`" % col if col else "", " (%s)" % ", ".join(extra) if extra else ""))
+    else:
+        parts.append("label " + _plain(lab))
+    occ = c.get("occurrences")
+    if occ is not None:
+        parts.append("%s occurrence%s" % (occ, "" if occ == 1 else "s"))
+    if c.get("screens") is not None:
+        parts.append("%s/%s screens" % (c["screens"], N) if N else "%s screens" % c["screens"])
+    s = src_text(c)
+    if s:
+        parts.append(s)
+    return "- **%s** (inferred) — %s%s" % (
+        name, " · ".join(parts), "" if c.get("confirmed") else " (observation, not confirmed)")
+
+
+def _contrast_lines(t):
+    L = ["### Contrast (WCAG 2.x)", ""]
+    pairs = sorted([p for p in (t.raw.get("contrast") or []) if isinstance(p, dict)],
+                   key=lambda p: -(p.get("chars") or 0))
+    if not pairs:
+        return L + ["- %s — no text colour pair measured." % ("*%s*" % NM), ""]
+    L.append("| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for p in pairs[:CONTRAST_ROWS]:
+        big = " (large text)" if p.get("large_text") else ""
+        L.append("| `%s` | `%s` | %s | %s:1 | %s%s | %s%s | %s %s | %s |" % (
+            p.get("fg"), p.get("bg"), p.get("mode") or NM, fmt(p["ratio"]) if p.get("ratio") is not None else NM,
+            p.get("aa") or NM, big, p.get("aaa") or NM, big,
+            fmt(p["min_size_pt"]) if p.get("min_size_pt") is not None else NM, t.unit,
+            p.get("occurrences", NM)))
+    if len(pairs) > CONTRAST_ROWS:
+        L += ["", "%d more pairs in tokens.json" % (len(pairs) - CONTRAST_ROWS)]
+    L.append("")
+    return L
+
+
 def scale_size_text(s, unit="pt"):
     m = s.get("size_pt")
     v = vs(m, unit)
@@ -479,6 +566,7 @@ def render_design_md(t):
                 a("- `%s` (%s)%s" % (e.get("hex"), e.get("role") or "other",
                                      dash(prov(e, N, e.get("area_share")))))
     a("")
+    L += _contrast_lines(t)
 
     # 3 ------------------------------------------------------------------
     a("## 3. Typography Rules")
@@ -533,8 +621,20 @@ def render_design_md(t):
     # 4 ------------------------------------------------------------------
     a("## 4. Component Stylings")
     a("")
-    a("### Buttons")
-    a("")
+    comps = [x for x in (t.raw.get("components") or []) if isinstance(x, dict)]
+
+    def kind_block(kind):
+        title, noun = {k: (ti, no) for k, ti, no in KIND_SECTIONS}[kind]
+        a("### " + title)
+        a("")
+        found = [c for c in comps if c.get("kind") == kind]
+        for c in found:
+            a(_component_bullet(t, c))
+        if not found:
+            a("- *%s* — no %s detected" % (NM, noun))
+        return found
+
+    kind_block("button")
     btn = [x for x in t.touch() if str(x.get("kind", "")).lower() == "button"]
     for x in btn:
         a("- Touch target%s: %s%s" % (
@@ -554,10 +654,11 @@ def render_design_md(t):
     if pill is None:
         a("- Pill (capsule) shapes: %s" % nm_text(None, "no pill shape in tokens"))
     a("")
-    a("<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->")
+    kind_block("chip")
     a("")
-    a("### Cards & Containers")
+    kind_block("text_field")
     a("")
+    kind_block("card")
     rr = t.radii()
     if rr:
         for r in rr:
@@ -570,7 +671,7 @@ def render_design_md(t):
     cp = t.sp_get("card_padding")
     a("- Card padding: %s%s" % (mdv(cp), dash(prov(cp, N)) if vs(cp) else ""))
     a("")
-    a("<!-- agent: name the card and container components you recognise and describe them using only the measured values above -->")
+    kind_block("list_row")
     a("")
     a("### Navigation")
     a("")
@@ -598,12 +699,6 @@ def render_design_md(t):
         a("- %s: %s%s" % (label, mdv(m), dash(prov(m, N)) if vs(m) else ""))
     sepc = hexval(t.role("separator"))
     a("- Separator color: %s" % ("`%s`" % sepc if sepc else nm_text(t.role("separator"))))
-    a("")
-    a("### Distinctive Components")
-    a("")
-    a("*%s* — component names can be added by an agent, see SKILL.md." % NM)
-    a("")
-    a("<!-- agent: list the distinctive components seen in the screenshots here, naming them and citing the measured values above -->")
     a("")
 
     # 5 ------------------------------------------------------------------

@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 
 from . import __version__
-from .colors import analyze_colors
+from .colors import analyze_colors, contrast_pairs
+from .components import analyze_components
 from .regions import segment
 from .render import render_all
 from .screens import load_screens
@@ -128,6 +129,8 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
     colors = analyze_colors(screens, lines_by_screen)
     typography = analyze_typography(screens, lines_by_screen, metrics)
     spacing = analyze_spacing(screens, lines_by_screen)
+    components = analyze_components(screens, lines_by_screen, typography, colors)
+    contrast = contrast_pairs(screens, lines_by_screen)
 
     tokens = {
         "app": name,
@@ -149,6 +152,8 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
         "colors": colors,
         "typography": typography,
         "spacing": spacing,
+        "components": components,
+        "contrast": contrast,
     }
 
     # Web measurements are CSS px: only the "unit" values change, so the `*_pt` key names

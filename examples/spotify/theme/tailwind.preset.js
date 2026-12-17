@@ -7,6 +7,7 @@
 // CommonJS preset for Tailwind and NativeWind: presets: [require("./tailwind.preset.js")].
 // Usage: className="bg-background dark:bg-background-dark text-textPrimary dark:text-textPrimary-dark"
 // (set darkMode: "media" in your config to follow the system colour scheme).
+// components: see tokens.css classes
 
 module.exports = {
   theme: {

@@ -58,6 +58,38 @@
   /* observed, not confirmed (not a token): 14 px (2 occurrences · 2/4 screens · github_repo.png @47,2330 1076x169) */
   /* observed, not confirmed (not a token): 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98) */
   /* observed, not confirmed (not a token): 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343) */
+
+  /* Components measured on the screenshots (only measured members are defined). */
+  /* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
+  --tonal-chip-bg: #DDF4FF;
+  --tonal-chip-fg: #0969DA;
+  --tonal-chip-height: 26px;
+  --tonal-chip-radius: 9999px; /* 9999px means capsule (fully rounded) */
+  --tonal-chip-padding-x: 16.5px;
+  --tonal-chip-font-size: 12px;
+  --tonal-chip-font-weight: 600;
+  /* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+  --outlined-button-bg: #F6F8FA;
+  --outlined-button-border: #D1D9E0;
+  --outlined-button-fg: #25292E;
+  --outlined-button-height: 29px;
+  --outlined-button-radius: 7px;
+  --outlined-button-padding-x: 29.5px;
+  --outlined-button-font-size: 12px;
+  --outlined-button-font-weight: 600;
+  /* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+  --filled-button-bg: #1F883D;
+  --filled-button-border: #1F793A;
+  --filled-button-fg: #FFFFFF;
+  --filled-button-height: 32px;
+  --filled-button-radius: 6px;
+  --filled-button-padding-x: 17.5px;
+  --filled-button-font-size: 14px;
+  --filled-button-font-weight: 600;
+  /* observed, not confirmed (not a token): outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101 */
+  /* observed, not confirmed (not a token): outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169 */
+  /* observed, not confirmed (not a token): card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343 */
+  /* observed, not confirmed (not a token): card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,5 +105,48 @@
     --color-gray850: #212830; /* 9 occurrences · 1/4 screens · github_repo_dark.png @51,2190 312x90 */
     --color-blue900: #111D2E; /* 7 occurrences · 1/4 screens · github_repo_dark.png @750,1191 336x78 */
     --color-gray800: #2F363E; /* 3 occurrences · 1/4 screens · github_repo_dark.png @840,621 123x54 */
+    --tonal-chip-bg: #111D2E;
+    --tonal-chip-fg: #4493F8;
+    --outlined-button-bg: #212830;
+    --outlined-button-border: #3D444D;
+    --outlined-button-fg: #F0F6FC;
+    --filled-button-bg: #238636;
+    --filled-button-border: #449854;
+    --filled-button-fg: #FFFFFF;
   }
+}
+
+/* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
+.tonal-chip {
+  background: var(--tonal-chip-bg);
+  color: var(--tonal-chip-fg);
+  border-radius: var(--tonal-chip-radius);
+  min-height: var(--tonal-chip-height);
+  padding: 0 var(--tonal-chip-padding-x);
+  font-size: var(--tonal-chip-font-size);
+  font-weight: var(--tonal-chip-font-weight);
+}
+
+/* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+.outlined-button {
+  background: var(--outlined-button-bg);
+  color: var(--outlined-button-fg);
+  border: 1px solid var(--outlined-button-border);
+  border-radius: var(--outlined-button-radius);
+  min-height: var(--outlined-button-height);
+  padding: 0 var(--outlined-button-padding-x);
+  font-size: var(--outlined-button-font-size);
+  font-weight: var(--outlined-button-font-weight);
+}
+
+/* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+.filled-button {
+  background: var(--filled-button-bg);
+  color: var(--filled-button-fg);
+  border: 1px solid var(--filled-button-border);
+  border-radius: var(--filled-button-radius);
+  min-height: var(--filled-button-height);
+  padding: 0 var(--filled-button-padding-x);
+  font-size: var(--filled-button-font-size);
+  font-weight: var(--filled-button-font-weight);
 }

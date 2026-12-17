@@ -76,6 +76,12 @@ export const radii = {
   pill: 9999, // 9999 means capsule (fully rounded), not a measured size · 5 occurrences · 3/3 screens · mastodon_explore.png @777,2397 225x96
 } as const;
 
+// Components measured on the screenshots (only measured members are present).
+// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
+export const components = {
+  // observed, not confirmed: filled button (fill #705DD6) seen once · 1 occurrence · 1/3 screens · mastodon_profile.png @48,2181 930x120
+} as const;
+
 export type ThemeColors = typeof light.colors;
 
 export function useTheme() {
@@ -86,6 +92,7 @@ export function useTheme() {
     typography,
     spacing,
     radii,
+    components,
   };
 }
 ```

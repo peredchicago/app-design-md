@@ -121,6 +121,67 @@ object Dimens {
     val grid = 8.dp // 24 occurrences · 4/4 screens · github_explore.png @46,1907 1078x388
 }
 
+// Components measured on the screenshots (only measured members exist; the rest are comments).
+object AppComponents {
+    // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
+    object TonalChip {
+        val height = 26.dp
+        val shape = RoundedCornerShape(50)
+        val horizontalPadding = 16.5.dp
+        val containerLight = Color(0xFFDDF4FF)
+        val containerDark = Color(0xFF111D2E)
+        val labelLight = Color(0xFF0969DA)
+        val labelDark = Color(0xFF4493F8)
+        val labelStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+    // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+    object OutlinedButton {
+        val height = 29.dp
+        val shape = RoundedCornerShape(7.dp)
+        val horizontalPadding = 29.5.dp
+        val containerLight = Color(0xFFF6F8FA)
+        val containerDark = Color(0xFF212830)
+        val borderLight = Color(0xFFD1D9E0)
+        val borderDark = Color(0xFF3D444D)
+        val borderWidth = 1.dp
+        val labelLight = Color(0xFF25292E)
+        val labelDark = Color(0xFFF0F6FC)
+        val labelStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+    }
+    // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+    object FilledButton {
+        val height = 32.dp
+        val shape = RoundedCornerShape(6.dp)
+        val horizontalPadding = 17.5.dp
+        val containerLight = Color(0xFF1F883D)
+        val containerDark = Color(0xFF238636)
+        val borderLight = Color(0xFF1F793A)
+        val borderDark = Color(0xFF449854)
+        val borderWidth = 1.dp
+        val labelLight = Color(0xFFFFFFFF)
+        val labelDark = Color(0xFFFFFFFF)
+        val labelStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+    // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101
+    // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169
+    // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343
+    // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388
+}
+
+// Usage: Button(onClick = {}, colors = OutlinedButtonColors()) { Text("Code") }
+@Composable
+fun OutlinedButtonColors(dark: Boolean = isSystemInDarkTheme()) = ButtonDefaults.buttonColors(
+    containerColor = if (dark) AppComponents.OutlinedButton.containerDark else AppComponents.OutlinedButton.containerLight,
+    contentColor = if (dark) AppComponents.OutlinedButton.labelDark else AppComponents.OutlinedButton.labelLight
+)
+
+// Usage: Button(onClick = {}, colors = FilledButtonColors()) { Text("Code") }
+@Composable
+fun FilledButtonColors(dark: Boolean = isSystemInDarkTheme()) = ButtonDefaults.buttonColors(
+    containerColor = if (dark) AppComponents.FilledButton.containerDark else AppComponents.FilledButton.containerLight,
+    contentColor = if (dark) AppComponents.FilledButton.labelDark else AppComponents.FilledButton.labelLight
+)
+
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     MaterialTheme(

@@ -68,6 +68,22 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 - *not measured* — no dark-mode screen was provided.
 
+### Contrast (WCAG 2.x)
+
+| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |
+|---|---|---|---|---|---|---|---|
+| `#21212C` | `#FFFFFF` | light | 15.93:1 | pass | pass | 14.5 px | 35 |
+| `#4D4D56` | `#FFFFFF` | light | 8.36:1 | pass | pass | 13.2 px | 23 |
+| `#47309C` | `#FFFFFF` | light | 9.67:1 | pass | pass | 13.9 px | 6 |
+| `#64646B` | `#FFFFFF` | light | 5.87:1 | pass | fail | 12.3 px | 7 |
+| `#FFFFFF` | `#705DD6` | light | 4.97:1 | pass | fail | 14.5 px | 4 |
+| `#333333` | `#FFFFFF` | light | 12.63:1 | pass | pass | 10.5 px | 2 |
+| `#434343` | `#FFFFFF` | light | 9.89:1 | pass | pass | 8 px | 1 |
+| `#4C4C4C` | `#FFFFFF` | light | 8.59:1 | pass | pass | 7.5 px | 1 |
+| `#3C3C3C` | `#FFFFFF` | light | 11.03:1 | pass | pass | 20.7 px | 1 |
+| `#21212C` | `#F6F6F7` | light | 14.75:1 | pass | pass | 14.6 px | 1 |
+| `#1B1B1B` | `#FFFFFF` | light | 17.22:1 | pass | pass | 12.2 px | 1 |
+
 ## 3. Typography Rules
 
 ### Font Family
@@ -101,17 +117,29 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ### Buttons
 
+- **filled button** (inferred) — fill `#705DD6` · no border detected · radius pill · height 40 px · padding 120 px · label 14.5 px / 600 `#FFFFFF` (callout, color role background) · 1 occurrence · 1/3 screens · e.g. `mastodon_profile.png` @ x=48 y=2181 w=930 h=120 (observation, not confirmed)
 - Touch target: 40 px — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `mastodon_profile.png` @ x=48 y=2181 w=930 h=120 (meets minimum: no)
 - Pill (capsule) shapes: 5 occurrences, half heights 16, 20 px — 3/3 screens · confidence 0.95 · e.g. `mastodon_explore.png` @ x=777 y=2397 w=225 h=96
 
-<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->
+### Chips
 
-### Cards & Containers
+- *not measured* — no chip detected
 
+### Text fields
+
+- *not measured* — no text field detected
+
+### Cards
+
+- *not measured* — no card detected
 - Corner radii: *not measured* (no radius in tokens)
 - Card padding: *not measured* (no text inside a shape)
 
-<!-- agent: name the card and container components you recognise and describe them using only the measured values above -->
+### List rows
+
+- **list row** (inferred) — height 69 px · separator `#E2DFF7` · label 14.5 px / 600 `#21212C` (callout, color role text_primary) · 7 occurrences · 1/3 screens · e.g. `mastodon_tags.png` @ x=0 y=696 w=1170 h=210
+- **list row** (inferred) — height 49 px · separator `#E2DFF7` · label 13 px / 500 `#4D4D56` (subheadline) · 3 occurrences · 1/3 screens · e.g. `mastodon_profile.png` @ x=65 y=1626 w=497 h=150 (observation, not confirmed)
+- **list row** (inferred) — height 38 px · separator `#E2DFF7` · label 16.5 px / 400 `#64646B` (body, color role text_secondary) · 2 occurrences · 2/3 screens · e.g. `mastodon_explore.png` @ x=76 y=204 w=1018 h=117 (observation, not confirmed)
 
 ### Navigation
 
@@ -124,12 +152,6 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - Row height: 69 px — 7 occurrences · 1/3 screens · confidence 0.89 · e.g. `mastodon_tags.png` @ x=0 y=696 w=1170 h=210
 - Separator thickness: 1 px — 24 occurrences · 3/3 screens · confidence 0.95 · e.g. `mastodon_explore.png` @ x=76 y=204 w=1018 h=3
 - Separator color: `#E2DFF7`
-
-### Distinctive Components
-
-*not measured* — component names can be added by an agent, see SKILL.md.
-
-<!-- agent: list the distinctive components seen in the screenshots here, naming them and citing the measured values above -->
 
 ## 5. Layout Principles
 

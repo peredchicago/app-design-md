@@ -111,6 +111,74 @@ def _observed(model):
     return model.get("radii_observed") or []
 
 
+def _comps(model):
+    return model.get("components") or []
+
+
+def _comps_obs(model):
+    return model.get("components_observed") or []
+
+
+def _comp_head(c):
+    t = "%s %s (inferred) · %s" % (c.get("variant") or "", c["kind"], _c(c.get("note")))
+    if c.get("paired"):
+        t += " · dark values from a look-alike on dark screens (inferred)"
+    if not c.get("confirmed"):
+        t += " · observation, not confirmed"
+    return t
+
+
+COMP_COLOR_KEYS = {"backgroundColor": "background", "borderColor": "border", "color": "label"}
+
+
+def _comp_colors(c, mode):
+    """{backgroundColor, borderColor, color} measured for one mode."""
+    d = {}
+    if c["fill"].get(mode):
+        d["backgroundColor"] = c["fill"][mode]
+    if c.get("border") and c["border"].get(mode):
+        d["borderColor"] = c["border"][mode]
+    if c.get("label") and (c["label"].get("color") or {}).get(mode):
+        d["color"] = c["label"]["color"][mode]
+    return d
+
+
+def _comp_modes(c):
+    return [m for m in ("light", "dark") if _comp_colors(c, m)]
+
+
+def _comp_dims(c):
+    """Measured non-colour members as ordered (key, value, kind) tuples; kind: px | weight."""
+    out = []
+    if c.get("height") is not None:
+        out.append(("height", c["height"], "px"))
+    if c.get("radius") == "pill":
+        out.append(("borderRadius", PILL_PX, "px"))
+    elif c.get("radius") is not None:
+        out.append(("borderRadius", c["radius"], "px"))
+    if c.get("border"):
+        out.append(("borderWidth", c["border"]["width"], "px"))
+    if c.get("padding_h") is not None:
+        out.append(("paddingHorizontal", c["padding_h"], "px"))
+    if c.get("label"):
+        out.append(("fontSize", c["label"]["size"], "px"))
+        out.append(("fontWeight", int(c["label"]["weight"]), "weight"))
+    return out
+
+
+def _comp_unmeasured(c):
+    out = []
+    if c.get("height") is None:
+        out.append(("height", "not measured"))
+    if c.get("radius") is None:
+        out.append(("borderRadius", "not measured"))
+    if c.get("padding_h") is None:
+        out.append(("paddingHorizontal", _c(c.get("padding_note")) or "not measured"))
+    if not c.get("label"):
+        out.append(("label", "not measured"))
+    return out
+
+
 # ---------------------------------------------------------------- theme.ts
 def render_ts(model):
     modes = _modes(model)
@@ -166,6 +234,25 @@ def render_ts(model):
     for o in _observed(model):
         L.append("  // observed, not confirmed (not a token): %s" % _c(o))
     L += ["} as const;", ""]
+    if _comps(model) or _comps_obs(model):
+        L.append("// Components measured on the screenshots (only measured members are present).")
+        L.append("// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).")
+        L.append("export const components = {")
+        for c in _comps(model):
+            L.append("  // " + _comp_head(c))
+            L.append("  %s: {" % _key(c["name"]))
+            for m in _comp_modes(c):
+                L.append("    %s: { %s }," % (m, ", ".join("%s: %s" % (k, _q(v)) for k, v in _comp_colors(c, m).items())))
+            for k, v, kind in _comp_dims(c):
+                L.append("    %s: %s," % (k, _q(str(v)) if kind == "weight" else fmt(v)))
+            if c.get("radius") == "pill":
+                L.append("    // borderRadius 9999 means capsule (fully rounded), not a measured size")
+            for k, why in _comp_unmeasured(c):
+                L.append("    // %s: %s" % (k, why))
+            L.append("  },")
+        for t in _comps_obs(model):
+            L.append("  // observed, not confirmed: %s" % _c(t))
+        L += ["} as const;", ""]
     ref = base or "light"
     L.append("export type ThemeColors = typeof %s.colors;" % ref)
     L.append("")
@@ -180,7 +267,10 @@ def render_ts(model):
             "dark" if ref == "light" else "light"))
         L.append("  return {")
         L.append("    colors: %s.colors," % ref)
-    L += ["    typography,", "    spacing,", "    radii,", "  };", "}", ""]
+    L += ["    typography,", "    spacing,", "    radii,"]
+    if _comps(model) or _comps_obs(model):
+        L.append("    components,")
+    L += ["  };", "}", ""]
     return "\n".join(L)
 
 
@@ -242,6 +332,7 @@ def render_css(model):
             _kebab(model["pill"]["name"]), PILL_PX, _c(model["pill"].get("note"))))
     for o in _observed(model):
         L.append("  /* observed, not confirmed (not a token): %s */" % _c(o))
+    L += _css_comp_vars(model, base, both, "root")
     L += ["}", ""]
     if both:
         L += ["@media (prefers-color-scheme: dark) {", "  :root {"]
@@ -254,8 +345,95 @@ def render_css(model):
                 L.append("    %s: %s; /* %s */" % (v, hx, cm))
             elif not en["missing"] and not en["extra"]:
                 L.append("    /* %s: %s (the light value is kept) */" % (v, cm))
+        L += _css_comp_vars(model, base, both, "dark")
         L += ["  }", "}", ""]
+    L += _css_comp_classes(model)
     return "\n".join(L)
+
+
+def _cvar(name, suffix):
+    return "--%s-%s" % (_kebab(name), suffix)
+
+
+def _comp_mode_val(d, base, both, block):
+    """Value for the :root block (base mode, or the only one when a single mode) or the dark block."""
+    if block == "dark":
+        return d.get("dark") if both else None
+    if d.get(base):
+        return d[base]
+    return None if both else (d.get("light") or d.get("dark"))
+
+
+def _css_comp_vars(model, base, both, block):
+    comps = _comps(model)
+    if not comps and not _comps_obs(model):
+        return []
+    ind = "  " if block == "root" else "    "
+    L = []
+    if block == "root":
+        L += ["", ind + "/* Components measured on the screenshots (only measured members are defined). */"]
+    for c in comps:
+        n = c["name"]
+        if block == "root":
+            L.append(ind + "/* " + _comp_head(c) + " */")
+        pairs = [("bg", c["fill"])]
+        if c.get("border"):
+            pairs.append(("border", c["border"]))
+        if c.get("label") and c["label"].get("color"):
+            pairs.append(("fg", c["label"]["color"]))
+        for suf, d in pairs:
+            v = _comp_mode_val(d, base, both, block)
+            if v:
+                L.append("%s%s: %s;" % (ind, _cvar(n, suf), v))
+            elif block == "root":
+                L.append("%s/* %s: not measured on %s screens */" % (ind, _cvar(n, suf), base))
+        if block != "root":
+            continue
+        if c.get("height") is not None:
+            L.append("%s%s: %spx;" % (ind, _cvar(n, "height"), fmt(c["height"])))
+        else:
+            L.append("%s/* %s: not measured */" % (ind, _cvar(n, "height")))
+        if c.get("radius") == "pill":
+            L.append("%s%s: %dpx; /* 9999px means capsule (fully rounded) */" % (ind, _cvar(n, "radius"), PILL_PX))
+        elif c.get("radius") is not None:
+            L.append("%s%s: %spx;" % (ind, _cvar(n, "radius"), fmt(c["radius"])))
+        else:
+            L.append("%s/* %s: not measured */" % (ind, _cvar(n, "radius")))
+        if c.get("padding_h") is not None:
+            L.append("%s%s: %spx;" % (ind, _cvar(n, "padding-x"), fmt(c["padding_h"])))
+        else:
+            L.append("%s/* %s: %s */" % (ind, _cvar(n, "padding-x"), _c(c.get("padding_note")) or "not measured"))
+        if c.get("label"):
+            L.append("%s%s: %spx;" % (ind, _cvar(n, "font-size"), fmt(c["label"]["size"])))
+            L.append("%s%s: %d;" % (ind, _cvar(n, "font-weight"), int(c["label"]["weight"])))
+        else:
+            L.append("%s/* %s, %s: label not measured */" % (ind, _cvar(n, "font-size"), _cvar(n, "font-weight")))
+    if block == "root":
+        for t in _comps_obs(model):
+            L.append("  /* observed, not confirmed (not a token): %s */" % _c(t))
+    return L
+
+
+def _css_comp_classes(model):
+    L = []
+    for c in _comps(model):
+        n = c["name"]
+        L += ["/* " + _comp_head(c) + " */", ".%s {" % _kebab(n), "  background: var(%s);" % _cvar(n, "bg")]
+        if c.get("label") and c["label"].get("color"):
+            L.append("  color: var(%s);" % _cvar(n, "fg"))
+        if c.get("border"):
+            L.append("  border: %spx solid var(%s);" % (fmt(c["border"]["width"]), _cvar(n, "border")))
+        if c.get("radius") is not None:
+            L.append("  border-radius: var(%s);" % _cvar(n, "radius"))
+        if c.get("height") is not None:
+            L.append("  min-height: var(%s);" % _cvar(n, "height"))
+        if c.get("padding_h") is not None:
+            L.append("  padding: 0 var(%s);" % _cvar(n, "padding-x"))
+        if c.get("label"):
+            L.append("  font-size: var(%s);" % _cvar(n, "font-size"))
+            L.append("  font-weight: var(%s);" % _cvar(n, "font-weight"))
+        L += ["}", ""]
+    return L
 
 
 def _missing_font(model):
@@ -275,6 +453,10 @@ def render_tailwind(model):
         "// CommonJS preset for Tailwind and NativeWind: presets: [require(\"./tailwind.preset.js\")].",
         '// Usage: className="bg-background dark:bg-background-dark text-textPrimary dark:text-textPrimary-dark"',
         '// (set darkMode: "media" in your config to follow the system colour scheme).',
+    ]
+    if _comps(model) or _comps_obs(model):
+        L.append("// components: see tokens.css classes")
+    L += [
         "",
         "module.exports = {",
         "  theme: {",
@@ -379,9 +561,27 @@ def render_dtcg(model):
         radius[model["pill"]["name"]] = {
             "$type": "dimension", "$value": "%dpx" % PILL_PX,
             "$description": "9999px means capsule (fully rounded) · " + _c(model["pill"].get("note"))}
+    comp = {}
+    for c in _comps(model):
+        g = {}
+        for m in _comp_modes(c):
+            g[m] = {COMP_COLOR_KEYS[k]: {"$type": "color", "$value": v} for k, v in _comp_colors(c, m).items()}
+        for k, v, kind in _comp_dims(c):
+            if kind == "weight":
+                g[k] = {"$type": "fontWeight", "$value": v}
+            else:
+                g[k] = {"$type": "dimension", "$value": "%spx" % fmt(v)}
+        if c.get("radius") == "pill":
+            g["borderRadius"]["$description"] = "9999px means capsule (fully rounded), not a measured size"
+        g["$description"] = _comp_head(c)
+        comp[c["name"]] = g
+        for k, why in _comp_unmeasured(c):
+            unmeasured.append("component.%s.%s (%s)" % (c["name"], k, why))
     desc = ["Every number was measured on the screenshots; role names are inferred."]
     if unmeasured:
         desc.append("not measured: " + "; ".join(unmeasured) + ".")
+    if _comps_obs(model):
+        desc.append("Observed components, not confirmed (not tokens): " + "; ".join(_c(t) for t in _comps_obs(model)) + ".")
     if _observed(model):
         desc.append("Observed radii, not confirmed (not tokens): " + "; ".join(_c(o) for o in _observed(model)) + ".")
     doc = {
@@ -392,4 +592,6 @@ def render_dtcg(model):
         "typography": typo,
         "dimension": {"spacing": spacing, "radius": radius},
     }
+    if comp:
+        doc["component"] = comp
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"

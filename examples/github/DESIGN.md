@@ -69,6 +69,25 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - `#2F363E` (other) — 0.08 % of screen area · 1/4 screens · confidence 0.7 · e.g. `github_repo_dark.png` @ x=840 y=621 w=123 h=54
 - `#FFFFFF` (other) — 0.01 % of screen area · 1/4 screens · confidence 0.7 · e.g. `github_repo_dark.png` @ x=50 y=46 w=68 h=64
 
+### Contrast (WCAG 2.x)
+
+| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |
+|---|---|---|---|---|---|---|---|
+| `#59636E` | `#FFFFFF` | light | 6.11:1 | pass | fail | 11 px | 29 |
+| `#9198A1` | `#0D1117` | dark | 6.5:1 | pass | fail | 12.4 px | 12 |
+| `#1F2328` | `#FFFFFF` | light | 15.8:1 | pass | pass | 12 px | 9 |
+| `#1F2328` | `#F6F8FA` | light | 14.84:1 | pass | pass | 12 px | 13 |
+| `#0969DA` | `#FFFFFF` | light | 5.19:1 | pass | fail | 14.7 px | 3 |
+| `#59636E` | `#F6F8FA` | light | 5.74:1 | pass | fail | 12.4 px | 8 |
+| `#F0F6FC` | `#0D1117` | dark | 17.39:1 | pass | pass | 16.2 px | 4 |
+| `#0969DA` | `#DDF4FF` | light | 4.56:1 | pass | fail | 12 px | 7 |
+| `#4493F8` | `#111D2E` | dark | 5.47:1 | pass | fail | 12 px | 7 |
+| `#0969DA` | `#F6F8FA` | light | 4.88:1 | pass | fail | 15.9 px | 2 |
+| `#F0F6FC` | `#010409` | dark | 18.87:1 | pass | pass | 13.9 px | 4 |
+| `#4493F8` | `#0D1117` | dark | 6.11:1 | pass | fail | 14.7 px | 1 |
+
+8 more pairs in tokens.json
+
 ## 3. Typography Rules
 
 ### Font Family
@@ -102,16 +121,33 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 
 ### Buttons
 
+- **outlined button** (inferred) — fill `#F6F8FA` · border `#D1D9E0` 1 px · radius 7 px (rounded) · height 29 px · padding 29.5 px · label 12 px / 600 `#25292E` (subheadline, color role text_primary) · 2 occurrences · 1/4 screens · e.g. `github_repo.png` @ x=47 y=608 w=251 h=89 (observation, not confirmed)
+- **filled button** (inferred) — fill `#1F883D` · border `#1F793A` 1 px · radius 6 px (rounded) · height 32 px · padding 17.5 px · label 14 px / 600 `#FFFFFF` (headline, color role background) · 2 occurrences · 2/4 screens · e.g. `github_repo.png` @ x=728 y=2186 w=275 h=98 (observation, not confirmed)
+- **tonal button** (inferred) — fill `#212830` · border `#3D444D` 1 px · radius 7 px (rounded) · height 28 px · padding 29.5 px · label 12 px / 600 `#F0F6FC` (subheadline, color role text_primary) · 2 occurrences · 1/4 screens · e.g. `github_repo_dark.png` @ x=47 y=608 w=251 h=86 (observation, not confirmed)
+- **outlined button** (inferred) — fill `#F6F8FA` · border `#D1D9E0` 1 px · radius 6 px (rounded) · height 33 px · padding 38 px · label 14.5 px / 500 `#25292E` (body, color role text_primary) · 1 occurrence · 1/4 screens · e.g. `github_repo.png` @ x=47 y=2186 w=320 h=101 (observation, not confirmed)
+- **outlined button** (inferred) — fill `#F6F8FA` · border `#D1D9E0` 1 px · radius 14 px (rounded) · height 56 px · padding 107.5 px · label 14 px / 400 `#59636E` (body, color role text_secondary) · 1 occurrence · 1/4 screens · e.g. `github_repo.png` @ x=47 y=2330 w=1076 h=169 (observation, not confirmed)
+- **tonal button** (inferred) — fill `#212830` · border `#3D444D` 1 px · radius 6 px (rounded) · height 32 px · padding 37.5 px · label 14.5 px / 600 `#F0F6FC` (headline, color role text_primary) · 1 occurrence · 1/4 screens · e.g. `github_repo_dark.png` @ x=47 y=2186 w=320 h=98 (observation, not confirmed)
+- **filled button** (inferred) — fill `#238636` · border `#449854` 1 px · radius 6.5 px (rounded) · height 32 px · padding 21.5 px · label 14 px / 600 `#FFFFFF` (headline) · 1 occurrence · 1/4 screens · e.g. `github_repo_dark.png` @ x=728 y=2186 w=275 h=98 (observation, not confirmed)
+- **tonal button** (inferred) — fill `#151B23` · border `#3D444D` 1 px · radius 14 px (rounded) · height 56 px · padding 107.5 px · label 14 px / 400 `#9198A1` (body, color role text_secondary) · 1 occurrence · 1/4 screens · e.g. `github_repo_dark.png` @ x=47 y=2330 w=1076 h=169 (observation, not confirmed)
 - Touch target: 32 px — 5 occurrences · 3/4 screens · confidence 0.86 · e.g. `github_repo.png` @ x=728 y=2186 w=275 h=98 (meets minimum: no)
 - Touch target: 28.5 px — 4 occurrences · 2/4 screens · confidence 0.85 · e.g. `github_repo_dark.png` @ x=47 y=608 w=251 h=86 (meets minimum: no)
 - Touch target: 52 px — 2 occurrences · 2/4 screens · confidence 0.62 · e.g. `github_repo.png` @ x=837 y=0 w=165 h=156 (meets minimum: yes)
 - Touch target: 56 px — 2 occurrences · 2/4 screens · confidence 0.62 · e.g. `github_repo.png` @ x=47 y=2330 w=1076 h=169 (meets minimum: yes)
 - Pill (capsule) shapes: 14 occurrences, half heights 13 px — 2/4 screens · confidence 0.86 · e.g. `github_repo.png` @ x=48 y=1191 w=162 h=78
 
-<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->
+### Chips
 
-### Cards & Containers
+- **tonal chip** (inferred) — fill `#DDF4FF` · no border detected · radius pill · height 26 px · padding 16.5 px · label 12 px / 600 `#0969DA` (subheadline, color role accent) · 7 occurrences · 1/4 screens · e.g. `github_repo.png` @ x=48 y=1191 w=162 h=78
+- **tonal chip** (inferred) — fill `#111D2E` · no border detected · radius pill · height 26 px · padding 16 px · label 12 px / 600 `#4493F8` (subheadline, color role accent) · 7 occurrences · 1/4 screens · e.g. `github_repo_dark.png` @ x=48 y=1191 w=162 h=78
 
+### Text fields
+
+- *not measured* — no text field detected
+
+### Cards
+
+- **card** (inferred) — fill `#F6F8FA` · border `#DFE4E9` 1 px · radius 19 px (rounded) · height not measured (content-driven) · padding 17.5 px · label not measured (card holds several text rows) · 1 occurrence · 1/4 screens · e.g. `github_issues.png` @ x=71 y=815 w=1028 h=343 (observation, not confirmed)
+- **card** (inferred) — fill `#F6F8FA` · border `#D1D9E0` 0.5 px · radius 10 px (rounded) · height not measured (content-driven) · padding 26.5 px · label not measured (card holds several text rows) · 1 occurrence · 1/4 screens · e.g. `github_explore.png` @ x=46 y=1907 w=1078 h=388 (observation, not confirmed)
 - Corner radius 6.5 px (rounded) — 9 occurrences · 3/4 screens · confidence 0.84 · e.g. `github_repo.png` @ x=47 y=2186 w=320 h=101
 - Corner radius 9.5 px (rounded) — 1 occurrence · 1/4 screens · confidence 0.5 · e.g. `github_issues.png` @ x=996 y=671 w=103 h=98 (observation, not confirmed)
 - Corner radius 11.5 px (rounded) — 6 occurrences · 4/4 screens · confidence 0.83 · e.g. `github_explore.png` @ x=46 y=1907 w=1078 h=388
@@ -119,7 +155,9 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - Corner radius 19 px (rounded) — 1 occurrence · 1/4 screens · confidence 0.5 · e.g. `github_issues.png` @ x=71 y=815 w=1028 h=343 (observation, not confirmed)
 - Card padding: 16.5 px — 6 occurrences · 2/4 screens · confidence 0.84 · e.g. `github_repo_dark.png` @ x=741 y=1191 w=345 h=78
 
-<!-- agent: name the card and container components you recognise and describe them using only the measured values above -->
+### List rows
+
+- *not measured* — no list row detected
 
 ### Navigation
 
@@ -132,12 +170,6 @@ The canvas color is `#FFFFFF`. The accent color is `#0969DA` (on 3/4 screens). B
 - Row height: *not measured* (no stacked hairlines with equal spacing)
 - Separator thickness: 1 px — 23 occurrences · 4/4 screens · confidence 0.95 · e.g. `github_repo.png` @ x=195 y=453 w=975 h=3
 - Separator color: `#D1D9E0`
-
-### Distinctive Components
-
-*not measured* — component names can be added by an agent, see SKILL.md.
-
-<!-- agent: list the distinctive components seen in the screenshots here, naming them and citing the measured values above -->
 
 ## 5. Layout Principles
 

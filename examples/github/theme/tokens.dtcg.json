@@ -1,5 +1,5 @@
 {
-  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.light.surface3 (not measured on light screens); color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.headline.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.bottomBarHeight (not measured (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)). Observed radii, not confirmed (not tokens): 14 px (2 occurrences · 2/4 screens · github_repo.png @47,2330 1076x169); 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98); 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343).",
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.light.surface3 (not measured on light screens); color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.headline.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.bottomBarHeight (not measured (not a tab bar: edge at 14 pt from the bottom is outside the plausible tab bar range 44-100 pt)). Observed components, not confirmed (not tokens): outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101; outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169; card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343; card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388. Observed radii, not confirmed (not tokens): 14 px (2 occurrences · 2/4 screens · github_repo.png @47,2330 1076x169); 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98); 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343).",
   "$extensions": {
     "app-design-md": {
       "generator": "app-design-md 0.1.0",
@@ -222,6 +222,162 @@
         "$value": "9999px",
         "$description": "9999px means capsule (fully rounded) · 14 occurrences · 2/4 screens · github_repo.png @48,1191 162x78"
       }
+    }
+  },
+  "component": {
+    "tonalChip": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#DDF4FF"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#0969DA"
+        }
+      },
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#111D2E"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#4493F8"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "26px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded), not a measured size"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "16.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)"
+    },
+    "outlinedButton": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#F6F8FA"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#D1D9E0"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#25292E"
+        }
+      },
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#212830"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#3D444D"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#F0F6FC"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "29px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "7px"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "29.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
+    },
+    "filledButton": {
+      "light": {
+        "background": {
+          "$type": "color",
+          "$value": "#1F883D"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#1F793A"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        }
+      },
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#238636"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#449854"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "borderWidth": {
+        "$type": "dimension",
+        "$value": "1px"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "17.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "14px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
     }
   }
 }

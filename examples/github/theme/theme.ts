@@ -72,6 +72,48 @@ export const radii = {
   // observed, not confirmed (not a token): 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343)
 } as const;
 
+// Components measured on the screenshots (only measured members are present).
+// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
+export const components = {
+  // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
+  tonalChip: {
+    light: { backgroundColor: "#DDF4FF", color: "#0969DA" },
+    dark: { backgroundColor: "#111D2E", color: "#4493F8" },
+    height: 26,
+    borderRadius: 9999,
+    paddingHorizontal: 16.5,
+    fontSize: 12,
+    fontWeight: "600",
+    // borderRadius 9999 means capsule (fully rounded), not a measured size
+  },
+  // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+  outlinedButton: {
+    light: { backgroundColor: "#F6F8FA", borderColor: "#D1D9E0", color: "#25292E" },
+    dark: { backgroundColor: "#212830", borderColor: "#3D444D", color: "#F0F6FC" },
+    height: 29,
+    borderRadius: 7,
+    borderWidth: 1,
+    paddingHorizontal: 29.5,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+  filledButton: {
+    light: { backgroundColor: "#1F883D", borderColor: "#1F793A", color: "#FFFFFF" },
+    dark: { backgroundColor: "#238636", borderColor: "#449854", color: "#FFFFFF" },
+    height: 32,
+    borderRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 17.5,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101
+  // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169
+  // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343
+  // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388
+} as const;
+
 export type ThemeColors = typeof light.colors;
 
 export function useTheme() {
@@ -81,5 +123,6 @@ export function useTheme() {
     typography,
     spacing,
     radii,
+    components,
   };
 }

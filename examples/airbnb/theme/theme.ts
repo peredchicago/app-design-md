@@ -60,6 +60,12 @@ export const radii = {
   // observed, not confirmed (not a token): pill (3 occurrences · 1/2 screens · airbnb_home.png @885,69 240x78)
 } as const;
 
+// Components measured on the screenshots (only measured members are present).
+// Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
+export const components = {
+  // observed, not confirmed: filled chip (fill #0073E5) seen once · 1 occurrence · 1/2 screens · airbnb_home.png @885,69 240x78
+} as const;
+
 export type ThemeColors = typeof light.colors;
 
 export function useTheme() {
@@ -70,5 +76,6 @@ export function useTheme() {
     typography,
     spacing,
     radii,
+    components,
   };
 }

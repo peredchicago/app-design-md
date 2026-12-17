@@ -79,6 +79,56 @@ enum AppTheme {
         // observed, not confirmed: 9.5 px (1 occurrence · 1/4 screens · github_issues.png @996,671 103x98)
         // observed, not confirmed: 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343)
     }
+
+    enum Components {
+        // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
+        struct TonalChipStyle: ButtonStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                configuration.label
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(light: 0x0969DA, dark: 0x4493F8))
+                    .padding(.horizontal, 16.5)
+                    .frame(minHeight: 26)
+                    .background(Capsule().fill(Color(light: 0xDDF4FF, dark: 0x111D2E)))
+                    .opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)
+            }
+        }
+        // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.TonalChipStyle())
+
+        // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+        struct OutlinedButtonStyle: ButtonStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                configuration.label
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(light: 0x25292E, dark: 0xF0F6FC))
+                    .padding(.horizontal, 29.5)
+                    .frame(minHeight: 29)
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Color(light: 0xF6F8FA, dark: 0x212830)))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color(light: 0xD1D9E0, dark: 0x3D444D), lineWidth: 1))
+                    .opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)
+            }
+        }
+        // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.OutlinedButtonStyle())
+
+        // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+        struct FilledButtonStyle: ButtonStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                configuration.label
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color(light: 0xFFFFFF, dark: 0xFFFFFF))
+                    .padding(.horizontal, 17.5)
+                    .frame(minHeight: 32)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color(light: 0x1F883D, dark: 0x238636)))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(light: 0x1F793A, dark: 0x449854), lineWidth: 1))
+                    .opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)
+            }
+        }
+        // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.FilledButtonStyle())
+        // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2186 320x101
+        // observed, not confirmed: outlined button (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_repo.png @47,2330 1076x169
+        // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343
+        // observed, not confirmed: card card (fill #F6F8FA) seen once · 1 occurrence · 1/4 screens · github_explore.png @46,1907 1078x388
+    }
 }
 
 // Usage:

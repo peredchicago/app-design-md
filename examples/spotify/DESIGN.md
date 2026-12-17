@@ -80,6 +80,25 @@ The canvas color is `#121212`. The accent color is `#1ED760` (on 2/3 screens). B
 The roles above were measured on dark screens.
 
 
+### Contrast (WCAG 2.x)
+
+| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |
+|---|---|---|---|---|---|---|---|
+| `#939393` | `#2A2A2A` | dark | 4.67:1 | pass | fail | 11.3 px | 4 |
+| `#B3B3B3` | `#121212` | dark | 8.93:1 | pass | pass | 11.3 px | 10 |
+| `#FFFFFF` | `#121212` | dark | 18.73:1 | pass | pass | 11.3 px | 14 |
+| `#FFFFFF` | `#2A2A2A` | dark | 14.35:1 | pass | pass | 13.2 px | 5 |
+| `#000000` | `#FFFFFF` | dark | 21:1 | pass | pass | 13.2 px | 3 |
+| `#FFFFFF` | `#1F1F1F` | dark | 16.48:1 | pass | pass | 16.1 px | 5 |
+| `#B3B3B3` | `#343434` | dark | 5.94:1 | pass | fail | 13.2 px | 1 |
+| `#B3B3B3` | `#0A0A0A` | dark | 9.44:1 | pass | pass | 11.3 px | 4 |
+| `#FFFFFF` | `#3C3C3C` | dark | 11.03:1 | pass | pass | 18.1 px | 2 |
+| `#B3B3B3` | `#0A0F14` | dark | 9.18:1 | pass | pass | 11.4 px | 2 |
+| `#000000` | `#1ED760` | dark | 10.94:1 | pass | pass | 13.2 px | 1 |
+| `#FFFFFF` | `#0D73EC` | dark | 4.49:1 | fail | fail | 13.2 px | 1 |
+
+10 more pairs in tokens.json
+
 ## 3. Typography Rules
 
 ### Font Family
@@ -114,14 +133,31 @@ The roles above were measured on dark screens.
 
 ### Buttons
 
+- **filled button** (inferred) — fill `#FFFFFF` · no border detected · radius 4 px (rounded) · height 44 px · padding 48.5 px · label 16.5 px / 400 `#000000` (title_3, color role on_accent) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132 (observation, not confirmed)
 - Touch target: 32 px — 3 occurrences · 2/3 screens · confidence 0.81 · e.g. `spotify_home.png` @ x=651 y=36 w=279 h=96 (meets minimum: no)
 - Touch target: 44 px — 1 occurrence · 1/3 screens · confidence 0.54 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132 (meets minimum: yes)
 - Pill (capsule) shapes: 4 occurrences, half heights 16, 28 px — 2/3 screens · confidence 0.84 · e.g. `spotify_home.png` @ x=651 y=36 w=279 h=96
 
-<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->
+### Chips
 
-### Cards & Containers
+- **filled chip** (inferred) — fill `#FFFFFF` · no border detected · radius pill · height 32 px · padding 16.5 px · label 13 px / 700 `#000000` (headline, color role on_accent) · 2 occurrences · 2/3 screens · e.g. `spotify_home.png` @ x=651 y=36 w=279 h=96 (observation, not confirmed)
+- **filled chip** (inferred) — fill `#1ED760` · no border detected · radius pill · height 32 px · padding 16.5 px · label 13 px / 700 `#000000` (headline, color role on_accent) · 1 occurrence · 1/3 screens · e.g. `spotify_home.png` @ x=96 y=666 w=444 h=96 (observation, not confirmed)
 
+### Text fields
+
+- *not measured* — no text field detected
+
+### Cards
+
+- **card** (inferred) — fill `#1F1F1F` · no border detected · radius 6 px (rounded) · height not measured (content-driven) · padding 8.5 px · label not measured (card holds several text rows) · 3 occurrences · 1/3 screens · e.g. `spotify_search.png` @ x=48 y=1281 w=514 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#2A2A2A` · no border detected · radius 6.5 px (rounded) · height not measured (content-driven) · padding 16.5 px · label not measured (card holds several text rows) · 1 occurrence · 1/3 screens · e.g. `spotify_home.png` @ x=48 y=216 w=1074 h=798 (observation, not confirmed)
+- **card** (inferred) — fill `#E8115B` · no border detected · radius 8 px (rounded) · height not measured (content-driven) · padding 9 px · label 16 px / 700 `#FFFFFF` (color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=48 y=633 w=512 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#006450` · no border detected · radius 8.5 px (rounded) · height not measured (content-driven) · padding 9 px · label 16.5 px / 600 `#FFFFFF` (title_3, color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=609 y=633 w=513 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#1E3264` · no border detected · radius 6 px (rounded) · height not measured (content-driven) · padding 8 px · label 16.5 px / 700 `#FFFFFF` (color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=48 y=957 w=513 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#8400E7` · no border detected · radius 19 px (rounded) · height not measured (content-driven) · padding 9 px · label 16.5 px / 600 `#FFFFFF` (title_3, color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=609 y=957 w=513 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#608108` · no border detected · radius 14.5 px (rounded) · height not measured (content-driven) · padding 9 px · label 16.5 px / 600 `#FFFFFF` (title_3, color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=609 y=1605 w=514 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#8C1932` · no border detected · radius 6 px (rounded) · height not measured (content-driven) · padding 9 px · label 16 px / 700 `#FFFFFF` (color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=48 y=1929 w=513 h=276 (observation, not confirmed)
+- **card** (inferred) — fill `#777777` · no border detected · radius 6 px (rounded) · height not measured (content-driven) · padding 9 px · label 23 px / 500 `#FFFFFF` (color role surface_3) · 1 occurrence · 1/3 screens · e.g. `spotify_search.png` @ x=609 y=1929 w=508 h=276 (observation, not confirmed)
 - Corner radius 1 px (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_playlist.png` @ x=649 y=216 w=170 h=292 (observation, not confirmed)
 - Corner radius 4 px (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132 (observation, not confirmed)
 - Corner radius 6 px (rounded) — 7 occurrences · 2/3 screens · confidence 0.86 · e.g. `spotify_search.png` @ x=48 y=1281 w=514 h=276
@@ -130,7 +166,9 @@ The roles above were measured on dark screens.
 - Corner radius 19 px (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=609 y=957 w=513 h=276 (observation, not confirmed)
 - Card padding: 9 px — 12 occurrences · 1/3 screens · confidence 0.88 · e.g. `spotify_search.png` @ x=48 y=1605 w=514 h=276
 
-<!-- agent: name the card and container components you recognise and describe them using only the measured values above -->
+### List rows
+
+- *not measured* — no list row detected
 
 ### Navigation
 
@@ -143,12 +181,6 @@ The roles above were measured on dark screens.
 - Row height: *not measured* (no stacked hairlines with equal spacing)
 - Separator thickness: *not measured* (no hairline found)
 - Separator color: *not measured* (no hairline found)
-
-### Distinctive Components
-
-*not measured* — component names can be added by an agent, see SKILL.md.
-
-<!-- agent: list the distinctive components seen in the screenshots here, naming them and citing the measured values above -->
 
 ## 5. Layout Principles
 

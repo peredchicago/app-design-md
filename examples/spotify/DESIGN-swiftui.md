@@ -99,6 +99,43 @@ enum AppTheme {
         // observed, not confirmed: 14.5 px (1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276)
         // observed, not confirmed: 19 px (1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276)
     }
+
+    enum Components {
+        // card card (inferred) · 3 occurrences · 1/3 screens · spotify_search.png @48,1281 514x276 · observation, not confirmed
+        struct CardModifier: ViewModifier {
+            func body(content: Content) -> some View {
+                content
+                    .padding(.horizontal, 8.5)
+                    // height: not measured
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color(UIColor(hex: 0x1F1F1F))))
+            }
+        }
+        // Usage: Text("Card").modifier(AppTheme.Components.CardModifier())
+
+        // filled chip (inferred) · 2 occurrences · 2/3 screens · spotify_home.png @651,36 279x96 · observation, not confirmed
+        struct FilledChipStyle: ButtonStyle {
+            func makeBody(configuration: Configuration) -> some View {
+                configuration.label
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(Color(UIColor(hex: 0x000000)))
+                    .padding(.horizontal, 16.5)
+                    .frame(minHeight: 32)
+                    .background(Capsule().fill(Color(UIColor(hex: 0xFFFFFF))))
+                    .opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)
+            }
+        }
+        // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.FilledChipStyle())
+        // observed, not confirmed: filled button (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,279 1074x132
+        // observed, not confirmed: filled chip (fill #1ED760) seen once · 1 occurrence · 1/3 screens · spotify_home.png @96,666 444x96
+        // observed, not confirmed: card card (fill #2A2A2A) seen once · 1 occurrence · 1/3 screens · spotify_home.png @48,216 1074x798
+        // observed, not confirmed: card card (fill #E8115B) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,633 512x276
+        // observed, not confirmed: card card (fill #006450) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,633 513x276
+        // observed, not confirmed: card card (fill #1E3264) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,957 513x276
+        // observed, not confirmed: card card (fill #8400E7) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276
+        // observed, not confirmed: card card (fill #608108) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276
+        // observed, not confirmed: card card (fill #8C1932) seen once · 1 occurrence · 1/3 screens · spotify_search.png @48,1929 513x276
+        // observed, not confirmed: card card (fill #777777) seen once · 1 occurrence · 1/3 screens · spotify_search.png @609,1929 508x276
+    }
 }
 
 // Usage:

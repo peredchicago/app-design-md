@@ -92,6 +92,19 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 
 - *not measured* — no dark-mode screen was provided.
 
+### Contrast (WCAG 2.x)
+
+| Text | Background | Mode | Ratio | AA | AAA | Smallest size | Occurrences |
+|---|---|---|---|---|---|---|---|
+| `#222222` | `#FFFFFF` | light | 15.91:1 | pass | pass | 12.3 px | 25 |
+| `#6C6C6C` | `#FFFFFF` | light | 5.25:1 | pass | fail | 9.9 px | 14 |
+| `#FF385C` | `#FFFFFF` | light | 3.52:1 | fail | fail | 12.9 px | 1 |
+| `#038026` | `#ECF8EE` | light | 4.67:1 | pass | fail | 9.2 px | 1 |
+| `#DA1249` | `#FFFFFF` | light | 5.04:1 | pass | fail | 9.9 px | 2 |
+| `#222222` | `#E5DAD3` | light | 11.59:1 | pass | pass | 11.1 px | 1 |
+| `#222222` | `#E6E5E2` | light | 12.63:1 | pass | pass | 11.1 px | 1 |
+| `#FFFFFF` | `#0073E5` | light | 4.58:1 | pass | fail | 14.2 px | 1 |
+
 ## 3. Typography Rules
 
 ### Font Family
@@ -128,19 +141,29 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 
 ### Buttons
 
+- *not measured* — no button detected
 - Pill (capsule) shapes: 3 occurrences, half heights 14 px — 1/2 screens · confidence 0.76 · e.g. `airbnb_home.png` @ x=885 y=69 w=240 h=78 (observation, not confirmed)
 - Button touch target: *not measured* (no button-sized target in tokens)
 
-<!-- agent: name the button styles you recognise in the screenshots and describe them using only the measured values above -->
+### Chips
 
-### Cards & Containers
+- **filled chip** (inferred) — fill `#0073E5` · no border detected · radius pill · height 26 px · padding 11 px · label 14 px / 500 `#FFFFFF` (body, color role background) · 1 occurrence · 1/2 screens · e.g. `airbnb_home.png` @ x=885 y=69 w=240 h=78 (observation, not confirmed)
 
+### Text fields
+
+- *not measured* — no text field detected
+
+### Cards
+
+- *not measured* — no card detected
 - Corner radius 1 px (rounded) — 1 occurrence · 1/2 screens · confidence 0.52 · e.g. `airbnb_home.png` @ x=208 y=824 w=103 h=79 (observation, not confirmed)
 - Corner radius 7 px (rounded) — 2 occurrences · 1/2 screens · confidence 0.64 · e.g. `airbnb_home.png` @ x=108 y=824 w=107 h=80 (observation, not confirmed)
 - Corner radius 10 px (rounded) — 1 occurrence · 1/2 screens · confidence 0.52 · e.g. `airbnb_home.png` @ x=84 y=48 w=120 h=120 (observation, not confirmed)
 - Card padding: 11.5 px — 1 occurrence · 1/2 screens · confidence 0.65 · e.g. `airbnb_home.png` @ x=885 y=69 w=240 h=78
 
-<!-- agent: name the card and container components you recognise and describe them using only the measured values above -->
+### List rows
+
+- *not measured* — no list row detected
 
 ### Navigation
 
@@ -153,12 +176,6 @@ The canvas color is `#FFFFFF`. The accent color is `#DA1249` (on 2/2 screens). B
 - Row height: *not measured* (no stacked hairlines with equal spacing)
 - Separator thickness: 1 px — 6 occurrences · 2/2 screens · confidence 0.95 · e.g. `airbnb_home.png` @ x=0 y=216 w=1170 h=3
 - Separator color: `#DCDCDC`
-
-### Distinctive Components
-
-*not measured* — component names can be added by an agent, see SKILL.md.
-
-<!-- agent: list the distinctive components seen in the screenshots here, naming them and citing the measured values above -->
 
 ## 5. Layout Principles
 

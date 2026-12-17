@@ -59,6 +59,92 @@ def _color_lines(c, ind, modes=()):
     return ["%s// %s: not measured (%s)" % (ind, n, "; ".join(rs) or "no screen analysed")]
 
 
+def _col(d):
+    """Colour expression for {light?, dark?}: adaptive when both modes, else a single colour."""
+    L, D = d.get("light"), d.get("dark")
+    if L and D:
+        return "Color(light: %s, dark: %s)" % (hexlit(L), hexlit(D))
+    return "Color(UIColor(hex: %s))" % hexlit(L or D)
+
+
+def _comp_header(c):
+    t = "// %s %s (inferred) · %s" % (c.get("variant") or "", c["kind"], one(c.get("note")))
+    if c.get("paired"):
+        t += " · dark values from a look-alike on dark screens (inferred)"
+    if not c.get("confirmed"):
+        t += " · observation, not confirmed"
+    return t
+
+
+def _components(m):
+    comps = m.get("components") or []
+    obs = m.get("components_observed") or []
+    if not comps and not obs:
+        return []
+    o = ["", "    enum Components {"]
+    ind = "        "
+    for k, c in enumerate(comps):
+        if k:
+            o.append("")
+        cap = c["name"][:1].upper() + c["name"][1:]
+        card = c["kind"] == "card"
+        r = c.get("radius")
+        if r == "pill":
+            shape = "Capsule()"
+        elif r is not None:
+            shape = "RoundedRectangle(cornerRadius: %s)" % fmt(r)
+        else:
+            shape = None
+        o.append(ind + _comp_header(c))
+        if card:
+            o += [ind + "struct %sModifier: ViewModifier {" % cap,
+                  ind + "    func body(content: Content) -> some View {", ind + "        content"]
+            pre = ind + "            "
+        else:
+            o += [ind + "struct %sStyle: ButtonStyle {" % cap,
+                  ind + "    func makeBody(configuration: Configuration) -> some View {",
+                  ind + "        configuration.label"]
+            pre = ind + "            "
+        lab = c.get("label")
+        if lab and not card:
+            o.append(pre + ".font(.system(size: %s, weight: .%s))" % (fmt(lab["size"]), weight(lab["weight"])))
+            if lab.get("color"):
+                o.append(pre + ".foregroundStyle(%s)" % _col(lab["color"]))
+        elif not card:
+            o.append(pre + "// label: not measured")
+        if c.get("padding_h") is not None:
+            o.append(pre + ".padding(.horizontal, %s)" % fmt(c["padding_h"]))
+        else:
+            o.append(pre + "// horizontal padding: %s" % reason(c.get("padding_note") or "not measured"))
+        if c.get("height") is not None:
+            o.append(pre + ".frame(minHeight: %s)" % fmt(c["height"]))
+        else:
+            o.append(pre + "// height: not measured")
+        fill = _col(c["fill"])
+        if shape:
+            o.append(pre + ".background(%s.fill(%s))" % (shape, fill))
+        else:
+            o.append(pre + ".background(%s) // corner radius: not measured, no rounding applied" % fill)
+        b = c.get("border")
+        if b:
+            bc = _col({k: b[k] for k in ("light", "dark") if b.get(k)})
+            if shape:
+                o.append(pre + ".overlay(%s.stroke(%s, lineWidth: %s))" % (shape, bc, fmt(b["width"])))
+            else:
+                o.append(pre + ".border(%s, width: %s)" % (bc, fmt(b["width"])))
+        if not card:
+            o.append(pre + ".opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)")
+        o += [ind + "    }", ind + "}"]
+        if card:
+            o.append(ind + "// Usage: Text(\"Card\").modifier(AppTheme.Components.%sModifier())" % cap)
+        else:
+            o.append(ind + "// Usage: Button(\"Code\") {}.buttonStyle(AppTheme.Components.%sStyle())" % cap)
+    for t in obs:
+        o.append(ind + "// observed, not confirmed: %s" % one(t))
+    o.append("    }")
+    return o
+
+
 def render(m):
     o = header(m)
     o += ["", "import SwiftUI", "import UIKit", ""]
@@ -108,7 +194,9 @@ def render(m):
         o.append("        // pill: use Capsule() — %s" % one(m["pill"].get("note")))
     for r in m.get("radii_observed") or []:
         o.append("        // observed, not confirmed: %s" % one(r))
-    o += ["    }", "}", ""]
+    o.append("    }")
+    o += _components(m)
+    o += ["}", ""]
     st = m["text_styles"][0] if m["text_styles"] else None
     tp = next((c for c in m["colors"] if c["role"] == "text_primary" and (c.get("light") or c.get("dark"))), None)
     if st and tp:

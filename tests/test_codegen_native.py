@@ -165,3 +165,76 @@ def test_swift_parses(path, tmp_path):
     p.write_text(text, encoding="utf-8")
     r = subprocess.run(["swiftc", "-parse", str(p)], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
+
+
+# ---------------------------------------------------------------- components
+def _comp(kind, variant, mode, fill, occ=3, confirmed=True, radius=None, height=None, pad=None,
+          border=None, label=None):
+    c = {"kind": kind, "variant": variant, "mode": mode, "fill": meas(fill, occ=occ),
+         "occurrences": occ, "screens": 1, "confirmed": confirmed, "sources": [src("a.png")]}
+    if radius == "pill":
+        c["radius"] = {"kind": "pill", "occurrences": occ, "screens": 1, "sources": [src("a.png")]}
+    elif radius is not None:
+        c["radius"] = meas(radius, kind="rounded")
+    if height is not None:
+        c["height"] = meas(height)
+    if pad is not None:
+        c["padding_horizontal"] = meas(pad)
+    if border:
+        c["border"] = dict(meas(border), thickness=meas(1.0))
+    if label:
+        c["label"] = {"size_pt": meas(label[0]), "weight": meas(label[1]), "color": meas(label[2])}
+    return c
+
+
+def comp_model():
+    tk = tokens()
+    tk["components"] = [
+        _comp("button", "filled", "light", "#1F883D", radius=6, height=32, pad=16, border="#1F793A",
+              label=(14, 600, "#FFFFFF")),
+        _comp("button", "filled", "dark", "#238636", radius=6, height=32, pad=16, border="#449854",
+              label=(14, 600, "#FFFFFF")),
+        _comp("chip", "tonal", "light", "#DDF4FF", radius="pill", height=26, label=(12, 600, "#0969DA")),
+        _comp("card", "card", "light", "#F6F8FA", occ=1, confirmed=False),
+    ]
+    return build(tk)
+
+
+def test_swift_components():
+    t = swift.render(comp_model())
+    assert "enum Components {" in t
+    assert "struct FilledButtonStyle: ButtonStyle {" in t
+    assert "struct TonalChipStyle: ButtonStyle {" in t
+    assert "Capsule().fill(Color(UIColor(hex: 0xDDF4FF)))" in t
+    assert "RoundedRectangle(cornerRadius: 6).fill(Color(light: 0x1F883D, dark: 0x238636))" in t
+    assert ".frame(minHeight: 32)" in t and ".padding(.horizontal, 16)" in t
+    assert ".font(.system(size: 14, weight: .semibold))" in t
+    assert "// pressed state: not measured (static screenshots)" in t
+    assert "// horizontal padding:" in t  # chip: padding not measured -> comment only
+    assert 'Button("Code") {}.buttonStyle(AppTheme.Components.FilledButtonStyle())' in t
+    assert "dark values from a look-alike on dark screens (inferred)" in t
+    assert "seen once" in t
+    for line in t.splitlines():
+        if "seen once" in line:
+            assert line.strip().startswith("// observed, not confirmed")
+    assert balanced(t)
+
+
+def test_kotlin_components():
+    t = kotlin.render(comp_model())
+    assert "object AppComponents {" in t and "object FilledButton {" in t
+    assert "val containerLight = Color(0xFF1F883D)" in t and "val containerDark = Color(0xFF238636)" in t
+    assert "val height = 32.dp" in t and "val shape = RoundedCornerShape(6.dp)" in t
+    assert "val horizontalPadding = 16.dp" in t and "val borderWidth = 1.dp" in t
+    assert "val labelStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)" in t
+    assert "val shape = RoundedCornerShape(50)" in t  # pill chip
+    chip = t.split("object TonalChip {")[1].split("    }")[0]
+    assert "containerDark" not in chip and "horizontalPadding =" not in chip
+    assert "// horizontalPadding:" in chip
+    assert "fun FilledButtonColors(dark: Boolean = isSystemInDarkTheme()) = ButtonDefaults.buttonColors(" in t
+    assert ("containerColor = if (dark) AppComponents.FilledButton.containerDark "
+            "else AppComponents.FilledButton.containerLight") in t
+    for line in t.splitlines():
+        if "seen once" in line:
+            assert line.strip().startswith("// observed, not confirmed")
+    assert balanced(t)

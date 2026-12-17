@@ -76,6 +76,10 @@ enum AppTheme {
         // observed, not confirmed: 10 px (1 occurrence · 1/2 screens · airbnb_home.png @84,48 120x120)
         // observed, not confirmed: pill (3 occurrences · 1/2 screens · airbnb_home.png @885,69 240x78)
     }
+
+    enum Components {
+        // observed, not confirmed: filled chip (fill #0073E5) seen once · 1 occurrence · 1/2 screens · airbnb_home.png @885,69 240x78
+    }
 }
 
 // Usage:

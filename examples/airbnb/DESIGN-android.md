@@ -102,6 +102,11 @@ object Dimens {
     // grid: not measured (fewer than 3 distinct spacing values to detect a grid)
 }
 
+// Components measured on the screenshots (only measured members exist; the rest are comments).
+object AppComponents {
+    // observed, not confirmed: filled chip (fill #0073E5) seen once · 1 occurrence · 1/2 screens · airbnb_home.png @885,69 240x78
+}
+
 @Composable
 fun AppTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     // only light screens were measured: no dark scheme

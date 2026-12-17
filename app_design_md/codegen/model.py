@@ -211,4 +211,96 @@ def build(tokens):
     model["radii"] = radii
     model["pill"] = pill
     model["radii_observed"] = observed
+    model["components"], model["components_observed"] = _components(tokens, primary, n, styles)
     return model
+
+
+def _radius_key(c):
+    r = c.get("radius") or {}
+    return "pill" if r.get("kind") == "pill" else num(r)
+
+
+def _counterpart(c, others):
+    """Same component in the other mode (inferred): same kind, radius, height, label style."""
+    best = None
+    for o in others:
+        if o["kind"] != c["kind"]:
+            continue
+        ra, rb = _radius_key(c), _radius_key(o)
+        if (ra == "pill") != (rb == "pill") or (ra not in (None, "pill") and rb not in (None, "pill")
+                                                and abs(ra - rb) > 1.5):
+            continue
+        ha, hb = num(c.get("height")), num(o.get("height"))
+        if ha is not None and hb is not None and abs(ha - hb) > 1.5:
+            continue
+        sa = (c.get("label") or {}).get("text_style")
+        sb = (o.get("label") or {}).get("text_style")
+        if sa and sb and sa != sb:
+            continue
+        fa, fb = _hexv(c.get("fill")), _hexv(o.get("fill"))
+        if fa and fb and (_chroma(fa) > CHROMATIC) != (_chroma(fb) > CHROMATIC):
+            continue  # a brand-coloured button does not turn grey in the other mode
+        score = (o.get("variant") == c.get("variant"), o.get("occurrences") or 0)
+        if best is None or score > best[0]:
+            best = (score, o)
+    return best[1] if best else None
+
+
+CHROMATIC = 20.0
+
+
+def _chroma(hx):
+    _, a, b = (float(v) for v in rgb_to_lab(np.array(hex_to_rgb(hx), dtype=np.float64)))
+    return math.hypot(a, b)
+
+
+def _components(tokens, primary, n, styles):
+    """Variants of the primary mode seen >= 2 times; the other mode's look-alike gives the dark
+    (or light) values. Single observations become comments."""
+    comps = [c for c in tokens.get("components") or [] if c.get("kind") in ("button", "chip", "text_field", "card")]
+    style_names = {s["role"]: s["name"] for s in styles}
+    main = [c for c in comps if (c.get("mode") or primary) == primary]
+    others = [c for c in comps if (c.get("mode") or primary) != primary]
+    other_mode = "dark" if primary == "light" else "light"
+    out, observed, used = [], [], set()
+    for c in sorted(main, key=lambda c: -(c.get("occurrences") or 0)):
+        fill = _hexv(c.get("fill"))
+        label = "%s %s (fill %s)" % (c.get("variant"), c["kind"], fill or "not measured")
+        if (c.get("occurrences") or 0) < 2 or fill is None:
+            observed.append("%s seen once · %s" % (label, note(c, n)))
+            continue
+        variant = c.get("variant") or ""
+        base = camel(c["kind"] if variant == c["kind"] else "%s %s" % (variant, c["kind"]))  # no "cardCard"
+        name, k = base, 2
+        while name in used:
+            name, k = "%s%d" % (base, k), k + 1
+        used.add(name)
+        twin = _counterpart(c, others)
+        lab = c.get("label") or {}
+        lab_ok = isinstance(lab, dict) and num(lab.get("size_pt")) is not None
+        r = _radius_key(c)
+        entry = {
+            "name": name, "kind": c["kind"], "variant": c.get("variant"),
+            "fill": {primary: fill}, "border": None, "radius": r,
+            "height": num(c.get("height")), "padding_h": num(c.get("padding_horizontal")),
+            "padding_note": None if num(c.get("padding_horizontal")) is not None else missing(c.get("padding_horizontal")),
+            "label": None, "paired": twin is not None,
+            "confirmed": bool(c.get("confirmed")), "note": note(c, n),
+        }
+        if twin is not None and _hexv(twin.get("fill")):
+            entry["fill"][other_mode] = _hexv(twin.get("fill"))
+        b = c.get("border") or {}
+        if _hexv(b):
+            entry["border"] = {primary: _hexv(b), "width": num(b.get("thickness")) or 1.0}
+            tb = (twin or {}).get("border") or {}
+            if _hexv(tb):
+                entry["border"][other_mode] = _hexv(tb)
+        if lab_ok:
+            entry["label"] = {"size": num(lab["size_pt"]), "weight": int(num(lab.get("weight")) or 400),
+                              "style": style_names.get(lab.get("text_style")),
+                              "color": {primary: _hexv(lab.get("color"))}}
+            tl = (twin or {}).get("label") or {}
+            if isinstance(tl, dict) and _hexv(tl.get("color")):
+                entry["label"]["color"][other_mode] = _hexv(tl.get("color"))
+        out.append(entry)
+    return out, observed

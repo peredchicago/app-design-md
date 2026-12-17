@@ -51,9 +51,10 @@ The generated files contain the measurements but not the names of the app's comp
 running the command you may:
 
 1. Open `preview.html` or the screenshots and look at the components.
-2. Fill only the places marked `<!-- agent: … -->` and the "Distinctive Components" section of
-   DESIGN.md: name the components you see ("Stay card", "Filter chip") and describe them **by citing
-   values already present in the file** (hex, pt, radius).
+2. Fill only the places marked `<!-- agent: … -->`. Section 4 of DESIGN.md already lists the
+   detected components with generic, inferred kinds ("filled button", "tonal chip"); you may give
+   them app names ("Stay card", "Filter chip"), **citing values already present in the file** (hex,
+   pt, radius).
 3. Never change, round, add or "correct" a measured value. Never replace `not measured` with a
    number. If a value you need is not in tokens.json, write `not measured` and say what screenshot
    would allow measuring it.
