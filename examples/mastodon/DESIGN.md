@@ -83,7 +83,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 |---|---|---|---|---|---|---|---|---|
 | title_3 | 18.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#21212C` | 6 | headline (17) | Mastodon.social |
 | body | 16 pt | 400 | 20 pt | not measured | `#21212C` | 17 | callout (16) | This is the primary account for the M... |
-| headline | 15.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#21212C` | 8 | callout (16) | [name hidden]|
+| headline | 15.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#21212C` | 8 | callout (16) | [name hidden] |
 | subheadline | 14.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#21212C` | 25 | subheadline (15) | joinmastodon.org/sponsors#dona... |
 | footnote | 13.5 pt | 400 | *not measured* (no multi-line text block) | not measured | `#4D4D56` | 21 | footnote (13) | 181 people in the past 2 days |
 | caption | 12.5 pt | 400 | *not measured* (no multi-line text block) | not measured | `#64646B` | 3 | caption1 (12) | powered by @ Mastodon |
