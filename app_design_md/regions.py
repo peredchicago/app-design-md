@@ -229,6 +229,9 @@ def _regions(screen, rgb, flat, busy, k, scale, tol, merge):
     return regions, labels
 
 
+GRADIENT_MIN_SPAN = 4  # x tol: color span of a group of touching regions to call it a gradient
+
+
 def _mark_gradients(regions, labels, tol):
     n = len(regions)
     if n < 2:
@@ -248,8 +251,27 @@ def _mark_gradients(regions, labels, tol):
     clus = np.array([r.cluster for r in regions])
     close = np.abs(rgbs[ia] - rgbs[ib]).max(axis=1) <= 3 * tol
     sel = close & (clus[ia] != clus[ib])
+    # Group the touching near-color regions; a group is a gradient only when its colors span a
+    # wide range. A resampling fringe (a 1-2 px near-white strip along a white card edge, frequent
+    # at @2x where the flatness window is small) only spans a few levels and must not erase the card.
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, j in zip(ia[sel], ib[sel]):
+        parent[find(int(i))] = find(int(j))
+    groups = {}
     for i in np.unique(np.concatenate([ia[sel], ib[sel]])):
-        regions[int(i)].gradient = True
+        groups.setdefault(find(int(i)), []).append(int(i))
+    for members in groups.values():
+        cols = rgbs[members]
+        if (cols.max(axis=0) - cols.min(axis=0)).max() > GRADIENT_MIN_SPAN * tol:
+            for i in members:
+                regions[i].gradient = True
 
 
 def _background(rgb, scale, merge):

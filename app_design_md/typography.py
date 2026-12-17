@@ -232,8 +232,10 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
     p99 = np.percentile(d, 99)
     if p99 < MIN_INK_DIST:
         return None
+    # ink = the most frequent color among the strong-ink pixels: stroke cores share the exact ink
+    # color, while resampling / JPEG overshoot pixels (farther from the background) are scattered
     sel = d >= 0.8 * p99
-    fg = np.median(crop[sel], axis=0)
+    fg = _dominant_color(crop[sel].astype(np.uint8))
     axis = fg - bg
     dist = float(np.linalg.norm(axis))
     if dist < MIN_INK_DIST:
