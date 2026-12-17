@@ -1,2 +1,257 @@
+"""Palette, color roles and provenance."""
+import numpy as np
+
+from .colorutil import hex_to_rgb, rgb_to_hex, rgb_to_lab
+from .measure import measured, not_measured, source
+from .regions import is_jpeg, segment
+
+CHROMA_MIN = 20.0       # C* above this = chromatic
+NEUTRAL_MAX = 8.0       # C* below this = neutral
+SURFACE_MIN_SHARE = 0.01
+
+
+def _chroma(rgb):
+    lab = rgb_to_lab(np.array(rgb, dtype=np.float64))
+    return float(np.hypot(lab[1], lab[2]))
+
+
+def _luminance(rgb):
+    a = np.array(rgb, dtype=np.float64) / 255.0
+    lin = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    return float(0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2])
+
+
+def _contrast(rgb1, rgb2):
+    l1, l2 = _luminance(rgb1), _luminance(rgb2)
+    if l1 < l2:
+        l1, l2 = l2, l1
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
+class _Obs:
+    """One observation of a color: a region, a hairline, a text ink or a background."""
+    __slots__ = ("rgb", "kind", "area", "screen", "box", "chars", "weight", "sharp")
+
+    def __init__(self, rgb, kind, area, screen, box, chars=0, weight=0.0, sharp=False):
+        self.rgb, self.kind, self.area, self.screen, self.box = rgb, kind, area, screen, box
+        self.chars, self.weight, self.sharp = chars, weight, sharp
+
+
+class _Group:
+    def __init__(self, obs):
+        self.rgb = obs.rgb
+        self.obs = [obs]
+
+    @property
+    def hex(self):
+        return rgb_to_hex(self.rgb)
+
+    def of(self, kind):
+        return [o for o in self.obs if o.kind == kind]
+
+    @property
+    def area(self):
+        return sum(o.area for o in self.obs if o.kind in ("region", "hairline"))
+
+    @property
+    def screens(self):
+        return {o.screen for o in self.obs}
+
+    @property
+    def chars(self):
+        return sum(o.chars for o in self.obs)
+
+    @property
+    def ink_weight(self):
+        return sum(o.weight for o in self.obs)
+
+
+def _merge_groups(observations, merge):
+    """Greedy merge (RGB, max channel), seeds taken by decreasing area then characters."""
+    obs = sorted(observations, key=lambda o: (-o.area, -o.chars))
+    groups = []
+    for o in obs:
+        for g in groups:
+            if max(abs(a - b) for a, b in zip(o.rgb, g.rgb)) <= merge:
+                g.obs.append(o)
+                break
+        else:
+            groups.append(_Group(o))
+    return groups
+
+
+def _sources(group):
+    ordered = sorted(group.obs, key=lambda o: (o.kind not in ("region", "hairline"), -o.area, -o.chars))
+    out = []
+    for o in ordered:
+        if o.box is None:
+            continue
+        out.append(source(o.screen, *o.box))
+        if len(out) >= 8:
+            break
+    return out
+
+
+def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
+    obs = []
+    bg_obs = []
+    for sc in screens:
+        seg = segs[sc.file]
+        scale = float(sc.scale)
+        for r in seg.regions:
+            if r.gradient or r.busy:
+                continue
+            x, y, w, h = r.box
+            sharp = r.fill >= 0.6 and min(w, h) >= 4 * scale
+            obs.append(_Obs(r.rgb, "region", r.area, sc.file, r.box, sharp=sharp))
+        for h in seg.hairlines:
+            obs.append(_Obs(hex_to_rgb(h.hex), "hairline", (h.x1 - h.x0) * h.thickness, sc.file,
+                            (h.x0, h.y, h.x1 - h.x0, h.thickness)))
+        bg_obs.append((hex_to_rgb(seg.background), sc))
+        for ln in (lines_by_screen or {}).get(sc.file, []) or []:
+            chars = len((ln.text or "").replace(" ", ""))
+            if chars == 0 or not ln.fg:
+                continue
+            size = max(float(getattr(ln, "size_pt", 0) or 0), 1.0)
+            x, y, w, h = (int(v) for v in ln.box)
+            obs.append(_Obs(hex_to_rgb(ln.fg), "ink", 0, sc.file, (x, y, w, h), chars=chars,
+                            weight=chars * size * size))
+
+    groups = _merge_groups(obs, merge)
+
+    # background: majority of the per-screen backgrounds
+    bg_groups = _merge_groups([_Obs(c, "bg", 0, s.file, None, chars=0) for c, s in bg_obs], merge)
+    bg_rgb = max(bg_groups, key=lambda g: len(g.obs)).rgb
+    bg_group = None
+    for g in groups:
+        if max(abs(a - b) for a, b in zip(g.rgb, bg_rgb)) <= merge and g.of("region"):
+            bg_group = g
+            break
+    if bg_group is None:
+        sc0 = bg_obs[0][1]
+        bg_group = _Group(_Obs(bg_rgb, "region", 0, sc0.file, (0, 0, 1, 1)))
+        groups.append(bg_group)
+    bg_rgb = bg_group.rgb
+
+    # drop chromatic groups that are not credible brand colors
+    kept = []
+    for g in groups:
+        if g is not bg_group and _chroma(g.rgb) > CHROMA_MIN:
+            regs = g.of("region")
+            credible = (len(g.screens) >= 2 and (regs or g.of("ink"))) or any(o.sharp for o in regs) \
+                or bool(g.of("ink"))
+            if not credible:
+                continue
+        if not (g.of("region") or g.of("hairline") or g.of("ink")):
+            continue
+        kept.append(g)
+    groups = kept
+
+    for g in groups:
+        g.share = g.area / float(total_px)
+    # confidence needs the share
+    def conf(g):
+        has_shape = bool(g.of("region") or g.of("hairline"))
+        n = len(g.screens)
+        if has_shape:
+            return 0.9 if (n >= 2 or g.share >= 0.05) else 0.7
+        return 0.7 if n >= 2 else 0.5
+
+    roles = {}
+    entry_role = {}
+
+    def put(role, g):
+        roles[role] = g
+        entry_role.setdefault(id(g), role)
+
+    put("background", bg_group)
+
+    # surfaces: neutral, different from the background
+    surf = [g for g in groups if g is not bg_group and _chroma(g.rgb) < NEUTRAL_MAX
+            and g.share >= SURFACE_MIN_SHARE
+            and max(abs(a - b) for a, b in zip(g.rgb, bg_rgb)) > merge]
+    surf.sort(key=lambda g: -g.share)
+    for name, g in zip(("surface", "surface_2", "surface_3"), surf):
+        put(name, g)
+
+    # accent
+    chroma_groups = [g for g in groups if g is not bg_group and _chroma(g.rgb) > CHROMA_MIN]
+    chroma_groups.sort(key=lambda g: (-len(g.screens), -(g.share + 0.0005 * g.chars)))
+    if chroma_groups:
+        put("accent", chroma_groups[0])
+
+    # separator: most frequent hairline color
+    hair = [(g, len(g.of("hairline"))) for g in groups if g.of("hairline")]
+    if hair:
+        put("separator", max(hair, key=lambda t: t[1])[0])
+
+    # text roles
+    if lines_by_screen:
+        cand = [g for g in groups if g.ink_weight > 0 and _chroma(g.rgb) <= CHROMA_MIN]
+        bands = {"text_primary": lambda c: c >= 7,
+                 "text_secondary": lambda c: 2 <= c < 7,
+                 "text_tertiary": lambda c: c < 2}
+        for role, test in bands.items():
+            pool = [g for g in cand if test(_contrast(g.rgb, bg_rgb))]
+            if pool:
+                put(role, max(pool, key=lambda g: g.ink_weight))
+
+    role_names = ["background", "surface", "surface_2", "surface_3", "accent", "separator",
+                  "text_primary", "text_secondary", "text_tertiary"]
+    out_roles = {}
+    for role in role_names:
+        g = roles.get(role)
+        if g is None:
+            if role.startswith("text_") and not lines_by_screen:
+                continue
+            if role in ("surface_2", "surface_3"):
+                continue
+            reason = {"accent": "no chromatic color seen on 2 screens or as a sharp shape",
+                      "separator": "no hairline found",
+                      "surface": "no neutral surface color above 1% of the pixels"}.get(
+                          role, "no text of this contrast found" if role.startswith("text_")
+                          else "not found")
+            out_roles[role] = not_measured(reason)
+            continue
+        n_occ = len(g.of("region")) + len(g.of("hairline")) or len(g.of("ink"))
+        out_roles[role] = measured(g.hex, "hex", _sources(g), n_occ, len(g.screens), conf(g),
+                                   role=role)
+
+    palette = []
+    for g in sorted(groups, key=lambda g: -g.share):
+        role = entry_role.get(id(g))
+        if role is None:
+            role = "chromatic" if _chroma(g.rgb) > CHROMA_MIN else "other"
+        n_occ = len(g.of("region")) + len(g.of("hairline")) or len(g.of("ink"))
+        palette.append({"hex": g.hex, "role": role, "area_share": round(g.share, 4),
+                        "screens": len(g.screens), "occurrences": n_occ,
+                        "confidence": round(conf(g), 2), "sources": _sources(g), "mode": mode})
+    return palette, out_roles
+
+
 def analyze_colors(screens, lines_by_screen=None) -> dict:
-    raise NotImplementedError("analyze_colors")
+    screens = list(screens)
+    if not screens:
+        return {"palette": [], "roles": {"background": not_measured("no screens")}}
+    segs = {sc.file: segment(sc) for sc in screens}
+    merge = 5 if any(is_jpeg(sc) for sc in screens) else 2
+    total_px = sum(int(sc.rgb.shape[0]) * int(sc.rgb.shape[1]) for sc in screens)
+
+    by_mode = {"light": [], "dark": []}
+    for sc in screens:
+        by_mode[segs[sc.file].mode].append(sc)
+    present = [m for m in ("light", "dark") if by_mode[m]]
+    major = max(present, key=lambda m: (len(by_mode[m]), m == "light"))
+
+    result = {}
+    palettes = {}
+    for m in present:
+        palettes[m] = _analyze_mode(by_mode[m], segs, lines_by_screen, merge, total_px, m)
+    palette, roles = palettes[major]
+    result["palette"] = list(palette)
+    result["roles"] = roles
+    for m in present:
+        if m != major:
+            result["palette"].extend(palettes[m][0])
+            result["roles_" + m] = palettes[m][1]
+    return result
