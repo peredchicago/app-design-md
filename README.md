@@ -4,8 +4,7 @@
 
 `app-design-md` reads screenshots or a screen recording of a mobile app and **measures** its design
 system: colors from the pixels, text sizes from glyph heights, margins, radii and bar heights from
-shape edges. It writes a `DESIGN.md` (same sections as
-[awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md), so it can replace one),
+shape edges. It writes a `DESIGN.md`,
 SwiftUI / Jetpack Compose / Expo token files, a `tokens.json`, and a `preview.html` that shows where
 each value was measured. Every value carries its source file, pixel box, occurrence count and
 confidence. What cannot be measured is written `not measured`.
