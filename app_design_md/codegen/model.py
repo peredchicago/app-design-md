@@ -260,7 +260,8 @@ def _components(tokens, primary, n, styles):
     comps = [c for c in tokens.get("components") or [] if c.get("kind") in ("button", "chip", "text_field", "card")]
     style_names = {s["role"]: s["name"] for s in styles}
     main = [c for c in comps if (c.get("mode") or primary) == primary]
-    others = [c for c in comps if (c.get("mode") or primary) != primary]
+    # a look-alike only lends its values when it passes the same >= 2 gate, and only once
+    others = [c for c in comps if (c.get("mode") or primary) != primary and (c.get("occurrences") or 0) >= 2]
     other_mode = "dark" if primary == "light" else "light"
     out, observed, used = [], [], set()
     for c in sorted(main, key=lambda c: -(c.get("occurrences") or 0)):
@@ -276,6 +277,12 @@ def _components(tokens, primary, n, styles):
             name, k = "%s%d" % (base, k), k + 1
         used.add(name)
         twin = _counterpart(c, others)
+        twin_note = ""
+        if twin is not None:
+            others.remove(twin)
+            twin_note = " · %s look-alike%s: %s" % (
+                other_mode, "" if twin.get("variant") == c.get("variant") else " (%s)" % twin.get("variant"),
+                note(twin, n))
         lab = c.get("label") or {}
         lab_ok = isinstance(lab, dict) and num(lab.get("size_pt")) is not None
         r = _radius_key(c)
@@ -285,7 +292,7 @@ def _components(tokens, primary, n, styles):
             "height": num(c.get("height")), "padding_h": num(c.get("padding_horizontal")),
             "padding_note": None if num(c.get("padding_horizontal")) is not None else missing(c.get("padding_horizontal")),
             "label": None, "paired": twin is not None,
-            "confirmed": bool(c.get("confirmed")), "note": note(c, n),
+            "confirmed": bool(c.get("confirmed")), "note": note(c, n) + twin_note,
         }
         if twin is not None and _hexv(twin.get("fill")):
             entry["fill"][other_mode] = _hexv(twin.get("fill"))

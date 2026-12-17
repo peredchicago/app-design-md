@@ -267,7 +267,7 @@
         "$type": "fontWeight",
         "$value": 600
       },
-      "$description": "tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)"
+      "$description": "tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)"
     },
     "outlinedButton": {
       "light": {
@@ -322,7 +322,7 @@
         "$type": "fontWeight",
         "$value": 600
       },
-      "$description": "outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
+      "$description": "outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
     },
     "filledButton": {
       "light": {
@@ -333,20 +333,6 @@
         "border": {
           "$type": "color",
           "$value": "#1F793A"
-        },
-        "label": {
-          "$type": "color",
-          "$value": "#FFFFFF"
-        }
-      },
-      "dark": {
-        "background": {
-          "$type": "color",
-          "$value": "#238636"
-        },
-        "border": {
-          "$type": "color",
-          "$value": "#449854"
         },
         "label": {
           "$type": "color",
@@ -377,7 +363,7 @@
         "$type": "fontWeight",
         "$value": 600
       },
-      "$description": "filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed"
+      "$description": "filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed"
     }
   }
 }

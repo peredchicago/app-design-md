@@ -39,9 +39,9 @@ Modes: light, dark. Units: px.
 - pill: fully rounded
 
 ## Components
-- tonalChip (chip, kind inferred): fill light #DDF4FF / dark #111D2E; radius pill; height 26 px; horizontal padding 16.5 px; label subheadline 12/600 light #0969DA / dark #4493F8
-- outlinedButton (button, kind inferred, not confirmed): fill light #F6F8FA / dark #212830; border 1 px light #D1D9E0 / dark #3D444D; radius 7 px; height 29 px; horizontal padding 29.5 px; label subheadline 12/600 light #25292E / dark #F0F6FC
-- filledButton (button, kind inferred, not confirmed): fill light #1F883D / dark #238636; border 1 px light #1F793A / dark #449854; radius 6 px; height 32 px; horizontal padding 17.5 px; label headline 14/600 light #FFFFFF / dark #FFFFFF
+- tonalChip (chip, kind inferred, dark values from a look-alike (inferred)): fill light #DDF4FF / dark #111D2E; radius pill; height 26 px; horizontal padding 16.5 px; label subheadline 12/600 light #0969DA / dark #4493F8
+- outlinedButton (button, kind inferred, not confirmed, dark values from a look-alike (inferred)): fill light #F6F8FA / dark #212830; border 1 px light #D1D9E0 / dark #3D444D; radius 7 px; height 29 px; horizontal padding 29.5 px; label subheadline 12/600 light #25292E / dark #F0F6FC
+- filledButton (button, kind inferred, not confirmed): fill light #1F883D; border 1 px light #1F793A; radius 6 px; height 32 px; horizontal padding 17.5 px; label headline 14/600 light #FFFFFF
 
 ## Not measured (leave as TODO)
 - color surface_3 (light); color text_tertiary (light); color text_tertiary (dark); color on_accent (light); color on_accent (dark); line height of headline; line height of subheadline; list row height; tab bar height; search field component; card component

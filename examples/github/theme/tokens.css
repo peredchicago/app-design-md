@@ -60,7 +60,7 @@
   /* observed, not confirmed (not a token): 19 px (1 occurrence · 1/4 screens · github_issues.png @71,815 1028x343) */
 
   /* Components measured on the screenshots (only measured members are defined). */
-  /* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
+  /* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
   --tonal-chip-bg: #DDF4FF;
   --tonal-chip-fg: #0969DA;
   --tonal-chip-height: 26px;
@@ -68,7 +68,7 @@
   --tonal-chip-padding-x: 16.5px;
   --tonal-chip-font-size: 12px;
   --tonal-chip-font-weight: 600;
-  /* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+  /* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
   --outlined-button-bg: #F6F8FA;
   --outlined-button-border: #D1D9E0;
   --outlined-button-fg: #25292E;
@@ -77,7 +77,7 @@
   --outlined-button-padding-x: 29.5px;
   --outlined-button-font-size: 12px;
   --outlined-button-font-weight: 600;
-  /* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+  /* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed */
   --filled-button-bg: #1F883D;
   --filled-button-border: #1F793A;
   --filled-button-fg: #FFFFFF;
@@ -110,13 +110,10 @@
     --outlined-button-bg: #212830;
     --outlined-button-border: #3D444D;
     --outlined-button-fg: #F0F6FC;
-    --filled-button-bg: #238636;
-    --filled-button-border: #449854;
-    --filled-button-fg: #FFFFFF;
   }
 }
 
-/* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
+/* tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred) */
 .tonal-chip {
   background: var(--tonal-chip-bg);
   color: var(--tonal-chip-fg);
@@ -127,7 +124,7 @@
   font-weight: var(--tonal-chip-font-weight);
 }
 
-/* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+/* outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
 .outlined-button {
   background: var(--outlined-button-bg);
   color: var(--outlined-button-fg);
@@ -139,7 +136,7 @@
   font-weight: var(--outlined-button-font-weight);
 }
 
-/* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed */
+/* filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed */
 .filled-button {
   background: var(--filled-button-bg);
   color: var(--filled-button-fg);

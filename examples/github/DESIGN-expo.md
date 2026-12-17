@@ -90,7 +90,7 @@ export const radii = {
 // Components measured on the screenshots (only measured members are present).
 // Usage: const { components } = useTheme(); const s = components.filledButton[scheme] (colours per mode).
 export const components = {
-  // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
+  // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
   tonalChip: {
     light: { backgroundColor: "#DDF4FF", color: "#0969DA" },
     dark: { backgroundColor: "#111D2E", color: "#4493F8" },
@@ -101,7 +101,7 @@ export const components = {
     fontWeight: "600",
     // borderRadius 9999 means capsule (fully rounded), not a measured size
   },
-  // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+  // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
   outlinedButton: {
     light: { backgroundColor: "#F6F8FA", borderColor: "#D1D9E0", color: "#25292E" },
     dark: { backgroundColor: "#212830", borderColor: "#3D444D", color: "#F0F6FC" },
@@ -112,10 +112,9 @@ export const components = {
     fontSize: 12,
     fontWeight: "600",
   },
-  // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+  // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed
   filledButton: {
     light: { backgroundColor: "#1F883D", borderColor: "#1F793A", color: "#FFFFFF" },
-    dark: { backgroundColor: "#238636", borderColor: "#449854", color: "#FFFFFF" },
     height: 32,
     borderRadius: 6,
     borderWidth: 1,

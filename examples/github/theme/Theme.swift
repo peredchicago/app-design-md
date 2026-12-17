@@ -81,7 +81,7 @@ enum AppTheme {
     }
 
     enum Components {
-        // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
+        // tonal chip (inferred) · 7 occurrences · 1/4 screens · github_repo.png @48,1191 162x78 · dark look-alike: 7 occurrences · 1/4 screens · github_repo_dark.png @48,1191 162x78 · dark values from a look-alike on dark screens (inferred)
         struct TonalChipStyle: ButtonStyle {
             func makeBody(configuration: Configuration) -> some View {
                 configuration.label
@@ -95,7 +95,7 @@ enum AppTheme {
         }
         // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.TonalChipStyle())
 
-        // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+        // outlined button (inferred) · 2 occurrences · 1/4 screens · github_repo.png @47,608 251x89 · dark look-alike (tonal): 2 occurrences · 1/4 screens · github_repo_dark.png @47,608 251x86 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
         struct OutlinedButtonStyle: ButtonStyle {
             func makeBody(configuration: Configuration) -> some View {
                 configuration.label
@@ -110,16 +110,16 @@ enum AppTheme {
         }
         // Usage: Button("Code") {}.buttonStyle(AppTheme.Components.OutlinedButtonStyle())
 
-        // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · dark values from a look-alike on dark screens (inferred) · observation, not confirmed
+        // filled button (inferred) · 2 occurrences · 2/4 screens · github_repo.png @728,2186 275x98 · observation, not confirmed
         struct FilledButtonStyle: ButtonStyle {
             func makeBody(configuration: Configuration) -> some View {
                 configuration.label
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color(light: 0xFFFFFF, dark: 0xFFFFFF))
+                    .foregroundStyle(Color(UIColor(hex: 0xFFFFFF)))
                     .padding(.horizontal, 17.5)
                     .frame(minHeight: 32)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(Color(light: 0x1F883D, dark: 0x238636)))
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(light: 0x1F793A, dark: 0x449854), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color(UIColor(hex: 0x1F883D))))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(UIColor(hex: 0x1F793A)), lineWidth: 1))
                     .opacity(configuration.isPressed ? 0.8 : 1) // pressed state: not measured (static screenshots)
             }
         }

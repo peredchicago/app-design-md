@@ -32,8 +32,11 @@ def _comp_line(c, modes, u):
         col = " / ".join("%s %s" % (m, lab["color"][m]) for m in modes if (lab.get("color") or {}).get(m))
         bits.append("label %s %s/%s%s" % (c.get("label", {}).get("style") or "", fmt(lab["size"]), lab["weight"],
                                           " " + col if col else ""))
-    return "- %s (%s, kind inferred%s): %s" % (
-        c["name"], c["kind"], "" if c.get("confirmed") else ", not confirmed", "; ".join(bits) or NM)
+    paired = ""
+    if c.get("paired"):
+        paired = ", %s values from a look-alike (inferred)" % (modes[1] if len(modes) > 1 else "other-mode")
+    return "- %s (%s, kind inferred%s%s): %s" % (
+        c["name"], c["kind"], "" if c.get("confirmed") else ", not confirmed", paired, "; ".join(bits) or NM)
 
 
 def render(model) -> str:

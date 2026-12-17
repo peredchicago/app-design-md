@@ -200,6 +200,35 @@ def comp_model():
     return build(tk)
 
 
+def _twin_model(*comps):
+    tk = tokens()
+    tk["components"] = list(comps)
+    return build(tk)["components"]
+
+
+def test_twin_seen_once_gives_no_other_mode_value():
+    c, = _twin_model(_comp("button", "filled", "light", "#1F883D", radius=6, height=32),
+                     _comp("button", "filled", "dark", "#238636", occ=1, radius=6, height=32))
+    assert c["fill"] == {"light": "#1F883D"} and not c["paired"]
+
+
+def test_twin_is_used_once_and_its_source_is_cited():
+    a, b = _twin_model(_comp("button", "filled", "light", "#1F883D", occ=4, radius=6, height=32),
+                       _comp("button", "filled", "light", "#2DA44E", occ=3, radius=6, height=32),
+                       _comp("button", "filled", "dark", "#238636", occ=2, radius=6, height=32))
+    assert a["fill"].get("dark") == "#238636" and "dark" not in b["fill"]
+    assert "a.png" in a["note"].split("dark look-alike")[1]
+
+
+def test_prompt_says_paired_values_are_inferred():
+    from app_design_md.codegen import prompt
+    tk = tokens()
+    tk["components"] = [_comp("button", "filled", "light", "#1F883D", radius=6, height=32),
+                        _comp("button", "filled", "dark", "#238636", radius=6, height=32)]
+    line = [ln for ln in prompt.render(build(tk)).splitlines() if ln.startswith("- filledButton")][0]
+    assert "dark values from a look-alike (inferred)" in line
+
+
 def test_swift_components():
     t = swift.render(comp_model())
     assert "enum Components {" in t

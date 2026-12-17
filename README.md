@@ -53,7 +53,8 @@ The miss is dark `bgColor-muted` (`#151B23`): the measured dark *surface* role i
 
 Hand-written design files give values without saying where they were read. Four files of
 [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md) next to the pixels
-(every measured value re-read on the pixel at the cited coordinates; ΔE2000 ≥ 2 shown):
+(each measured value re-read by hand with `scripts/pixel_probe.py` at the cited coordinates;
+ΔE2000 ≥ 2 shown):
 
 | App | Token | awesome-ios-design-md | Measured | Where (px, 1170×2532) | ΔE2000 |
 |---|---|---|---|---|---|
@@ -66,7 +67,7 @@ Hand-written design files give values without saying where they were read. Four 
 | Mastodon | Text | `#000000` | `#21212C` | `mastodon_profile.png` 649,1142 | 10.8 |
 | Mastodon | Divider | `#C0CDD9` | `#E2DFF7` | `mastodon_explore.png` y=1926 | 11.3 |
 | Spotify | Brand green | `#1DB954` | `#1ED760` | `spotify_home.png` 97,666 | 7.7 |
-| Spotify | Track-artist text | 15 pt | ≈ 13 pt (28 px cap height) | `spotify_playlist.png` 49,866 | — |
+| Spotify | Track-artist text | 15 pt | 12.4–13.3 pt (28 px cap height, any cap ratio 0.70–0.75) | `spotify_playlist.png` 49,866 | — |
 
 These are the mobile websites; the reference files describe the native apps, so a gap means the
 reference is wrong *or* the web differs from the app. Full tables:
@@ -117,6 +118,9 @@ colours under ΔE2000 2, sizes within 1 pt, radii within 2 pt ([report](docs/ACC
 - Shadows, blur, motion, letter spacing and pressed states are not measured.
 - Video is lossy: on an H.264 recording the accent moved by ΔE 1.5 and hairlines by 3.9. Prefer
   screenshots for exact colours.
+- `Theme.swift` and `Theme.kt` are covered by golden and bracket-balance tests; Swift is parsed by
+  `swiftc` only where it is installed, Kotlin is not compiled. `theme.ts` and the Tailwind preset
+  are syntax-checked with Node.
 - The four examples are public mobile websites, not the native apps.
 
 ## Repository
