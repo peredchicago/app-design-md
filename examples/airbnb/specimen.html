@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airbnb specimen</title>
+<style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--ink-2:#5E554C;--rule:#E4DDD3;
+--accent:#B4532A;--accent-wash:rgba(180,83,42,.16);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+::selection{background:var(--accent-wash)}
+.wrap{max-width:1112px;margin:0 auto;padding:32px 24px 96px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink)}
+h1{font-size:28px;line-height:1.2;margin:0}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none}
+
+.wrap{max-width:1180px}
+.sub{color:var(--ink-2);margin:6px 0 0}
+.modes{display:flex;gap:8px;margin:24px 0 0}
+.mode-btn{font:inherit;padding:6px 16px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);
+color:var(--ink);cursor:pointer}
+.mode-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:flex;flex-direction:column;gap:40px;margin-top:28px;align-items:flex-start}
+.col{min-width:0;max-width:100%;width:var(--pw,390px)}
+@media (min-width:900px){.cols{flex-direction:row}.col{flex:0 0 var(--pw,390px)}}
+.col h2{font-size:16px;margin:0 0 10px}
+.ref img{display:block;max-width:100%;height:auto;border:1px solid var(--rule)}
+.ref[hidden],.nmnote[hidden]{display:none}
+.nmnote,.cap2{margin:12px 0 0;font:12px/1.5 var(--mono);color:var(--ink-2);max-width:100%;overflow-wrap:anywhere}
+.phone .cap2{margin:0 var(--margin,0px) 8px;font-size:11px}
+.nm{display:flex;align-items:center;justify-content:center;min-height:40px;margin:8px var(--margin,0px);padding:4px 8px;
+color:var(--color-text-primary,var(--ink));border:1px dashed var(--rule);
+border:1px dashed rgba(128,128,128,.4);border:1px dashed color-mix(in srgb,currentColor 30%,transparent);
+background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(128,128,128,.18) 6px 7px);
+background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,currentColor 13%,transparent) 6px 7px);
+text-align:center}
+.nm .tag{background:var(--paper);color:var(--ink);font:11px/1.3 var(--mono);border-radius:4px;padding:1px 6px}
+.phone{max-width:100%;overflow:hidden;border:1px solid var(--rule);border-radius:18px;
+background:var(--color-background,transparent);color:var(--color-text-primary,inherit);font-family:var(--font)}
+.phone .sb{height:var(--status-h);background:var(--color-background,transparent)}
+.phone .nav{display:flex;align-items:center;justify-content:center;height:var(--nav-h);
+background:var(--color-background,transparent);border-bottom:var(--hair,0px) solid var(--color-separator,transparent)}
+.phone .pad{padding:0 var(--margin,0px)}
+.phone .field{display:flex;align-items:center;margin:8px var(--margin,0px)}
+.phone .card{margin:8px var(--margin,0px);padding:var(--card-pad);background:var(--color-surface,transparent)}
+.phone .row{display:flex;flex-direction:column;justify-content:center;height:var(--row-h);padding:0 var(--margin,0px);
+border-bottom:var(--hair,0px) solid var(--color-separator,transparent)}
+.phone .btns{display:flex;flex-wrap:wrap;gap:8px;padding:8px var(--margin,0px)}
+.phone .cmp{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.phone .tabs{display:flex;justify-content:space-around;align-items:center;height:var(--tab-h);
+background:var(--color-background,transparent);border-top:var(--hair,0px) solid var(--color-separator,transparent);
+color:var(--color-text-secondary,inherit)}
+.phone .t1{color:var(--color-text-primary,inherit)}
+.phone .t2{color:var(--color-text-secondary,inherit)}
+@media (prefers-reduced-motion:no-preference){.ref img,.phone{transition:opacity 120ms ease-out}}
+</style>
+<style id="tokens">
+.phone{--font:"SF Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--nav-h:72px;--hair:1px;--card-pad:11.5px;--tab-h:65px;--margin:28.5px}
+.phone[data-mode="light"]{--color-background:#FFFFFF;--color-separator:#DCDCDC;--color-text-primary:#222222;--color-text-secondary:#6C6C6C}
+</style></head><body><div class="wrap">
+<header><h1>Airbnb <span class="muted" style="font:15px var(--sans)">mobile web</span></h1>
+<p class="sub">Composed by app-design-md from tokens.json only. Hatched = not measured.</p></header>
+<div class="modes" role="group" aria-label="Mode"><button type="button" class="mode-btn" data-mode="light" aria-pressed="true">light</button></div>
+<div class="cols" style="--pw:390px">
+<div class="col"><h2>Specimen</h2>
+<div class="phone" data-mode="light" style="width:390px">
+<div class="nav" title="background #FFFFFF light · headline 14.5 px/600 · separator separator #DCDCDC light · nav bar height 72 px"><span style="font-size:14.5px;font-weight:600;line-height:21px">Title</span></div>
+<div class="pad" style="font-size:18px;font-weight:600;padding-top:8px" title="text primary #222222 light · title2 18 px/600 · margin 28.5 px">Title</div>
+<div class="nm" title="search field · not measured"><span class="tag">search field · not measured</span></div>
+<div class="nm" title="card · not measured (needs surface colour, radius)"><span class="tag">card · not measured (needs surface colour, radius)</span></div><div class="nm" title="card · not measured (needs surface colour, radius)"><span class="tag">card · not measured (needs surface colour, radius)</span></div>
+<div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div>
+<div class="nm" title="buttons · not measured"><span class="tag">buttons · not measured</span></div>
+<div class="nm" title="chips · not measured"><span class="tag">chips · not measured</span></div>
+<div class="tabs" title="background #FFFFFF light · caption1 10 px/700 · tab bar height 65 px" style="font-size:10px;font-weight:700"><span>Tab</span><span>Tab</span><span>Tab</span><span>Tab</span></div>
+</div>
+<p class="nmnote" data-for="light">Not measured in light: color surface, radius (no confirmed radius), list row height</p>
+</div>
+<div class="col"><h2>Original screenshot</h2>
+<div class="ref" data-for="light"><img src="screens/airbnb_home.png" alt="Original screenshot (light mode)" width="390"></div>
+</div>
+</div></div>
+<script>
+(function(){
+var btns=document.querySelectorAll('.mode-btn');
+function set(m){
+document.querySelector('.phone').setAttribute('data-mode',m);
+btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===m?'true':'false')});
+document.querySelectorAll('[data-for]').forEach(function(e){e.hidden=e.getAttribute('data-for')!==m});
+}
+btns.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-mode'))})});
+})();
+</script></body></html>

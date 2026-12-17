@@ -19,7 +19,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 - [x] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
 - [x] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
 - [x] L4 Component specs + WCAG contrast table
-- [ ] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
+- [x] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
 - [ ] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
 - [ ] L7 Hygiene + CI
 - [ ] L8 Presentation: README, docs/ site, images
@@ -94,9 +94,12 @@ L1 (reliability), reviewed by an advisor before building:
 - (L4) `components.py` reuses the spacing shapes (regions + hairlines). A shape is a component only if it is whole (not cut by the screenshot edge: bars and header blocks are excluded). Kinds are inferred from geometry + text, and always labelled "(inferred)": chip = pill < 36 pt high, one text row, < half the width; text field = 32-60 pt, ≥ 60 % width, one left-aligned line whose contrast is ≤ 0.8 x that of text_primary on the same fill (placeholder); button = one text row, 28-60 pt, < 95 % width; card = ≥ 56 pt and ≥ 40 % width; list rows from text rows between separators. Variants (filled/tonal/outlined…) group look-alikes by fill, border, radius, height. Border = a colour just inside the edge on ≥ 3 sides that is not on the fill→background anti-aliasing segment.
 - (L4) Code export: only variants seen ≥ 2 times with a measured fill reach theme code (Swift `ButtonStyle`/`ViewModifier`, Kotlin `AppComponents` + `ButtonDefaults.buttonColors` helper, theme.ts `components`, CSS variables + a class, DTCG `component` group); single observations stay comments. The other mode's values come from the look-alike on the other mode's screens (same kind, pill-ness, radius ±1.5, height ±1.5, text style, chromatic or not), said "inferred" in the code. Pressed states are never measured (static screenshots) and are said so.
 - (L4) Contrast: every (text colour, background) pair on UI text lines, clustered per mode, WCAG 2.x ratio with AA/AAA verdicts; "large text" = ≥ 24 px or ≥ 18.67 px bold (WCAG's 18 pt / 14 pt bold in CSS px). Table in DESIGN.md §2 and `contrast` in tokens.json.
+- (L5) `specimen.html` and `PROMPT.md` are rendered from `codegen.model.build(tokens)` only, like the theme code, so they cannot show a value that is not in tokens.json (test: every hex of the specimen's `<style id="tokens">` block and of PROMPT.md exists in tokens.json). The layout (nav bar, large title, search field, cards, list rows, buttons, chips, tab bar) is a fixed composition with neutral copy; an element whose token is missing is drawn hatched with "· not measured"; cards without a card component are "composed from tokens (inferred)". The reference screenshot next to it is the first screen of the selected mode. preview.html links to it (a link rather than an embedded tab: smallest change, same page chrome).
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L5: specimen.html + PROMPT.md for every analysis; light/dark toggle; side by side with a screenshot of the same mode.
 
 - L4: components + contrast in tokens.json, DESIGN.md §4 and theme code; 162 tests green, 6 skipped.
 

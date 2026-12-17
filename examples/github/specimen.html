@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub specimen</title>
+<style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--ink-2:#5E554C;--rule:#E4DDD3;
+--accent:#B4532A;--accent-wash:rgba(180,83,42,.16);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+::selection{background:var(--accent-wash)}
+.wrap{max-width:1112px;margin:0 auto;padding:32px 24px 96px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink)}
+h1{font-size:28px;line-height:1.2;margin:0}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none}
+
+.wrap{max-width:1180px}
+.sub{color:var(--ink-2);margin:6px 0 0}
+.modes{display:flex;gap:8px;margin:24px 0 0}
+.mode-btn{font:inherit;padding:6px 16px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);
+color:var(--ink);cursor:pointer}
+.mode-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:flex;flex-direction:column;gap:40px;margin-top:28px;align-items:flex-start}
+.col{min-width:0;max-width:100%;width:var(--pw,390px)}
+@media (min-width:900px){.cols{flex-direction:row}.col{flex:0 0 var(--pw,390px)}}
+.col h2{font-size:16px;margin:0 0 10px}
+.ref img{display:block;max-width:100%;height:auto;border:1px solid var(--rule)}
+.ref[hidden],.nmnote[hidden]{display:none}
+.nmnote,.cap2{margin:12px 0 0;font:12px/1.5 var(--mono);color:var(--ink-2);max-width:100%;overflow-wrap:anywhere}
+.phone .cap2{margin:0 var(--margin,0px) 8px;font-size:11px}
+.nm{display:flex;align-items:center;justify-content:center;min-height:40px;margin:8px var(--margin,0px);padding:4px 8px;
+color:var(--color-text-primary,var(--ink));border:1px dashed var(--rule);
+border:1px dashed rgba(128,128,128,.4);border:1px dashed color-mix(in srgb,currentColor 30%,transparent);
+background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(128,128,128,.18) 6px 7px);
+background:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,currentColor 13%,transparent) 6px 7px);
+text-align:center}
+.nm .tag{background:var(--paper);color:var(--ink);font:11px/1.3 var(--mono);border-radius:4px;padding:1px 6px}
+.phone{max-width:100%;overflow:hidden;border:1px solid var(--rule);border-radius:18px;
+background:var(--color-background,transparent);color:var(--color-text-primary,inherit);font-family:var(--font)}
+.phone .sb{height:var(--status-h);background:var(--color-background,transparent)}
+.phone .nav{display:flex;align-items:center;justify-content:center;height:var(--nav-h);
+background:var(--color-background,transparent);border-bottom:var(--hair,0px) solid var(--color-separator,transparent)}
+.phone .pad{padding:0 var(--margin,0px)}
+.phone .field{display:flex;align-items:center;margin:8px var(--margin,0px)}
+.phone .card{margin:8px var(--margin,0px);padding:var(--card-pad);background:var(--color-surface,transparent)}
+.phone .row{display:flex;flex-direction:column;justify-content:center;height:var(--row-h);padding:0 var(--margin,0px);
+border-bottom:var(--hair,0px) solid var(--color-separator,transparent)}
+.phone .btns{display:flex;flex-wrap:wrap;gap:8px;padding:8px var(--margin,0px)}
+.phone .cmp{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.phone .tabs{display:flex;justify-content:space-around;align-items:center;height:var(--tab-h);
+background:var(--color-background,transparent);border-top:var(--hair,0px) solid var(--color-separator,transparent);
+color:var(--color-text-secondary,inherit)}
+.phone .t1{color:var(--color-text-primary,inherit)}
+.phone .t2{color:var(--color-text-secondary,inherit)}
+@media (prefers-reduced-motion:no-preference){.ref img,.phone{transition:opacity 120ms ease-out}}
+</style>
+<style id="tokens">
+.phone{--font:"Segoe UI",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--nav-h:52px;--hair:1px;--card-pad:16.5px;--margin:16px}
+.phone[data-mode="light"]{--color-background:#FFFFFF;--color-surface:#F6F8FA;--color-separator:#D1D9E0;--color-text-primary:#1F2328;--color-text-secondary:#59636E;--c1-fill:#F6F8FA;--c1-border:#D1D9E0;--c1-label:#25292E;--c2-fill:#1F883D;--c2-border:#1F793A;--c2-label:#FFFFFF;--c0-fill:#DDF4FF;--c0-label:#0969DA}
+.phone[data-mode="dark"]{--color-background:#0D1117;--color-surface:#010409;--color-separator:#3D444D;--color-text-primary:#F0F6FC;--color-text-secondary:#9198A1;--c1-fill:#212830;--c1-border:#3D444D;--c1-label:#F0F6FC;--c2-fill:#238636;--c2-border:#449854;--c2-label:#FFFFFF;--c0-fill:#111D2E;--c0-label:#4493F8}
+.phone .c1{background:var(--c1-fill,transparent);border:1px solid var(--c1-border,transparent);border-radius:7px;height:29px;padding:0 29.5px;color:var(--c1-label,inherit);font-size:12px;font-weight:600}
+.phone .c2{background:var(--c2-fill,transparent);border:1px solid var(--c2-border,transparent);border-radius:6px;height:32px;padding:0 17.5px;color:var(--c2-label,inherit);font-size:14px;font-weight:600}
+.phone .c0{background:var(--c0-fill,transparent);border-radius:999px;height:26px;padding:0 16.5px;color:var(--c0-label,inherit);font-size:12px;font-weight:600}
+</style></head><body><div class="wrap">
+<header><h1>GitHub <span class="muted" style="font:15px var(--sans)">mobile web</span></h1>
+<p class="sub">Composed by app-design-md from tokens.json only. Hatched = not measured.</p></header>
+<div class="modes" role="group" aria-label="Mode"><button type="button" class="mode-btn" data-mode="light" aria-pressed="true">light</button><button type="button" class="mode-btn" data-mode="dark" aria-pressed="false">dark</button></div>
+<div class="cols" style="--pw:390px">
+<div class="col"><h2>Specimen</h2>
+<div class="phone" data-mode="light" style="width:390px">
+<div class="nav" title="background #FFFFFF light / #0D1117 dark · headline 14 px/600 · separator separator #D1D9E0 light / #3D444D dark · nav bar height 52 px"><span style="font-size:14px;font-weight:600">Title</span></div>
+<div class="pad" style="font-size:18px;font-weight:600;line-height:27px;padding-top:8px" title="text primary #1F2328 light / #F0F6FC dark · title2 18 px/600 · margin 16 px">Title</div>
+<div class="nm" title="search field · not measured"><span class="tag">search field · not measured</span></div>
+<div class="card" style="border-radius:11.5px" title="composed from tokens (inferred) · surface #F6F8FA light / #010409 dark · card padding 16.5 px · radius 11.5 px"><div class="t1" style="font-size:14px;font-weight:600">Title</div><div class="t2" style="font-size:12px;font-weight:600">Secondary text</div></div><div class="cap2">composed from tokens (inferred)</div><div class="card" style="border-radius:11.5px" title="composed from tokens (inferred) · surface #F6F8FA light / #010409 dark · card padding 16.5 px · radius 11.5 px"><div class="t1" style="font-size:14px;font-weight:600">Title</div><div class="t2" style="font-size:12px;font-weight:600">Secondary text</div></div>
+<div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div><div class="nm" title="list row · not measured"><span class="tag">list row · not measured</span></div>
+<div class="btns"><span class="cmp c1" title="outlinedButton · fill #F6F8FA light / #212830 dark · border 1 px · radius 7 px · height 29 px · padding 29.5 px · label 12 px/600">Button</span><span class="cmp c2" title="filledButton · fill #1F883D light / #238636 dark · border 1 px · radius 6 px · height 32 px · padding 17.5 px · label 14 px/600">Button</span></div>
+<div class="btns"><span class="cmp c0" title="tonalChip · fill #DDF4FF light / #111D2E dark · radius pill · height 26 px · padding 16.5 px · label 12 px/600">Chip</span></div>
+<div class="nm" title="tab bar · not measured"><span class="tag">tab bar · not measured</span></div>
+</div>
+<p class="nmnote" data-for="light">Not measured in light: list row height, tab bar height</p>
+<p class="nmnote" data-for="dark" hidden>Not measured in dark: list row height, tab bar height</p>
+</div>
+<div class="col"><h2>Original screenshot</h2>
+<div class="ref" data-for="light"><img src="screens/github_repo.png" alt="Original screenshot (light mode)" width="390"></div>
+<div class="ref" data-for="dark" hidden><img src="screens/github_repo_dark.png" alt="Original screenshot (dark mode)" width="390"></div>
+</div>
+</div></div>
+<script>
+(function(){
+var btns=document.querySelectorAll('.mode-btn');
+function set(m){
+document.querySelector('.phone').setAttribute('data-mode',m);
+btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mode')===m?'true':'false')});
+document.querySelectorAll('[data-for]').forEach(function(e){e.hidden=e.getAttribute('data-for')!==m});
+}
+btns.forEach(function(b){b.addEventListener('click',function(){set(b.getAttribute('data-mode'))})});
+})();
+</script></body></html>

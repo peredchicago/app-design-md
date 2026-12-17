@@ -3,7 +3,7 @@
 `theme_files` and `platform_docs` are the only entry points; both build the same model, so the
 DESIGN-*.md guides embed exactly the code that is written to theme/ (no drift).
 """
-from . import kotlin, swift, web
+from . import kotlin, prompt, specimen, swift, web
 from .model import build
 
 THEME_DIR = "theme"

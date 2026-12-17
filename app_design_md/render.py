@@ -893,4 +893,11 @@ def render_all(tokens) -> dict:
     out = {"DESIGN.md": render_design_md(T(tokens))}
     out.update(platform_docs(tokens))
     out.update(theme_files(tokens))
+    from .codegen import prompt, specimen
+    from .codegen.model import build, num
+    model = build(tokens)
+    out["PROMPT.md"] = prompt.render(model)
+    if tokens.get("screens"):
+        out["specimen.html"] = specimen.render(
+            model, tokens["screens"], num((tokens.get("spacing") or {}).get("status_bar_height")))
     return out

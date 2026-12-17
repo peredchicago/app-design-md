@@ -45,12 +45,14 @@ def test_render_all():
     t = tokens()
     out = render_all(t)
     assert set(out) == {"DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md", "DESIGN-expo.md",
-                        "theme/Theme.swift", "theme/Theme.kt", "theme/theme.ts", "theme/tokens.css",
+                        "PROMPT.md", "specimen.html", "theme/Theme.swift", "theme/Theme.kt", "theme/theme.ts", "theme/tokens.css",
                         "theme/tailwind.preset.js", "theme/tokens.dtcg.json"}
     allowed = {h.upper() for h in HEX.findall(json.dumps(t))}
     for h in (c["hex"] for c in t["colors"]["palette"]):
         assert h.lower() in out["DESIGN.md"].lower(), h
     for name, text in out.items():
+        if name == "specimen.html":  # page chrome has its own palette; its tokens block is tested in test_specimen
+            continue
         invented = {h.upper() for h in HEX.findall(text)} - allowed
         assert not invented, (name, invented)
         if name.endswith(".md"):
