@@ -4,13 +4,13 @@ Mesure le système de design d'une appli mobile à partir de captures / vidéo. 
 
 ## Jalons
 
-- [ ] J1 Squelette paquet + CLI + tests de vérité connue (rouges)
-- [ ] J2 Couleurs (palette, rôles, provenance)
-- [ ] J3 Typographie (OCR, tailles, échelle, graisse, interlignage)
-- [ ] J4 Espacements, rayons, barres, grille
-- [ ] J5 Vidéo + tokens.json + 4 gabarits DESIGN*.md
+- [x] J1 Squelette paquet + CLI + tests de vérité connue (rouges)
+- [x] J2 Couleurs (palette, rôles, provenance)
+- [x] J3 Typographie (OCR, tailles, échelle, graisse, interlignage)
+- [x] J4 Espacements, rayons, barres, grille
+- [x] J5 Vidéo + tokens.json + 4 gabarits DESIGN*.md
 - [ ] J6 preview.html + docs/index.html + docs/img/
-- [ ] J7 3-5 applis réelles dans examples/ + COMPARAISON.md
+- [x] J7 3-5 applis réelles dans examples/ + COMPARAISON.md
 - [ ] J8 SKILL.md, README, LICENSE, relecture finale
 
 ## Contrat d'architecture (source de vérité pour les sous-agents)
@@ -44,6 +44,12 @@ Police : `{"value": "SF Pro", "status": "assumed", "reason": "…"}`.
 
 ## Décisions (prises seul, la nuit)
 
+- Applis de démo : versions web mobiles publiques (sans compte) capturées en émulation iPhone CDP (390×844 @3) ; bandeaux cookies refusés par clic (« Only necessary » / « Reject all ») ; noté dans chaque SOURCES.md. Bluesky / Apple Music écartés (page vide / sélecteur de pays non fermable).
+- `--window-size` seul ne suffit pas (Chrome headless impose une largeur minimale → mise en page tronquée) : passage au protocole CDP avec `websocket-client` (dépendance des scripts de démo seulement).
+- ffmpeg : celui du PATH (WindowsApps) n'est pas lançable ; `video.find_ffmpeg()` essaie variable d'env, PATH, paquet WinGet, puis repli OpenCV.
+- COMPARAISON.md en anglais (repo public) ; seuls les écarts ΔE2000 ≥ 2 sont présentés comme écarts.
+- Fichiers temporaires des sous-agents (`_calib_tmp.py`, `tests/_dbg*.py`…) : suppression bloquée par la sécurité → ignorés via .gitignore.
+
 - Sorties (DESIGN*.md, tokens.json, README) en anglais pour être un remplaçant direct de awesome-ios-design-md ; « non mesuré » s'écrit donc `not measured` dans les fichiers générés.
 - Plan tenu ici (PROGRESS.md) plutôt que dans tasks/plan.md : un seul fichier de suivi.
 - Couleur : CIE Lab + ΔE2000 implémentés en numpy (pas de dépendance colormath/skimage).
@@ -52,3 +58,7 @@ Police : `{"value": "SF Pro", "status": "assumed", "reason": "…"}`.
 - Tests de vérité connue : police Segoe UI de Windows (hauteur de capitale 0,700 ≈ SF 0,705).
 
 ## Journal
+
+- J1-J5 : 82 tests verts (vérité connue PNG + JPEG q80 + sombre + photo/dégradé). Conseil d'un relecteur appliqué (fusion RGB, capitales seulement, aire de coin pour les rayons).
+- Durcissement sur vraies captures : pas de barre d'état sur le web, barres plausibles, rayons hors bords, texte d'illustration écarté (fond dans la boîte OCR), familles de graisse, rôles texte sur fond neutre + `on_accent`, contrôle capitale / x-height.
+- J7 : GitHub (4 écrans dont sombre), Airbnb (2), Mastodon (3), Spotify (3), captures web mobiles via CDP (émulation iPhone réelle). COMPARAISON.md vérifiées par `scripts/pixel_probe.py` (indépendant de l'analyseur).
