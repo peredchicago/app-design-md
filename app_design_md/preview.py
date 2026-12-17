@@ -1,10 +1,9 @@
-"""preview.html (inspection page for one app) and docs/index.html (list of measured apps).
+"""preview.html (inspection page for one app) and the shared BASE_CSS chrome.
 
-Both pages are self-contained: inline CSS and JS, system fonts, no network resource.
+The page is self-contained: inline CSS and JS, system fonts, no network resource.
 """
 import html
 import json
-import os
 from pathlib import Path
 
 BASE_CSS = """
@@ -86,22 +85,6 @@ line-height:1.3;font-family:var(--sans)}
 .nm{color:var(--ink-2)}
 .nm li{padding:2px 12px}
 @media (prefers-reduced-motion:reduce){.fx{animation:none}.m{transition:none}.m:active{transform:none}}
-"""
-
-INDEX_CSS = """
-.wrap{max-width:760px}
-.lead{color:var(--ink-2);margin:6px 0 0}
-.apps{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--rule)}
-.app{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:24px 0;
-border-bottom:1px solid var(--rule)}
-.app img{display:block;width:96px;height:auto;border-radius:12px;border:1px solid var(--rule)}
-.app h2{font-size:22px;line-height:1.25;margin:0}
-.app .stats{margin:4px 0 0;color:var(--ink-2)}
-.chips{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none}
-.chips li{display:flex;align-items:center;gap:6px}
-.chips i{display:block;width:20px;height:20px;border-radius:6px;border:1px solid rgba(0,0,0,.08)}
-.app .links{margin-top:12px}
-footer{margin-top:32px;color:var(--ink-2);font-size:13px}
 """
 
 JS = r"""
@@ -465,70 +448,3 @@ def write_preview(out_dir) -> Path:
     out = out_dir / "preview.html"
     out.write_text(page, encoding="utf-8")
     return out
-
-
-def _rel(target, start):
-    return os.path.relpath(str(target), str(start)).replace("\\", "/")
-
-
-def write_index(examples_dir, out_path) -> Path:
-    examples_dir, out_path = Path(examples_dir), Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    ex = _rel(examples_dir, out_path.parent)
-    readme = _rel(examples_dir.parent / "README.md", out_path.parent)
-    apps = sorted((d for d in examples_dir.iterdir() if (d / "tokens.json").is_file()),
-                  key=lambda d: d.name.lower())
-    items = []
-    for d in apps:
-        t = json.loads((d / "tokens.json").read_text(encoding="utf-8"))
-        base = "%s/%s" % (ex, d.name)
-        scr = t.get("screens") or []
-        n = len(scr)
-        stats = ["%d screen%s" % (n, "" if n == 1 else "s")]
-        body = next((s for s in (t.get("typography") or {}).get("scale", [])
-                     if s.get("role") == "body" and _num(s.get("size_pt")) is not None), None)
-        if body:
-            stats.append("body %s pt" % _fmt(_num(body["size_pt"])))
-        sp = t.get("spacing") or {}
-        if _num(sp.get("margin_horizontal")) is not None:
-            stats.append("margin %s pt" % _fmt(_num(sp["margin_horizontal"])))
-        radii = [_num(r) for r in (sp.get("radii") or []) if _num(r) is not None][:3]
-        if radii:
-            stats.append("radii %s pt" % ", ".join(_fmt(r) for r in sorted(radii)))
-        roles, roles_dark = (t.get("colors") or {}).get("roles") or {}, \
-            (t.get("colors") or {}).get("roles_dark") or {}
-        chips = []
-        for r in ("background", "surface", "text_primary", "accent"):
-            hx = next((_ for _ in (roles.get(r, {}).get("value") if isinstance(roles.get(r), dict) else None,
-                                   roles_dark.get(r, {}).get("value") if isinstance(roles_dark.get(r), dict) else None)
-                       if _), None)
-            if hx:
-                chips.append("<li><i style=\"background:%s\"></i><span class=\"mono\">%s</span></li>"
-                             % (E(hx, quote=True), E(hx)))
-        links = [("Preview", "preview.html"), ("Specimen", "specimen.html"), ("DESIGN.md", "DESIGN.md")]
-        if (d / "COMPARISON.md").is_file():
-            links.append(("Comparison", "COMPARISON.md"))
-        if (d / "SOURCES.md").is_file():
-            links.append(("Sources", "SOURCES.md"))
-        thumb = ""
-        if scr:
-            p = scr[0].get("path") or "screens/%s" % scr[0].get("file", "")
-            thumb = "<img src=\"%s/%s\" alt=\"%s screenshot\">" % (
-                E(base, quote=True), E(p, quote=True), E(str(scr[0].get("file", "")), quote=True))
-        items.append(
-            "<li class=\"app\"><div>%s</div><div><h2>%s</h2><p class=\"stats mono\">%s</p>"
-            "<ul class=\"chips\">%s</ul><ul class=\"links\">%s</ul></div></li>"
-            % (thumb, E(str(t.get("app", d.name))), E(" · ".join(stats)), "".join(chips),
-               "".join("<li><a href=\"%s/%s\">%s</a></li>" % (E(base, quote=True), f, lab)
-                       for lab, f in links)))
-    page = ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
-            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>app-design-md</title><style>%s%s</style></head>\n<body>\n<main class=\"wrap\">"
-            "<header><h1>app-design-md</h1>"
-            "<p class=\"lead\">Design systems measured on the screen, not invented. "
-            "<a href=\"%s\">README</a></p></header>\n<ul class=\"apps\">%s</ul>\n"
-            "<footer>Brands and screenshots belong to their owners. Measured from public mobile "
-            "websites; see each Sources page.</footer></main>\n</body></html>\n"
-            ) % (BASE_CSS, INDEX_CSS, E(readme, quote=True), "\n".join(items))
-    out_path.write_text(page, encoding="utf-8")
-    return out_path

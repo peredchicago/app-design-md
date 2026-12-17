@@ -3,7 +3,7 @@ import re
 import struct
 import zlib
 
-from app_design_md.preview import write_index, write_preview
+from app_design_md.preview import write_preview
 from test_render import tokens
 
 
@@ -49,17 +49,3 @@ def test_write_preview_needs_tokens(tmp_path):
     import pytest
     with pytest.raises(FileNotFoundError):
         write_preview(tmp_path)
-
-
-def test_write_index(tmp_path):
-    ex = tmp_path / "examples"
-    make_app(ex / "zeta", "Zeta")
-    make_app(ex / "alpha", "Alpha")
-    (ex / "alpha" / "SOURCES.md").write_text("x", encoding="utf-8")
-    out = write_index(ex, tmp_path / "docs" / "index.html")
-    page = out.read_text(encoding="utf-8")
-    assert page.count("class=\"app\"") == 2
-    assert page.index("Alpha") < page.index("Zeta")
-    assert "../examples/alpha/preview.html" in page and "../examples/zeta/preview.html" in page
-    assert "../examples/alpha/SOURCES.md" in page and "../examples/zeta/SOURCES.md" not in page
-    assert "../README.md" in page

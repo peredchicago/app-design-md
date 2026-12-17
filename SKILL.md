@@ -1,6 +1,6 @@
 ---
 name: app-design-md
-description: Measures a mobile app's design system from screenshots or a screen recording (PNG/JPEG/MP4/MOV) and writes DESIGN.md, DESIGN-swiftui.md, DESIGN-android.md, DESIGN-expo.md, tokens.json and preview.html. Colors are read on the pixels, text sizes from OCR glyph heights, margins/radii/bars from shape edges, each value with its source file and coordinates. Use when someone wants the real colors, type scale, spacing or radii of an existing iOS or Android app, wants to replicate or audit an app's UI, or needs a DESIGN.md that is measured rather than guessed. Runs locally, no network, no API key.
+description: Measures a mobile app's design system from screenshots or a screen recording (PNG/JPEG/MP4/MOV) and writes tokens.json, DESIGN.md (with components and a WCAG contrast table), ready-to-paste theme code (SwiftUI, Jetpack Compose, React Native/Expo, CSS, Tailwind, DTCG), a specimen rebuilt from the tokens, PROMPT.md and preview.html. Colors are read on the pixels, text sizes from OCR glyph heights, margins/radii/bars from shape edges, each value with its source file and coordinates. Use when someone wants the real colors, type scale, spacing or radii of an existing iOS or Android app, wants to replicate or audit an app's UI, or needs a DESIGN.md that is measured rather than guessed. Runs locally, no network, no API key.
 license: MIT
 ---
 
@@ -14,14 +14,15 @@ not be measured is written `not measured` — never invented.
 
 - The user gives screenshots or a screen recording of a mobile app and asks for its design system,
   colors, typography, spacing, a DESIGN.md, or SwiftUI / Compose / Expo tokens.
-- The user wants to check an existing DESIGN.md (for example one written by an AI) against the real app.
+- The user wants to check an existing DESIGN.md, theme or token file (for example one written by an AI)
+  against the real app: `audit FILE --against DIR`.
 
 Not for: identifying the font family (pixels cannot do that reliably), motion, shadows, or flows.
 
 ## Setup (once)
 
 ```bash
-pip install -r requirements.txt      # pillow, numpy, opencv-python-headless, rapidocr-onnxruntime
+pip install -r requirements.txt      # or: pipx install git+https://github.com/peredchicago/app-design-md
 ```
 
 Run every command from the skill's root folder (the one holding this file), so that
@@ -36,14 +37,21 @@ python -m app_design_md analyze recording.mov --name "Acme" --platform android -
 python -m app_design_md preview design/acme          # rebuild preview.html only
 ```
 
-Options: `--platform ios|android` (default ios; sets pt vs dp and the assumed font), `--scale 3`
+Options: `--platform ios|android|web` (default ios; sets pt / dp / CSS px and the assumed font),
+`--font NAME` or `--font-ratio R` when the rendered font is known, `--scale 3`
 to force the pixel ratio when screenshots were resized, `--note "..."` to record where the
 captures come from (shown under the DESIGN.md title). Prefer 3–8 uncropped full screens,
 light and dark if both exist. The scale is detected from the capture width (1170 px → @3x, 390 pt).
 
 Outputs in `--out`: `tokens.json` (single source of truth), `DESIGN.md` (same 9 sections as
-awesome-ios-design-md), `DESIGN-swiftui.md`, `DESIGN-android.md`, `DESIGN-expo.md` (all generated
-from tokens.json by templates), `preview.html` (screenshots with clickable measurements), `screens/`.
+awesome-ios-design-md), `theme/` (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js,
+tokens.dtcg.json), `DESIGN-swiftui.md`, `DESIGN-android.md`, `DESIGN-expo.md` (how to use each
+theme file), `specimen.html`, `PROMPT.md`, `preview.html` (screenshots with clickable
+measurements), `screens/`. Everything is generated from tokens.json by plain code, without AI.
+
+```bash
+python -m app_design_md audit other/DESIGN.md --against design/acme   # writes design/acme/AUDIT.md
+```
 
 ## Completing the document (agent step)
 
@@ -73,5 +81,6 @@ running the command you may:
 - Status bar height is inferred from the device size when a status bar is visible; it is not measurable.
 - Shadows, blur, motion, haptics, letter spacing and states not visible on the screenshots are not measured.
 - On synthetic ground truth the tool meets ΔE < 2, ±1 pt text, ±1 pt spacing, ±2 pt radii at @3x
-  (PNG, JPEG q80, dark); see `docs/ACCURACY.md` for the real report, including the @2x small-text
-  color case that does not meet ΔE < 2.
+  and @2x (PNG, JPEG q80, dark); see `docs/ACCURACY.md` for the real report.
+- Component kinds, colour roles and light/dark pairings are inferred from shape and use, and are
+  labelled inferred.
