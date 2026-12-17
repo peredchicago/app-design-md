@@ -85,7 +85,7 @@ def main(argv=None) -> int:
         print("done: %s" % out)
         print("files written:")
         for f in ("tokens.json", "DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md",
-                  "DESIGN-expo.md", "preview.html"):
+                  "DESIGN-expo.md", "preview.html", "theme"):
             if (Path(out) / f).exists():
                 print("  %s" % (Path(out) / f))
         shots = Path(out) / "screens"

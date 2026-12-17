@@ -19,4 +19,4 @@ dependencies = [
 app-design-md = "app_design_md.cli:main"
 
 [tool.setuptools]
-packages = ["app_design_md"]
+packages = ["app_design_md", "app_design_md.codegen"]

@@ -1,0 +1,187 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.surface (not measured (no neutral surface color above 1% of the pixels)); color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.title3.lineHeight (not measured (no multi-line text block)); typography.headline.lineHeight (not measured (no multi-line text block)); typography.callout.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); typography.footnote.lineHeight (not measured (no multi-line text block)); dimension.spacing.cardPadding (not measured (no text inside a shape)); dimension.spacing.navBarHeight (not measured (no full-width hairline or bar region in the top quarter)).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.1.0",
+      "app": "Mastodon",
+      "units": "CSS px from a mobile website capture"
+    }
+  },
+  "color": {
+    "light": {
+      "background": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "223 occurrences · 3/3 screens · mastodon_profile.png @0,519 1170x1836"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#47309C",
+        "$description": "2 occurrences · 3/3 screens · mastodon_explore.png @137,483 116x9"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#E2DFF7",
+        "$description": "21 occurrences · 3/3 screens · mastodon_explore.png @0,1926 1170x3"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#21212C",
+        "$description": "36 occurrences · 3/3 screens · mastodon_profile.png @50,1142 950x43"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#64646B",
+        "$description": "7 occurrences · 3/3 screens · mastodon_explore.png @50,2469 424x34"
+      },
+      "gray650": {
+        "$type": "color",
+        "$value": "#4D4D56",
+        "$description": "23 occurrences · 3/3 screens · mastodon_profile.png @50,715 610x43"
+      },
+      "purple550": {
+        "$type": "color",
+        "$value": "#705DD6",
+        "$description": "9 occurrences · 3/3 screens · mastodon_profile.png @49,2181 928x120"
+      },
+      "gray50": {
+        "$type": "color",
+        "$value": "#F6F6FA",
+        "$description": "7 occurrences · 1/3 screens · mastodon_profile.png @96,381 138x138"
+      },
+      "gray50_2": {
+        "$type": "color",
+        "$value": "#F3EAE1",
+        "$description": "6 occurrences · 1/3 screens · mastodon_profile.png @440,197 38x127"
+      },
+      "purple550_2": {
+        "$type": "color",
+        "$value": "#5F57F0",
+        "$description": "3 occurrences · 1/3 screens · mastodon_profile.png @0,156 405x56"
+      },
+      "gray50_3": {
+        "$type": "color",
+        "$value": "#FEF7FF",
+        "$description": "3 occurrences · 1/3 screens · mastodon_profile.png @440,389 289x127"
+      },
+      "gray950": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "2 occurrences · 1/3 screens · mastodon_explore.png @195,1115 220x229"
+      },
+      "gray800": {
+        "$type": "color",
+        "$value": "#333333",
+        "$description": "2 occurrences · 1/3 screens · mastodon_explore.png @353,1057 138x46"
+      },
+      "gray150": {
+        "$type": "color",
+        "$value": "#CDD7E1",
+        "$description": "2 occurrences · 1/3 screens · mastodon_profile.png @206,208 197x160"
+      }
+    }
+  },
+  "typography": {
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "18px",
+        "fontWeight": 600
+      },
+      "$description": "6 occurrences · 3/3 screens · mastodon_explore.png @491,63 191x51 · color #21212C"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": "20px"
+      },
+      "$description": "16 occurrences · 3/3 screens · mastodon_profile.png @50,974 924x44 · color #21212C"
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "15.5px",
+        "fontWeight": 600
+      },
+      "$description": "6 occurrences · 3/3 screens · mastodon_tags.png @48,1582 386x41 · color #21212C"
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "14.5px",
+        "fontWeight": 600
+      },
+      "$description": "25 occurrences · 3/3 screens · mastodon_profile.png @75,1710 329x38 · color #21212C"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "13px",
+        "fontWeight": 400
+      },
+      "$description": "19 occurrences · 3/3 screens · mastodon_profile.png @51,821 171x28 · color #4D4D56"
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "12px",
+        "fontWeight": 400
+      },
+      "$description": "4 occurrences · 3/3 screens · mastodon_explore.png @690,1388 50x31 · color #64646B"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "16.5px",
+        "$description": "34 occurrences · 3/3 screens · mastodon_profile.png @48,1028 595x44"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "1 occurrence · 1/3 screens · mastodon_profile.png @48,2181 1074x120"
+      },
+      "stackGap": {
+        "$type": "dimension",
+        "$value": "6.5px",
+        "$description": "1 occurrence · 1/3 screens · mastodon_profile.png @1046,266 124x170"
+      },
+      "listRowHeight": {
+        "$type": "dimension",
+        "$value": "69px",
+        "$description": "7 occurrences · 1/3 screens · mastodon_tags.png @0,696 1170x210"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "24 occurrences · 3/3 screens · mastodon_explore.png @76,204 1018x3"
+      },
+      "bottomBarHeight": {
+        "$type": "dimension",
+        "$value": "59px",
+        "$description": "1 occurrence · 1/3 screens · mastodon_profile.png @0,2355 1170x177"
+      },
+      "grid": {
+        "$type": "dimension",
+        "$value": "8px",
+        "$description": "43 occurrences · 3/3 screens · mastodon_profile.png @48,1028 595x44"
+      }
+    },
+    "radius": {
+      "pill": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded) · 5 occurrences · 3/3 screens · mastodon_explore.png @777,2397 225x96"
+      }
+    }
+  }
+}

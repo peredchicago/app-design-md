@@ -44,15 +44,21 @@ def tokens():
 def test_render_all():
     t = tokens()
     out = render_all(t)
-    assert set(out) == {"DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md", "DESIGN-expo.md"}
+    assert set(out) == {"DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md", "DESIGN-expo.md",
+                        "theme/Theme.swift", "theme/Theme.kt", "theme/theme.ts", "theme/tokens.css",
+                        "theme/tailwind.preset.js", "theme/tokens.dtcg.json"}
     allowed = {h.upper() for h in HEX.findall(json.dumps(t))}
-    palette = [c["hex"] for c in t["colors"]["palette"]]
+    for h in (c["hex"] for c in t["colors"]["palette"]):
+        assert h.lower() in out["DESIGN.md"].lower(), h
     for name, text in out.items():
-        for h in palette:
-            assert h.lower() in text.lower(), (name, h)
         invented = {h.upper() for h in HEX.findall(text)} - allowed
         assert not invented, (name, invented)
-        assert "not measured" in text, name
+        if name.endswith(".md"):
+            assert "not measured" in text, name
+    # the platform guides embed exactly the generated theme files (no drift)
+    assert out["theme/Theme.swift"].rstrip() in out["DESIGN-swiftui.md"]
+    assert out["theme/Theme.kt"].rstrip() in out["DESIGN-android.md"]
+    assert out["theme/theme.ts"].rstrip() in out["DESIGN-expo.md"]
     for s in SECTIONS:
         assert s in out["DESIGN.md"], s
 
@@ -89,7 +95,7 @@ def test_confirmed_radii_gate_rules():
     assert "Pill radius" not in md
     prompt = _section(md, "### Example Component Prompts", "### Iteration Guide")
     assert "9.5" not in prompt and "6.5" in prompt
-    sw, kt, ex = out["DESIGN-swiftui.md"], out["DESIGN-android.md"], out["DESIGN-expo.md"]
+    sw, kt, ex = out["theme/Theme.swift"], out["theme/Theme.kt"], out["theme/theme.ts"]
     for txt in (sw, kt, ex):
         assert "observed, not confirmed" in txt
     assert not re.search(r"static let \w+: CGFloat = 9\.5", sw)

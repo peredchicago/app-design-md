@@ -166,6 +166,7 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
     (out_dir / "tokens.json").write_text(text + "\n", encoding="utf-8")
 
     for fname, content in render_all(tokens).items():
+        (out_dir / fname).parent.mkdir(parents=True, exist_ok=True)
         (out_dir / fname).write_text(content, encoding="utf-8")
 
     from .preview import write_preview

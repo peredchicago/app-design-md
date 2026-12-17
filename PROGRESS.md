@@ -17,7 +17,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 
 - [x] L1 Reliability: audit findings 1-7 + 10, each with a known-truth test; examples regenerated and reproducible; docs/ACCURACY.md
 - [x] L2 Real ground truth: scripts/bench_primer.py → docs/BENCH.md
-- [ ] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
+- [x] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
 - [ ] L4 Component specs + WCAG contrast table
 - [ ] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
 - [ ] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
@@ -86,9 +86,16 @@ L1 (reliability), reviewed by an advisor before building:
 - `--platform web`: CSS px units (only `unit` values change; `*_pt` key names then hold px), status bar `not applicable`, touch minimum 44 (WCAG 2.5.5), label "mobile web". Examples are regenerated as web.
 - Ink at @2x: colour read on the eroded stroke core (≥ 15 px, else previous rule): LIGHT @2x ΔE max 3.18 → 0.00.
 - (L2) Bench vs Primer uses only bench/primer: colours (6 roles × 2 modes, ΔE2000 < 2), spacing values against the --base-size scale (±1 px), border width (±0.5 px). Font sizes and radii are "not benchmarked": the --base-text-size-* primitives and radius tokens are not in the local files, and no value is taken from memory. Result: colours 11/12, spacing 5/5. The one FAIL (dark bgColor-muted) is a role-assignment miss: the measured dark surface #010409 is Primer --bgColor-inset, and #151B23 was measured as surface_3.
+- (L3) Code generation lives in `app_design_md/codegen/`: `model.py` turns tokens.json into one neutral model (the only place with rules), `swift.py`, `kotlin.py`, `web.py` (theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json) only format it. `render_all` returns DESIGN.md, the three platform guides and `theme/*`; the guides embed the generated file verbatim (test checks it), so they cannot drift. The old markdown-only SwiftUI/Compose/Expo templates were deleted.
+- (L3) Model rules: a role is one token with light + dark values paired by role name (finding 9); single-mode values say "light only"/"dark only"; extra colours and type styles enter code only when seen ≥ 2 times; radii only when confirmed; extra colours are named by CIE Lab hue family + lightness step (gray50…gray950, blue600), collisions get `_2` (finding 8).
+- (L3) Compose: M3 slots filled only from measured roles (primary←accent, background/surface←background, surfaceVariant←surface, onSurfaceVariant←text_secondary, outline←separator, …); type roles → M3 slots by a fixed table stated in the file as a naming convention. Package line = `<app>.theme`.
+- (L3) Fonts are not embedded: system font in code, the measured/assumed family stated in the header (and `--font-family` in CSS when given).
+- (L3) Syntax checks available here: Node 24 (`node --check` for the Tailwind preset; theme.ts checked by `module.stripTypeScriptTypes` then `node --check`, because `--check` does not strip types), JSON parse, CSS brace/semicolon checks. No swiftc/kotlinc on this machine: Swift/Kotlin are covered by golden tests and bracket-balance checks only (compile tests run when the compilers are on PATH).
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L3: theme/ written for every analysis (6 files); 143 tests green, 6 skipped (no swiftc).
 
 - L2: docs/BENCH.md — colours 11/12 PASS, spacing 5/5 PASS, 5 not benchmarked.
 

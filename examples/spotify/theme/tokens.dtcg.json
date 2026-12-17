@@ -1,0 +1,199 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.separator (not measured (no hairline found)); color.textTertiary (not measured (no text of this contrast found)); typography.largeTitle.lineHeight (not measured (no multi-line text block)); typography.title2.lineHeight (not measured (no multi-line text block)); typography.headline.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.hairline (not measured (no hairline found)); dimension.spacing.bottomBarHeight (not measured (no full-width hairline or bar region in the bottom 20 %)); dimension.spacing.grid (not measured (fewer than 3 distinct spacing values to detect a grid)). Observed radii, not confirmed (not tokens): 8.5 px (2 occurrences · 1/3 screens · spotify_search.png @48,633 512x276); 1 px (1 occurrence · 1/3 screens · spotify_playlist.png @649,216 170x292); 4 px (1 occurrence · 1/3 screens · spotify_search.png @48,279 1074x132); 14.5 px (1 occurrence · 1/3 screens · spotify_search.png @609,1605 514x276); 19 px (1 occurrence · 1/3 screens · spotify_search.png @609,957 513x276).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.1.0",
+      "app": "Spotify",
+      "units": "CSS px from a mobile website capture"
+    }
+  },
+  "color": {
+    "dark": {
+      "background": {
+        "$type": "color",
+        "$value": "#121212",
+        "$description": "31 occurrences · 3/3 screens · spotify_search.png @0,0 1170x2322"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#2A2A2A",
+        "$description": "16 occurrences · 2/3 screens · spotify_home.png @48,216 1074x798"
+      },
+      "surface2": {
+        "$type": "color",
+        "$value": "#1F1F1F",
+        "$description": "4 occurrences · 2/3 screens · spotify_search.png @48,1281 513x276"
+      },
+      "surface3": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "90 occurrences · 3/3 screens · spotify_search.png @48,279 1074x132"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#1ED760",
+        "$description": "2 occurrences · 2/3 screens · spotify_home.png @97,666 442x96"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "36 occurrences · 3/3 screens · spotify_playlist.png @232,1565 734x43"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#939393",
+        "$description": "4 occurrences · 1/3 screens · spotify_home.png @97,840 905x30"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "4 occurrences · 3/3 screens · spotify_search.png @193,328 653x44"
+      },
+      "gray250": {
+        "$type": "color",
+        "$value": "#B3B3B3",
+        "$description": "15 occurrences · 3/3 screens · spotify_search.png @117,2383 60x47"
+      },
+      "gray950": {
+        "$type": "color",
+        "$value": "#0C0D11",
+        "$description": "6 occurrences · 2/3 screens · spotify_playlist.png @48,2405 144x63"
+      },
+      "gray800": {
+        "$type": "color",
+        "$value": "#31333B",
+        "$description": "6 occurrences · 1/3 screens · spotify_home.png @356,2147 148x175"
+      },
+      "blue500": {
+        "$type": "color",
+        "$value": "#0D73EC",
+        "$description": "5 occurrences · 1/3 screens · spotify_search.png @609,2253 513x69"
+      },
+      "gray750": {
+        "$type": "color",
+        "$value": "#3B3B3B",
+        "$description": "3 occurrences · 1/3 screens · spotify_playlist.png @0,0 1170x168"
+      },
+      "purple600": {
+        "$type": "color",
+        "$value": "#8400E7",
+        "$description": "3 occurrences · 1/3 screens · spotify_search.png @609,957 513x276"
+      },
+      "gray100": {
+        "$type": "color",
+        "$value": "#DEDEDE",
+        "$description": "2 occurrences · 1/3 screens · spotify_playlist.png @658,216 161x283"
+      }
+    }
+  },
+  "typography": {
+    "largeTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "24px",
+        "fontWeight": 700
+      },
+      "$description": "2 occurrences · 2/3 screens · spotify_playlist.png @49,749 504x66 · color #FEFEFE"
+    },
+    "title1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "20px",
+        "fontWeight": 700,
+        "lineHeight": "24px"
+      },
+      "$description": "4 occurrences · 1/3 screens · spotify_home.png @48,1099 405x57 · color #FFFFFF"
+    },
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "18px",
+        "fontWeight": 700
+      },
+      "$description": "2 occurrences · 2/3 screens · spotify_home.png @135,63 176x48 · color #FFFFFF"
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "16.5px",
+        "fontWeight": 500,
+        "lineHeight": "22px"
+      },
+      "$description": "21 occurrences · 3/3 screens · spotify_search.png @75,672 125x37 · color #FFFFFF"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "13px",
+        "fontWeight": 500,
+        "lineHeight": "17.8px"
+      },
+      "$description": "10 occurrences · 2/3 screens · spotify_playlist.png @49,866 589x29 · color #B3B3B3"
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "13px",
+        "fontWeight": 700
+      },
+      "$description": "7 occurrences · 3/3 screens · spotify_home.png @166,277 156x32 · color #000000"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro",
+        "fontSize": "11px",
+        "fontWeight": 500,
+        "lineHeight": "15.2px"
+      },
+      "$description": "15 occurrences · 3/3 screens · spotify_home.png @98,795 946x30 · color #939393"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "13 occurrences · 2/3 screens · spotify_search.png @609,1281 514x276"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "9px",
+        "$description": "12 occurrences · 1/3 screens · spotify_search.png @48,1605 514x276"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "5 occurrences · 1/3 screens · spotify_search.png @48,1281 1075x276"
+      },
+      "stackGap": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "8 occurrences · 1/3 screens · spotify_search.png @48,633 513x600"
+      },
+      "navBarHeight": {
+        "$type": "dimension",
+        "$value": "56px",
+        "$description": "2 occurrences · 2/3 screens · spotify_home.png @0,0 1170x168"
+      }
+    },
+    "radius": {
+      "small": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$description": "7 occurrences · 2/3 screens · spotify_search.png @48,1281 514x276"
+      },
+      "pill": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded) · 4 occurrences · 2/3 screens · spotify_home.png @651,36 279x96"
+      }
+    }
+  }
+}
