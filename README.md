@@ -1,13 +1,27 @@
+<div align="center">
+
+<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/banner.png" alt="A Spotify screenshot with five measured boxes, the values read from them with their pixel provenance, and the Theme.swift generated from those values" width="100%"></a>
+
 # app-design-md
 
-**Copy a mobile app's design system from its screenshots: every value measured on the pixels, with
-the box it came from.**
+**Copy a mobile app's design system from its screenshots.**<br>
+Every colour, size, spacing and radius is measured on the pixels and keeps the box it came from.
 
-![From an original screenshot, through measured tokens with their source boxes, to a screen rebuilt from the tokens only](docs/img/hero.png)
+<a href="https://peredchicago.github.io/app-design-md/"><img src="https://img.shields.io/badge/Open_the_site-B4532A?style=for-the-badge&logoColor=white" alt="Open the site"></a>
+<a href="https://peredchicago.github.io/app-design-md/#examples"><img src="https://img.shields.io/badge/4_measured_apps-1E1A16?style=for-the-badge" alt="Examples"></a>
+<a href="https://peredchicago.github.io/app-design-md/bench.html"><img src="https://img.shields.io/badge/vs_GitHub_Primer-16%2F17_pass-1E1A16?style=for-the-badge" alt="Bench against GitHub Primer"></a>
 
-Colours, text sizes, spacing, radii, bars and components are read off screenshots or a screen
-recording. Each value keeps its screenshot, pixel box, occurrence count and confidence. What the
-pixels cannot tell is written `not measured`, never guessed. Local, offline, no AI, no API key.
+<a href="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml"><img src="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python 3.10+">
+<img src="https://img.shields.io/badge/offline-no_AI%2C_no_API_key-555" alt="Offline, no AI">
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT"></a>
+
+</div>
+
+Drop in screenshots or a screen recording of any mobile app. Get back ready-to-paste theme code for
+SwiftUI, Jetpack Compose, React Native, CSS and Tailwind, component specs, a contrast table, and a
+page that shows where each value was read. What the pixels cannot tell is written `not measured`,
+never guessed.
 
 ## Quickstart
 
@@ -36,6 +50,12 @@ Python ≥ 3.10. Screen recordings work too (`.mov`, `.mp4`; ffmpeg is used when
 
 Unmeasured values stay comments in the code, never numbers. Component kinds (filled button, tonal
 chip…) and colour roles are inferred from shape and use, and are labelled so.
+
+## The site
+
+<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/hero.png" alt="The app-design-md site: a screenshot with numbered measurement boxes, the measured values, and the screen rebuilt from tokens.json" width="100%"></a>
+
+<p align="center"><a href="https://peredchicago.github.io/app-design-md/"><b>peredchicago.github.io/app-design-md</b></a> · the four examples with their previews, specimens and theme files to download</p>
 
 ## Checked against GitHub's own tokens
 

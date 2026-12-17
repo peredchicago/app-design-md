@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- README banner. Render: python scripts/build_readme_banner.py. Every value below is copied from examples/spotify/tokens.json. -->
+<html><head><meta charset="utf-8"><style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--mute:#7A7068;--rule:#E4DDD3;--accent:#B4532A;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+html,body{margin:0;background:transparent}
+.b{width:1680px;height:860px;box-sizing:border-box;background:var(--paper);border-radius:28px;position:relative;overflow:hidden;font-family:var(--sans);color:var(--ink);
+ display:grid;grid-template-columns:560px 430px 1fr;gap:0 48px;padding:64px 64px 0 72px}
+.b::after{content:"";position:absolute;inset:0;border-radius:28px;box-shadow:inset 0 0 0 1px var(--rule);pointer-events:none}
+.mark{font:500 17px var(--mono);letter-spacing:.02em;color:var(--mute);display:flex;align-items:center;gap:10px}
+.mark i{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+h1{font:400 76px/1.0 var(--serif);letter-spacing:-.02em;margin:34px 0 0}
+h1 em{font-style:italic;color:var(--accent)}
+.rows{margin-top:44px;border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:30px 34px 1fr auto;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.n{font:600 13px var(--mono);color:#fff;background:var(--accent);width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.sw{width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw.t{background:var(--surface);display:grid;place-items:center;font:700 15px var(--sans)}
+.role{font:600 18px var(--sans)}
+.prov{font:12.5px var(--mono);color:var(--mute);margin-top:3px}
+.val{font:500 17px var(--mono)}
+.phone{align-self:start;margin-top:2px;width:414px;height:860px;border-radius:52px 52px 0 0;background:#0b0b0b;padding:12px 12px 0;box-sizing:border-box;box-shadow:0 30px 60px -30px rgba(60,40,20,.45)}
+.scr{position:relative;width:390px;height:848px;border-radius:42px 42px 0 0;overflow:hidden;background:#121212}
+.scr img{width:390px;display:block}
+.box{position:absolute;border:2px solid #F0875A;border-radius:4px;box-shadow:0 0 0 2px rgba(247,244,239,.35)}
+.box b{position:absolute;top:-11px;left:-11px;font:600 12px var(--mono);color:#1E1A16;background:#F0875A;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.ruler{position:absolute;left:0;width:16px;height:0;border-top:2px solid #F2C14E}
+.ruler span{position:absolute;left:20px;top:-10px;font:600 12px var(--mono);color:#F2C14E;white-space:nowrap}
+.code{align-self:start;margin-top:2px;background:#1E1A16;border-radius:20px;color:#E9E1D6;font:14.5px/1.75 var(--mono);overflow:hidden;box-shadow:0 30px 60px -30px rgba(60,40,20,.5)}
+.tabs{display:flex;gap:4px;padding:12px 14px 0;font:13px var(--mono);color:#8F857A;border-bottom:1px solid #332C26}
+.tabs span{padding:8px 12px}.tabs .on{color:#F7F4EF;border-bottom:2px solid var(--accent)}
+pre{margin:0;padding:18px 24px 22px;white-space:pre}
+.k{color:#E0936A}.c{color:#857A6E}.h{color:#F2C14E}.p{color:#F7F4EF}
+.out{padding:16px 24px 22px;border-top:1px solid #332C26;font:13px/1.9 var(--mono);color:#8F857A}
+.out b{color:#E9E1D6;font-weight:500}
+.right{display:flex;flex-direction:column;gap:22px}
+.cap{font:12.5px var(--mono);color:var(--mute);letter-spacing:.02em;margin-bottom:-10px}
+.mock{background:#121212;border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 30px 60px -30px rgba(60,40,20,.5)}
+.mc{background:#2A2A2A;border-radius:16px;padding:18px 18px 18px}
+.mt{font:700 20px/1.2 var(--sans);color:#fff}.ms{font:500 13px/1.4 var(--sans);color:#939393;margin-top:6px}
+.mb{display:flex;gap:12px;margin-top:16px;align-items:center}
+.btn{background:#1ED760;color:#000;font:700 13px var(--sans);border-radius:999px;padding:11px 18px}
+.btn2{background:#fff;color:#000;font:700 13px var(--sans);border-radius:999px;padding:11px 18px}
+.cmd{margin-top:34px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 20px;font:15px/1.7 var(--mono)}
+.cmd .d{color:var(--accent)}.cmd .m{color:var(--mute)}
+</style></head><body><div class="b">
+<div>
+ <div class="mark"><i></i>app-design-md</div>
+ <h1>Screenshots in.<br><em>Theme code</em> out.</h1>
+ <div class="rows">
+  <div class="row"><span class="n">1</span><span class="sw" style="background:#2A2A2A"></span><div><div class="role">surface</div><div class="prov">16× · 2 screens · @48,216 1074×798</div></div><span class="val">#2A2A2A</span></div>
+  <div class="row"><span class="n">2</span><span class="sw t">Aa</span><div><div class="role">title 1 · bold</div><div class="prov">4× · glyph height · @99,409</div></div><span class="val">20 px</span></div>
+  <div class="row"><span class="n">3</span><span class="sw" style="background:#1ED760"></span><div><div class="role">accent</div><div class="prov">2× · 2 screens · @97,666 442×96</div></div><span class="val">#1ED760</span></div>
+  <div class="row"><span class="n">4</span><span class="sw" style="background:#939393"></span><div><div class="role">text secondary</div><div class="prov">4× · OCR ink · @97,840</div></div><span class="val">#939393</span></div>
+  <div class="row"><span class="n">5</span><span class="sw" style="background:#fff;border-radius:17px"></span><div><div class="role">pill</div><div class="prov">4× · 2 screens · @651,36 279×96</div></div><span class="val">Capsule</span></div>
+ </div>
+ <div class="cmd"><span class="d">$</span> app-design-md analyze shots/*.png<br><span class="m">local · offline · no AI · nothing guessed</span></div>
+</div>
+<div class="phone"><div class="scr">
+ <img src="../examples/spotify/screens/spotify_home.png" alt="">
+ <div class="box" style="left:16px;top:72px;width:358px;height:266px"><b>1</b></div>
+ <div class="box" style="left:31px;top:134px;width:300px;height:23px"><b>2</b></div>
+ <div class="box" style="left:31px;top:220px;width:149px;height:36px"><b>3</b></div>
+ <div class="box" style="left:31px;top:278px;width:304px;height:14px"><b>4</b></div>
+ <div class="box" style="left:215px;top:10px;width:97px;height:36px"><b>5</b></div>
+</div></div>
+<div class="right"><div class="code">
+ <div class="tabs"><span class="on">Theme.swift</span><span>Theme.kt</span><span>theme.ts</span><span>tokens.css</span><span>+2</span></div>
+<pre><span class="k">enum</span> <span class="p">Colors</span> {
+  <span class="k">static let</span> surface  = Color(hex: <span class="h">0x2A2A2A</span>)
+    <span class="c">// 16 occ · spotify_home.png @48,216</span>
+  <span class="k">static let</span> accent   = Color(hex: <span class="h">0x1ED760</span>)
+    <span class="c">// 2 occ · spotify_home.png @97,666</span>
+  <span class="k">static let</span> textSecondary = Color(hex: <span class="h">0x939393</span>)
+  <span class="c">// separator: not measured</span>
+}
+<span class="k">enum</span> <span class="p">Fonts</span> {
+  <span class="k">static let</span> title1 = .system(size: <span class="h">20</span>, weight: .bold)
+}
+<span class="k">enum</span> <span class="p">Spacing</span> { <span class="k">static let</span> margin = <span class="h">16</span> }
+<span class="k">enum</span> <span class="p">Radius</span>  { <span class="c">// pill: use Capsule()</span> }</pre>
+ <div class="out"><b>tokens.json</b> · DESIGN.md · specimen.html · PROMPT.md</div>
+</div>
+<div class="cap">your screen, built from the tokens only</div>
+<div class="mock"><div class="mc"><div class="mt">Your next screen</div><div class="ms">surface #2A2A2A · title 20 bold · secondary #939393</div>
+<div class="mb"><span class="btn">accent · Capsule</span><span class="btn2">Open</span></div></div></div>
+</div>
+</div></body></html>
