@@ -16,9 +16,9 @@ The canvas color is `#121212`. The accent color is `#1ED760` (on 2/3 screens). B
 - Body text: 13 pt, weight 500 (estimated), font SF Pro (assumed)
 - Type scale: 6 sizes — 24, 20, 18, 16.5, 13, 11.5 pt
 - Horizontal margin: 16 pt
-- Corner radii: 4, 6, 8.5, 14.5, 16, 19, 28 pt
-- Spacing grid: 4 pt
-- Palette: 41 measured colors
+- Corner radii: 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt
+- Spacing grid: *not measured*
+- Palette: 100 measured colors
 
 ## 2. Color Palette & Roles
 
@@ -30,8 +30,8 @@ The canvas color is `#121212`. The accent color is `#1ED760` (on 2/3 screens). B
 
 - **Background** — `#121212` — 21 % of screen area · 3/3 screens · confidence 0.9 · e.g. `spotify_search.png` @ x=0 y=0 w=1170 h=2322
 - **Surface** — `#2A2A2A` — 7.5 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_home.png` @ x=48 y=216 w=1074 h=798
-- **Surface 2** — `#FFFFFF` — 1.9 % of screen area · 3/3 screens · confidence 0.9 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132
-- **Surface 3** — `#000000` — 1.8 % of screen area · 3/3 screens · confidence 0.9 · e.g. `spotify_home.png` @ x=0 y=0 w=1170 h=168
+- **Surface 2** — `#1F1F1F` — 3.4 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_search.png` @ x=48 y=1281 w=513 h=276
+- **Surface 3** — `#FFFFFF` — 1.9 % of screen area · 3/3 screens · confidence 0.9 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132
 - **Separator** — *not measured* (no hairline found)
 
 ### Text
@@ -51,33 +51,91 @@ The canvas color is `#121212`. The accent color is `#1ED760` (on 2/3 screens). B
 - `#1E3264` (chromatic) — 1.1 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=48 y=957 w=513 h=276
 - `#608108` (chromatic) — 1.1 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=609 y=1605 w=513 h=276
 - `#8C1932` (chromatic) — 1.1 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=48 y=1929 w=513 h=276
+- `#DEDEDE` (other) — 0.7 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=658 y=216 w=161 h=283
 - `#148A08` (chromatic) — 0.34 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=48 y=2253 w=513 h=69
 - `#0D73EC` (chromatic) — 0.29 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=609 y=2253 w=513 h=69
-- `#050505` (other) — 0.02 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_home.png` @ x=1008 y=2322 w=48 h=51
+- `#31333B` (other) — 0.13 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=356 y=2147 w=148 h=175
+- `#EFEFEF` (other) — 0.1 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=48 y=1359 w=116 h=124
+- `#0C0D11` (other) — 0.08 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=48 y=2405 w=144 h=63
+- `#C1DCE6` (other) — 0.05 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=135 y=1848 w=57 h=75
+- `#F3F3F3` (other) — 0.05 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=48 y=1463 w=135 h=40
+- `#0B0C0D` (other) — 0.05 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=351 y=2334 w=153 h=55
+- `#050505` (other) — 0.05 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_home.png` @ x=1008 y=2322 w=48 h=51
+- `#2E2E36` (other) — 0.04 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=447 y=2058 w=57 h=116
+- `#10150F` (other) — 0.03 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1108 y=1380 w=62 h=106
+- `#060708` (other) — 0.03 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=412 y=2389 w=43 h=28
+- `#C5DDE7` (other) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=137 y=1812 w=55 h=59
 - `#B3B3B3` (other) — 0.02 % of screen area · 3/3 screens · confidence 0.9 · e.g. `spotify_search.png` @ x=117 y=2383 w=60 h=47
-- `#131515` (other) — 3 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=362 y=2420 w=20 h=12
+- `#707070` (other) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=661 y=623 w=102 h=61
+- `#ECECEC` (other) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=131 y=1359 w=61 h=72
+- `#1B1B1B` (other) — 0.02 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=207 y=1208 w=42 h=19
+- `#181711` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1066 y=1633 w=49 h=41
+- `#686868` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=767 y=622 w=52 h=57
+- `#100F15` (other) — 0.01 % of screen area · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=48 y=2393 w=69 h=27
+- `#1A1415` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1123 y=2058 w=47 h=39
+- `#F3FBFE` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=134 y=2202 w=104 h=44
+- `#D3DFE9` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=168 y=2290 w=75 h=32
+- `#181922` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=92 y=2355 w=43 h=32
+- `#E2EDF5` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=174 y=2253 w=79 h=35
+- `#130B0A` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=453 y=1617 w=43 h=53
+- `#F8FCFE` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=121 y=2058 w=53 h=49
+- `#031601` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=123 y=2383 w=48 h=20
+- `#131516` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=383 y=2420 w=40 h=12
+- `#FCFDFF` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=149 y=2058 w=29 h=43
+- `#D5E1ED` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=206 y=2296 w=51 h=23
+- `#0E1012` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=937 y=2497 w=34 h=17
+- `#FBFBFB` (other) — 3 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=433 y=761 w=39 h=26
+- `#031201` (other) — 4 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=123 y=2399 w=14 h=19
+- `#F1F8FD` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=177 y=2230 w=83 h=32
+- `#414145` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=1018 y=2327 w=50 h=15
+- `#ECF5FC` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=175 y=2236 w=79 h=33
+- `#CFDEE5` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=69 y=2281 w=62 h=24
+- `#6B6B6B` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=770 y=660 w=46 h=24
+- `#131218` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=61 y=2378 w=43 h=25
+- `#030103` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=48 y=1664 w=39 h=22
+- `#3B3C3F` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=1012 y=2340 w=44 h=14
+- `#15141B` (other) — 2 occurrences · 2/3 screens · confidence 0.9 · e.g. `spotify_playlist.png` @ x=68 y=2369 w=25 h=22
+- `#1C1E1F` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=378 y=2399 w=30 h=15
+- `#DFEAF3` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=175 y=2261 w=36 h=24
 - `#2D2D2D` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=118 y=970 w=31 h=16
+- `#646464` (other) — 3 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=760 y=652 w=14 h=31
+- `#26090B` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=643 y=1369 w=23 h=16
+- `#040106` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=48 y=1657 w=36 h=12
 - `#100F0E` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=169 y=2481 w=23 h=18
+- `#161819` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=381 y=2412 w=37 h=12
+- `#1C1618` (other) — 3 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1119 y=2074 w=18 h=23
+- `#DCE7EF` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=180 y=2277 w=32 h=17
 - `#272727` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=64 y=1048 w=20 h=19
-- `#26090B` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=643 y=1369 w=23 h=16
-- `#0F0907` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=490 y=1642 w=14 h=23
+- `#08090B` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=418 y=2374 w=31 h=11
+- `#15161E` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=93 y=2379 w=24 h=16
+- `#343434` (other) — 3 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=449 y=876 w=14 h=14
+- `#0F0907` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=490 y=1642 w=14 h=23
+- `#EBF1FE` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=116 y=2114 w=22 h=23
+- `#160C0B` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=447 y=1643 w=17 h=17
+- `#13160F` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1105 y=1422 w=24 h=32
+- `#1E080A` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=592 y=1441 w=21 h=18
+- `#21080B` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=592 y=1450 w=24 h=23
+- `#041901` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=131 y=2377 w=32 h=10
 - `#010C18` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=708 y=2420 w=12 h=11
 - `#C5D6DE` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=80 y=2311 w=38 h=11
+- `#E9E9E9` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=143 y=1359 w=15 h=16
+- `#F8F8F8` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=433 y=750 w=9 h=15
+- `#020F20` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=744 y=2399 w=12 h=17
+- `#2E0A0B` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=654 y=1531 w=20 h=16
 - `#212325` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=376 y=2391 w=16 h=8
+- `#0D140D` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1162 y=1416 w=8 h=27
 - `#1F1619` (other) — 2 occurrences · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1100 y=2079 w=15 h=13
-- `#1C1618` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=1158 y=2092 w=12 h=14
+- `#ECEBE9` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=48 y=2197 w=20 h=11
+- `#021225` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=744 y=2391 w=12 h=12
+- `#021328` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=744 y=2381 w=12 h=14
+- `#E1E1E1` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=480 y=302 w=9 h=16
+- `#3E3E42` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=1017 y=2338 w=33 h=6
 - `#2D3033` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=256 y=2356 w=16 h=12
-- `#0E1013` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=910 y=2497 w=10 h=17
-- `#141519` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=490 y=2403 w=14 h=15
-- `#343434` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=285 y=876 w=12 h=14
 - `#29090C` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=661 y=1368 w=12 h=14
-- `#191923` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=89 y=2355 w=17 h=16
+- `#020E1C` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_search.png` @ x=744 y=2412 w=12 h=10
 - `#F0F4FE` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=126 y=2090 w=15 h=15
 - `#232627` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=355 y=2383 w=15 h=10
-- `#140C0A` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=474 y=1658 w=12 h=12
 - `#CBDCE3` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_home.png` @ x=100 y=2301 w=17 h=10
-- `#656565` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `spotify_playlist.png` @ x=804 y=671 w=15 h=13
-- `#F1F1F1` (other) — 1 occurrence · 1/3 screens · confidence 0.5 · e.g. `spotify_playlist.png` @ x=244 y=1454 w=670 h=36
 
 ### Dark Mode
 
@@ -127,14 +185,15 @@ The roles above were measured on dark screens.
 
 ### Cards & Containers
 
+- Corner radius 1 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_playlist.png` @ x=649 y=216 w=170 h=292
 - Corner radius 4 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132
-- Corner radius 6 pt (rounded) — 4 occurrences · 2/3 screens · confidence 0.85 · e.g. `spotify_search.png` @ x=48 y=1929 w=513 h=276
+- Corner radius 6 pt (rounded) — 7 occurrences · 2/3 screens · confidence 0.86 · e.g. `spotify_search.png` @ x=48 y=1281 w=514 h=276
 - Corner radius 8.5 pt (rounded) — 2 occurrences · 1/3 screens · confidence 0.62 · e.g. `spotify_search.png` @ x=48 y=633 w=512 h=276
 - Corner radius 14.5 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=609 y=1605 w=514 h=276
 - Corner radius 16 pt (pill) — 3 occurrences · 2/3 screens · confidence 0.73 · e.g. `spotify_home.png` @ x=651 y=36 w=279 h=96
 - Corner radius 19 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=609 y=957 w=513 h=276
 - Corner radius 28 pt (pill) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_playlist.png` @ x=954 y=1119 w=168 h=168
-- Card padding: 16.5 pt — 9 occurrences · 2/3 screens · confidence 0.88 · e.g. `spotify_home.png` @ x=96 y=666 w=444 h=96
+- Card padding: 9 pt — 12 occurrences · 1/3 screens · confidence 0.88 · e.g. `spotify_search.png` @ x=48 y=1605 w=514 h=276
 
 <!-- agent: name the card and container components you recognise and describe them using only the measured values above -->
 
@@ -160,21 +219,22 @@ The roles above were measured on dark screens.
 
 ### Spacing System
 
-- Base grid: 4 pt — 9 occurrences · 3/3 screens · confidence 0.84 · e.g. `spotify_search.png` @ x=609 y=1605 w=514 h=276
-- Card padding: 16.5 pt — 9 occurrences · 2/3 screens · confidence 0.88 · e.g. `spotify_home.png` @ x=96 y=666 w=444 h=96
-- Stack gap: 16 pt — 3 occurrences · 1/3 screens · confidence 0.81 · e.g. `spotify_search.png` @ x=48 y=633 w=513 h=600
-- Gutter: 16 pt — 3 occurrences · 1/3 screens · confidence 0.85 · e.g. `spotify_search.png` @ x=48 y=957 w=1074 h=276
+- Base grid: *not measured*
+- Card padding: 9 pt — 12 occurrences · 1/3 screens · confidence 0.88 · e.g. `spotify_search.png` @ x=48 y=1605 w=514 h=276
+- Stack gap: 16 pt — 8 occurrences · 1/3 screens · confidence 0.92 · e.g. `spotify_search.png` @ x=48 y=633 w=513 h=600
+- Gutter: 16 pt — 5 occurrences · 1/3 screens · confidence 0.95 · e.g. `spotify_search.png` @ x=48 y=1281 w=1075 h=276
 
 ### Grid & Container
 
-- Horizontal margin: 16 pt — 10 occurrences · 2/3 screens · confidence 0.93 · e.g. `spotify_search.png` @ x=609 y=1605 w=514 h=276
-- Gutter: 16 pt — 3 occurrences · 1/3 screens · confidence 0.85 · e.g. `spotify_search.png` @ x=48 y=957 w=1074 h=276
-- Stack gap: 16 pt — 3 occurrences · 1/3 screens · confidence 0.81 · e.g. `spotify_search.png` @ x=48 y=633 w=513 h=600
+- Horizontal margin: 16 pt — 13 occurrences · 2/3 screens · confidence 0.93 · e.g. `spotify_search.png` @ x=609 y=1281 w=514 h=276
+- Gutter: 16 pt — 5 occurrences · 1/3 screens · confidence 0.95 · e.g. `spotify_search.png` @ x=48 y=1281 w=1075 h=276
+- Stack gap: 16 pt — 8 occurrences · 1/3 screens · confidence 0.92 · e.g. `spotify_search.png` @ x=48 y=633 w=513 h=600
 
 ### Border Radius Scale
 
+- 1 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_playlist.png` @ x=649 y=216 w=170 h=292
 - 4 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=48 y=279 w=1074 h=132
-- 6 pt (rounded) — 4 occurrences · 2/3 screens · confidence 0.85 · e.g. `spotify_search.png` @ x=48 y=1929 w=513 h=276
+- 6 pt (rounded) — 7 occurrences · 2/3 screens · confidence 0.86 · e.g. `spotify_search.png` @ x=48 y=1281 w=514 h=276
 - 8.5 pt (rounded) — 2 occurrences · 1/3 screens · confidence 0.62 · e.g. `spotify_search.png` @ x=48 y=633 w=512 h=276
 - 14.5 pt (rounded) — 1 occurrence · 1/3 screens · confidence 0.51 · e.g. `spotify_search.png` @ x=609 y=1605 w=514 h=276
 - 16 pt (pill) — 3 occurrences · 2/3 screens · confidence 0.73 · e.g. `spotify_home.png` @ x=651 y=36 w=279 h=96
@@ -197,15 +257,13 @@ The roles above were measured on dark screens.
 - Do use `#939393` for secondary text
 - Do set body text at 13 pt, weight 500
 - Do keep a horizontal margin of 16 pt
-- Do align spacing to the 4 pt grid
-- Do use only the measured corner radii: 4, 6, 8.5, 14.5, 16, 19, 28 pt
+- Do use only the measured corner radii: 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt
 
 ### Don't
 
-- Don't introduce corner radii outside 4, 6, 8.5, 14.5, 16, 19, 28 pt
-- Don't use colors outside the 41 measured palette entries
+- Don't introduce corner radii outside 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt
+- Don't use colors outside the 100 measured palette entries
 - Don't use type sizes outside the measured scale: 24, 20, 18, 16.5, 13, 11.5 pt
-- Don't use spacing values off the 4 pt grid
 
 ## 8. Responsive Behavior
 
@@ -230,8 +288,8 @@ The roles above were measured on dark screens.
 
 - Background: `#121212`
 - Surface: `#2A2A2A`
-- Surface 2: `#FFFFFF`
-- Surface 3: `#000000`
+- Surface 2: `#1F1F1F`
+- Surface 3: `#FFFFFF`
 - Accent: `#1ED760`
 - Separator: *not measured* (no hairline found)
 - Text primary: `#FFFFFF`
@@ -241,7 +299,7 @@ The roles above were measured on dark screens.
 
 ### Example Component Prompts
 
-> Build a screen in the measured style of Spotify (iOS). Background `#121212`. Primary actions use `#1ED760`. Body text 13 pt, color `#FFFFFF`, weight 500. Horizontal margin 16 pt. Corner radii: 4, 6, 8.5, 14.5, 16, 19, 28 pt. Card padding 16.5 pt.
+> Build a screen in the measured style of Spotify (iOS). Background `#121212`. Primary actions use `#1ED760`. Body text 13 pt, color `#FFFFFF`, weight 500. Horizontal margin 16 pt. Corner radii: 1, 4, 6, 8.5, 14.5, 16, 19, 28 pt. Card padding 9 pt.
 
 ### Iteration Guide
 

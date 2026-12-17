@@ -14,11 +14,11 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - Canvas: `#FFFFFF`
 - Accent: `#47309C`
 - Body text: 16 pt, weight 400 (estimated), font SF Pro (assumed)
-- Type scale: 8 sizes — 18.5, 16, 15.5, 14.5, 13.5, 12.5, 10.5, 7.5 pt
+- Type scale: 7 sizes — 18.5, 16, 15.5, 14.5, 13.5, 12.5, 8 pt
 - Horizontal margin: 16.5 pt
 - Corner radii: 16, 20 pt
-- Spacing grid: 8 pt
-- Palette: 21 measured colors
+- Spacing grid: *not measured*
+- Palette: 28 measured colors
 
 ## 2. Color Palette & Roles
 
@@ -28,7 +28,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ### Canvas, Surfaces & Dividers
 
-- **Background** — `#FFFFFF` — 73 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=0 y=519 w=1170 h=1836
+- **Background** — `#FFFFFF` — 79 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=0 y=519 w=1170 h=1836
 - **Surface** — *not measured* (no neutral surface color above 1% of the pixels)
 - **Separator** — `#E2DFF7` — 0.69 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=0 y=1926 w=1170 h=3
 
@@ -44,19 +44,26 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - `#705DD6` (chromatic) — 1.6 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=49 y=2181 w=928 h=120
 - `#FEF7FF` (other) — 0.43 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=440 y=389 w=289 h=127
 - `#F6F6F7` (other) — 0.33 % of screen area · 3/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=1002 y=2181 w=120 h=120
+- `#000000` (other) — 0.33 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_explore.png` @ x=195 y=1115 w=220 h=229
+- `#5F57F0` (chromatic) — 0.28 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=156 w=405 h=56
+- `#CDD7E1` (other) — 0.19 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=206 y=208 w=197 h=160
 - `#F3EAE1` (other) — 0.18 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=440 y=197 w=38 h=127
+- `#F6F6FA` (other) — 0.16 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=96 y=381 w=138 h=138
 - `#3E7F63` (chromatic) — 0.13 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=232 w=92 h=69
 - `#788062` (other) — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1046 y=364 w=85 h=72
+- `#5D50E9` (chromatic) — 0.11 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1066 y=255 w=104 h=80
 - `#F4F2FC` (other) — 0.11 % of screen area · 2/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=1029 y=1707 w=60 h=36
-- `#CDD7E1` (other) — 0.08 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=967 y=190 w=155 h=82
-- `#F4F8FB` (other) — 0.06 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=205 y=183 w=199 h=81
+- `#5E54EE` (chromatic) — 0.09 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=198 w=230 h=69
 - `#6A6A6A` (other) — 0.04 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_explore.png` @ x=215 y=1317 w=187 h=26
+- `#FAFAFB` (other) — 0.03 % of screen area · 2/3 screens · confidence 0.9 · e.g. `mastodon_profile.png` @ x=759 y=156 w=13 h=360
 - `#5C905D` (chromatic) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=0 y=468 w=58 h=48
+- `#5C4DE6` (chromatic) — 0.02 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1094 y=323 w=46 h=47
 - `#7B574A` (other) — 0.01 % of screen area · 1/3 screens · confidence 0.7 · e.g. `mastodon_profile.png` @ x=1077 y=440 w=22 h=44
 - `#4D4D56` (other) — 2 occurrences · 3/3 screens · confidence 0.9 · e.g. `mastodon_explore.png` @ x=757 y=1997 w=11 h=12
 - `#6F7073` (other) — 1 occurrence · 1/3 screens · confidence 0.7 · e.g. `mastodon_explore.png` @ x=631 y=1997 w=13 h=15
-- `#393939` (other) — 3 occurrences · 1/3 screens · confidence 0.5 · e.g. `mastodon_explore.png` @ x=950 y=1379 w=122 h=36
-- `#2D2D2D` (other) — 4 occurrences · 1/3 screens · confidence 0.5 · e.g. `mastodon_explore.png` @ x=369 y=1018 w=101 h=34
+- `#434343` (other) — 2 occurrences · 1/3 screens · confidence 0.5 · e.g. `mastodon_explore.png` @ x=950 y=1379 w=122 h=36
+- `#333333` (other) — 2 occurrences · 1/3 screens · confidence 0.5 · e.g. `mastodon_explore.png` @ x=369 y=1018 w=101 h=34
+- `#3C3C3C` (other) — 1 occurrence · 1/3 screens · confidence 0.5 · e.g. `mastodon_explore.png` @ x=970 y=941 w=92 h=44
 
 ### Dark Mode
 
@@ -78,8 +85,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 | subheadline | 14.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#21212C` | 25 | subheadline (15) | joinmastodon.org/sponsors#dona... |
 | footnote | 13.5 pt | 400 | *not measured* (no multi-line text block) | not measured | `#4D4D56` | 21 | footnote (13) | 181 people in the past 2 days |
 | caption | 12.5 pt | 400 | *not measured* (no multi-line text block) | not measured | `#64646B` | 3 | caption1 (12) | powered by @ Mastodon |
-| caption_2 | 10.5 pt | 400 | 17.6 pt | not measured | `#313131` | 2 | caption2 (11) | INEEDTHE |
-| caption_3 | 7.5 pt | 600 | *not measured* (no multi-line text block) | not measured | `#2D2D2D` | 3 | caption2 (11) | HI!HI.A/S/L? |
+| caption_2 | 8 pt | 600 | *not measured* (no multi-line text block) | not measured | `#333333` | 2 | caption2 (11) | HI!HI.A/S/L? |
 
 ### Typography provenance
 
@@ -89,8 +95,7 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - `subheadline` size — 25 occurrences · 3/3 screens · confidence 0.95 · e.g. `mastodon_profile.png` @ x=75 y=1710 w=329 h=38
 - `footnote` size — 21 occurrences · 3/3 screens · confidence 0.95 · e.g. `mastodon_profile.png` @ x=51 y=821 w=171 h=28
 - `caption` size — 3 occurrences · 3/3 screens · confidence 0.93 · e.g. `mastodon_explore.png` @ x=50 y=2469 w=424 h=34
-- `caption_2` size — 2 occurrences · 1/3 screens · confidence 0.93 · e.g. `mastodon_explore.png` @ x=370 y=1033 w=102 h=32
-- `caption_3` size — 3 occurrences · 1/3 screens · confidence 0.87 · e.g. `mastodon_explore.png` @ x=369 y=1018 w=101 h=34
+- `caption_2` size — 2 occurrences · 1/3 screens · confidence 0.87 · e.g. `mastodon_explore.png` @ x=369 y=1018 w=101 h=34
 
 ## 4. Component Stylings
 
@@ -132,16 +137,16 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 
 ### Spacing System
 
-- Base grid: 8 pt — 7 occurrences · 3/3 screens · confidence 0.83 · e.g. `mastodon_profile.png` @ x=48 y=1028 w=595 h=44
+- Base grid: *not measured*
 - Card padding: *not measured* (no text inside a shape)
-- Stack gap: 32 pt — 1 occurrence · 1/3 screens · confidence 0.65 · e.g. `mastodon_profile.png` @ x=48 y=2181 w=954 h=312
+- Stack gap: 6.5 pt — 1 occurrence · 1/3 screens · confidence 0.57 · e.g. `mastodon_profile.png` @ x=1046 y=266 w=124 h=170
 - Gutter: 8 pt — 1 occurrence · 1/3 screens · confidence 0.65 · e.g. `mastodon_profile.png` @ x=48 y=2181 w=1074 h=120
 
 ### Grid & Container
 
 - Horizontal margin: 16.5 pt — 34 occurrences · 3/3 screens · confidence 0.89 · e.g. `mastodon_profile.png` @ x=48 y=1028 w=595 h=44
 - Gutter: 8 pt — 1 occurrence · 1/3 screens · confidence 0.65 · e.g. `mastodon_profile.png` @ x=48 y=2181 w=1074 h=120
-- Stack gap: 32 pt — 1 occurrence · 1/3 screens · confidence 0.65 · e.g. `mastodon_profile.png` @ x=48 y=2181 w=954 h=312
+- Stack gap: 6.5 pt — 1 occurrence · 1/3 screens · confidence 0.57 · e.g. `mastodon_profile.png` @ x=1046 y=266 w=124 h=170
 
 ### Border Radius Scale
 
@@ -164,15 +169,13 @@ The canvas color is `#FFFFFF`. The accent color is `#47309C` (on 3/3 screens). B
 - Do use `#64646B` for secondary text
 - Do set body text at 16 pt, weight 400
 - Do keep a horizontal margin of 16.5 pt
-- Do align spacing to the 8 pt grid
 - Do use only the measured corner radii: 16, 20 pt
 
 ### Don't
 
 - Don't introduce corner radii outside 16, 20 pt
-- Don't use colors outside the 21 measured palette entries
-- Don't use type sizes outside the measured scale: 18.5, 16, 15.5, 14.5, 13.5, 12.5, 10.5, 7.5 pt
-- Don't use spacing values off the 8 pt grid
+- Don't use colors outside the 28 measured palette entries
+- Don't use type sizes outside the measured scale: 18.5, 16, 15.5, 14.5, 13.5, 12.5, 8 pt
 
 ## 8. Responsive Behavior
 
