@@ -1,40 +1,171 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>Mastodon - design preview</title>
-<style>body{font-family:sans-serif;margin:24px}.sw{display:inline-block;width:120px;margin:4px;border:1px solid #888;font-size:12px}.sw i{display:block;height:48px}.sw span{display:block;padding:2px 4px}img{height:320px;margin:4px;border:1px solid #888}</style></head><body>
-<h1>Mastodon (ios)</h1>
-<h2>Screens</h2><div>
-<img src="screens/mastodon_explore.png" alt="mastodon_explore.png">
-<img src="screens/mastodon_profile.png" alt="mastodon_profile.png">
-<img src="screens/mastodon_tags.png" alt="mastodon_tags.png">
-</div><h2>Palette</h2><div>
-<div class="sw"><i style="background:#FFFFFF"></i><span>#FFFFFF<br>background (light)</span></div>
-<div class="sw"><i style="background:#705DD6"></i><span>#705DD6<br>chromatic (light)</span></div>
-<div class="sw"><i style="background:#E2DFF7"></i><span>#E2DFF7<br>separator (light)</span></div>
-<div class="sw"><i style="background:#FEF7FF"></i><span>#FEF7FF<br>other (light)</span></div>
-<div class="sw"><i style="background:#F6F6F7"></i><span>#F6F6F7<br>other (light)</span></div>
-<div class="sw"><i style="background:#F3EAE1"></i><span>#F3EAE1<br>other (light)</span></div>
-<div class="sw"><i style="background:#64646B"></i><span>#64646B<br>text_secondary (light)</span></div>
-<div class="sw"><i style="background:#3E7F63"></i><span>#3E7F63<br>chromatic (light)</span></div>
-<div class="sw"><i style="background:#788062"></i><span>#788062<br>other (light)</span></div>
-<div class="sw"><i style="background:#F4F2FC"></i><span>#F4F2FC<br>other (light)</span></div>
-<div class="sw"><i style="background:#CDD7E1"></i><span>#CDD7E1<br>other (light)</span></div>
-<div class="sw"><i style="background:#F4F8FB"></i><span>#F4F8FB<br>other (light)</span></div>
-<div class="sw"><i style="background:#6A6A6A"></i><span>#6A6A6A<br>other (light)</span></div>
-<div class="sw"><i style="background:#5C905D"></i><span>#5C905D<br>chromatic (light)</span></div>
-<div class="sw"><i style="background:#47309C"></i><span>#47309C<br>accent (light)</span></div>
-<div class="sw"><i style="background:#7B574A"></i><span>#7B574A<br>other (light)</span></div>
-<div class="sw"><i style="background:#21212C"></i><span>#21212C<br>text_primary (light)</span></div>
-<div class="sw"><i style="background:#4D4D56"></i><span>#4D4D56<br>other (light)</span></div>
-<div class="sw"><i style="background:#6F7073"></i><span>#6F7073<br>other (light)</span></div>
-<div class="sw"><i style="background:#393939"></i><span>#393939<br>other (light)</span></div>
-<div class="sw"><i style="background:#2D2D2D"></i><span>#2D2D2D<br>other (light)</span></div>
-</div><h2>Type scale</h2><ul>
-<li>title_3: 18.5 pt, weight 600, e.g. Mastodon.social</li>
-<li>body: 16 pt, weight 400, e.g. This is the primary account for the Mastodon</li>
-<li>headline: 15.5 pt, weight 600, e.g. [name hidden]</li>
-<li>subheadline: 14.5 pt, weight 600, e.g. joinmastodon.org/sponsors#dona...</li>
-<li>footnote: 13.5 pt, weight 400, e.g. 181 people in the past 2 days</li>
-<li>caption: 12.5 pt, weight 400, e.g. powered by @ Mastodon</li>
-<li>caption_2: 10.5 pt, weight 400, e.g. INEEDTHE</li>
-<li>caption_3: 7.5 pt, weight 600, e.g. HI!HI.A/S/L?</li>
-</ul></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mastodon design tokens</title><style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--ink-2:#5E554C;--rule:#E4DDD3;
+--accent:#B4532A;--accent-wash:rgba(180,83,42,.16);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+::selection{background:var(--accent-wash)}
+.wrap{max-width:1112px;margin:0 auto;padding:32px 24px 96px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;color:var(--ink)}
+h1{font-size:28px;line-height:1.2;margin:0}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-2)}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;padding:0;list-style:none}
+
+.top h1{display:inline}
+.plat{color:var(--ink-2);margin-left:12px}
+.facts{color:var(--ink-2);margin:6px 0 0}
+.layout{margin-top:32px}
+@media (min-width:960px){
+.layout{display:grid;grid-template-columns:380px minmax(0,620px);gap:56px;align-items:start}
+.scene{position:sticky;top:24px}
+.side>h2:first-child{margin-top:0}
+}
+.stage{position:relative;width:min(360px,100%,calc((100vh - 210px)*var(--ar)));min-width:200px;
+border:1px solid var(--rule);border-radius:18px;overflow:hidden;background:var(--surface)}
+.stage img{display:block;width:100%;height:auto}
+.stage svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.stage svg rect{fill:var(--accent-wash);stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.stage svg line{stroke:var(--accent);stroke-width:2;stroke-dasharray:8 6;vector-effect:non-scaling-stroke}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.fx{animation:fade 160ms ease-out}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.th{position:relative;width:48px;padding:0;border:2px solid transparent;border-radius:8px;
+background:none;cursor:pointer;font:inherit}
+.th img{display:block;width:100%;height:auto;border-radius:5px;border:1px solid var(--rule)}
+.th[aria-current="true"]{border-color:var(--accent)}
+.th .n{position:absolute;right:-6px;bottom:-6px;min-width:18px;padding:0 5px;border-radius:9px;
+background:var(--accent);color:#fff;font:600 11px/18px var(--mono);text-align:center}
+.th .n[hidden]{display:none}
+.th:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cap{margin:12px 0 0;color:var(--ink-2);font-size:13px;line-height:1.5;max-width:360px;overflow-wrap:anywhere}
+.cap span{display:block}
+.side h2{font-size:20px;line-height:1.3;margin:40px 0 12px}
+.side h3{font-size:16px;line-height:1.3;margin:20px 0 6px;color:var(--ink-2)}
+.side ul{list-style:none;margin:0;padding:0}
+.side li+li{margin-top:2px}
+.note{color:var(--ink-2);margin:0 0 8px;font-size:13px}
+.m{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;align-items:center;
+width:100%;margin:0;padding:10px 12px;background:transparent;border:1px solid transparent;
+border-radius:10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.m.noi{grid-template-columns:minmax(0,1fr) auto}
+.m .ic{grid-row:1 / span 2}
+.m .l{min-width:0;overflow-wrap:anywhere}
+.m .v{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.m .meta{grid-column:2 / -1;color:var(--ink-2);font-family:var(--mono);font-size:13px;
+font-variant-numeric:tabular-nums;line-height:1.4}
+.m.noi .meta{grid-column:1 / -1}
+.m.t{display:block}
+.m.t .smp{display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+line-height:1.3;font-family:var(--sans)}
+.m.t .meta{display:block;margin-top:4px}
+@media (hover:hover){.m:hover{background:var(--surface)}}
+.m[aria-pressed="true"]{background:var(--surface);border-color:var(--accent)}
+.m:active{transform:scale(.985)}
+.m:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{display:block;width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.08)}
+.rd{display:block;width:28px;height:28px;border:1.5px solid var(--ink);border-right:0;border-bottom:0;background:transparent}
+.nm{color:var(--ink-2)}
+.nm li{padding:2px 12px}
+@media (prefers-reduced-motion:reduce){.fx{animation:none}.m{transition:none}.m:active{transform:none}}
+</style></head>
+<body style="--ar:0.4621">
+<div class="wrap">
+<header class="top"><h1>Mastodon</h1><span class="plat">iOS</span>
+<p class="facts">3 screens · iOS · 1170×2532 @3x · app-design-md 0.1.0</p>
+<ul class="links"><li><a href="DESIGN.md">DESIGN.md</a></li><li><a href="DESIGN-swiftui.md">DESIGN-swiftui.md</a></li><li><a href="DESIGN-android.md">DESIGN-android.md</a></li><li><a href="DESIGN-expo.md">DESIGN-expo.md</a></li><li><a href="tokens.json">tokens.json</a></li><li><a href="COMPARAISON.md">COMPARAISON.md</a></li><li><a href="SOURCES.md">SOURCES.md</a></li></ul></header>
+<main class="layout">
+<section class="scene" aria-label="Screens">
+<div class="stage"><img id="shot" src="screens/mastodon_explore.png" alt="mastodon_explore.png screenshot"><svg id="ov" viewBox="0 0 1170 2532" aria-hidden="true"></svg></div>
+<div class="thumbs"><button type="button" class="th" data-i="0" aria-label="mastodon_explore.png" aria-current="true"><img src="screens/mastodon_explore.png" alt=""><span class="n" hidden></span></button><button type="button" class="th" data-i="1" aria-label="mastodon_profile.png" aria-current="false"><img src="screens/mastodon_profile.png" alt=""><span class="n" hidden></span></button><button type="button" class="th" data-i="2" aria-label="mastodon_tags.png" aria-current="false"><img src="screens/mastodon_tags.png" alt=""><span class="n" hidden></span></button></div>
+<p class="cap" aria-live="polite"><span id="cap1" class="mono"></span><span id="cap2" class="mono"></span></p>
+</section>
+<div class="side">
+<h2>Colors</h2><ul><li><button type="button" class="m " data-key="background" aria-pressed="false"><span class="ic sw" style="background:#FFFFFF"></span><span class="l">Background</span><span class="v">#FFFFFF</span><span class="meta">73 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="text_primary" aria-pressed="false"><span class="ic sw" style="background:#21212C"></span><span class="l">Text primary</span><span class="v">#21212C</span><span class="meta">&lt;1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="text_secondary" aria-pressed="false"><span class="ic sw" style="background:#64646B"></span><span class="l">Text secondary</span><span class="v">#64646B</span><span class="meta">&lt;1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="accent" aria-pressed="false"><span class="ic sw" style="background:#47309C"></span><span class="l">Accent</span><span class="v">#47309C</span><span class="meta">&lt;1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="separator" aria-pressed="false"><span class="ic sw" style="background:#E2DFF7"></span><span class="l">Separator</span><span class="v">#E2DFF7</span><span class="meta">1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="color:705dd6" aria-pressed="false"><span class="ic sw" style="background:#705DD6"></span><span class="l">Other</span><span class="v">#705DD6</span><span class="meta">2 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="color:fef7ff" aria-pressed="false"><span class="ic sw" style="background:#FEF7FF"></span><span class="l">Other</span><span class="v">#FEF7FF</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:f6f6f7" aria-pressed="false"><span class="ic sw" style="background:#F6F6F7"></span><span class="l">Other</span><span class="v">#F6F6F7</span><span class="meta">&lt;1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="color:f3eae1" aria-pressed="false"><span class="ic sw" style="background:#F3EAE1"></span><span class="l">Other</span><span class="v">#F3EAE1</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:3e7f63" aria-pressed="false"><span class="ic sw" style="background:#3E7F63"></span><span class="l">Other</span><span class="v">#3E7F63</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:788062" aria-pressed="false"><span class="ic sw" style="background:#788062"></span><span class="l">Other</span><span class="v">#788062</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:f4f2fc" aria-pressed="false"><span class="ic sw" style="background:#F4F2FC"></span><span class="l">Other</span><span class="v">#F4F2FC</span><span class="meta">&lt;1 % · 2/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="color:cdd7e1" aria-pressed="false"><span class="ic sw" style="background:#CDD7E1"></span><span class="l">Other</span><span class="v">#CDD7E1</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:f4f8fb" aria-pressed="false"><span class="ic sw" style="background:#F4F8FB"></span><span class="l">Other</span><span class="v">#F4F8FB</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:6a6a6a" aria-pressed="false"><span class="ic sw" style="background:#6A6A6A"></span><span class="l">Other</span><span class="v">#6A6A6A</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:5c905d" aria-pressed="false"><span class="ic sw" style="background:#5C905D"></span><span class="l">Other</span><span class="v">#5C905D</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:7b574a" aria-pressed="false"><span class="ic sw" style="background:#7B574A"></span><span class="l">Other</span><span class="v">#7B574A</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:4d4d56" aria-pressed="false"><span class="ic sw" style="background:#4D4D56"></span><span class="l">Other</span><span class="v">#4D4D56</span><span class="meta">&lt;1 % · 3/3 screens · conf 0.9</span></button></li><li><button type="button" class="m " data-key="color:6f7073" aria-pressed="false"><span class="ic sw" style="background:#6F7073"></span><span class="l">Other</span><span class="v">#6F7073</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.7</span></button></li><li><button type="button" class="m " data-key="color:393939" aria-pressed="false"><span class="ic sw" style="background:#393939"></span><span class="l">Other</span><span class="v">#393939</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.5</span></button></li><li><button type="button" class="m " data-key="color:2d2d2d" aria-pressed="false"><span class="ic sw" style="background:#2D2D2D"></span><span class="l">Other</span><span class="v">#2D2D2D</span><span class="meta">&lt;1 % · 1/3 screens · conf 0.5</span></button></li></ul>
+<h2>Type scale</h2><p class="note">Font family: SF Pro (assumed)</p><ul><li><button type="button" class="m t" data-key="type:title_3" aria-pressed="false"><span class="smp" style="font-size:18.5px;font-weight:600">Mastodon.social</span><span class="meta">title_3 · 18.5 pt · 600 · line — · #21212C · 6×</span></button></li><li><button type="button" class="m t" data-key="type:body" aria-pressed="false"><span class="smp" style="font-size:16px;font-weight:400">This is the primary account for the Mastodon</span><span class="meta">body · 16 pt · 400 · line 20 pt · #21212C · 17×</span></button></li><li><button type="button" class="m t" data-key="type:headline" aria-pressed="false"><span class="smp" style="font-size:15.5px;font-weight:600">[name hidden]</span><span class="meta">headline · 15.5 pt · 600 · line — · #21212C · 8×</span></button></li><li><button type="button" class="m t" data-key="type:subheadline" aria-pressed="false"><span class="smp" style="font-size:14.5px;font-weight:600">joinmastodon.org/sponsors#dona...</span><span class="meta">subheadline · 14.5 pt · 600 · line — · #21212C · 25×</span></button></li><li><button type="button" class="m t" data-key="type:footnote" aria-pressed="false"><span class="smp" style="font-size:13.5px;font-weight:400">181 people in the past 2 days</span><span class="meta">footnote · 13.5 pt · 400 · line — · #4D4D56 · 21×</span></button></li><li><button type="button" class="m t" data-key="type:caption" aria-pressed="false"><span class="smp" style="font-size:12.5px;font-weight:400">powered by @ Mastodon</span><span class="meta">caption · 12.5 pt · 400 · line — · #64646B · 3×</span></button></li><li><button type="button" class="m t" data-key="type:caption_2" aria-pressed="false"><span class="smp" style="font-size:10.5px;font-weight:400">INEEDTHE</span><span class="meta">caption_2 · 10.5 pt · 400 · line 17.6 pt · #313131 · 2×</span></button></li><li><button type="button" class="m t" data-key="type:caption_3" aria-pressed="false"><span class="smp" style="font-size:7.5px;font-weight:600">HI!HI.A/S/L?</span><span class="meta">caption_3 · 7.5 pt · 600 · line — · #2D2D2D · 3×</span></button></li></ul>
+<h2>Spacing &amp; shape</h2><ul><li><button type="button" class="m noi" data-key="margin_horizontal" aria-pressed="false"><span class="l">Margin horizontal</span><span class="v">16.5 pt</span><span class="meta">34× · 3/3 screens · conf 0.89</span></button></li><li><button type="button" class="m noi" data-key="gutter" aria-pressed="false"><span class="l">Gutter</span><span class="v">8 pt</span><span class="meta">1× · 1/3 screens · conf 0.65</span></button></li><li><button type="button" class="m noi" data-key="stack_gap" aria-pressed="false"><span class="l">Stack gap</span><span class="v">32 pt</span><span class="meta">1× · 1/3 screens · conf 0.65</span></button></li><li><button type="button" class="m noi" data-key="list_row_height" aria-pressed="false"><span class="l">List row height</span><span class="v">69 pt</span><span class="meta">7× · 1/3 screens · conf 0.89</span></button></li><li><button type="button" class="m noi" data-key="separator_thickness" aria-pressed="false"><span class="l">Separator thickness</span><span class="v">1 pt</span><span class="meta">24× · 3/3 screens · conf 0.95</span></button></li><li><button type="button" class="m noi" data-key="tab_bar_height" aria-pressed="false"><span class="l">Tab bar height</span><span class="v">59 pt</span><span class="meta">1× · 1/3 screens · conf 0.8</span></button></li><li><button type="button" class="m noi" data-key="grid" aria-pressed="false"><span class="l">Grid</span><span class="v">8 pt</span><span class="meta">7× · 3/3 screens · conf 0.83</span></button></li><li><button type="button" class="m " data-key="radius:16" aria-pressed="false"><span class="ic rd" style="border-radius:16px"></span><span class="l">Radius (pill)</span><span class="v">16 pt</span><span class="meta">3× · 3/3 screens · conf 0.79</span></button></li><li><button type="button" class="m " data-key="radius:20" aria-pressed="false"><span class="ic rd" style="border-radius:20px"></span><span class="l">Radius (pill)</span><span class="v">20 pt</span><span class="meta">2× · 1/3 screens · conf 0.66</span></button></li><li><button type="button" class="m noi" data-key="touch:40" aria-pressed="false"><span class="l">Touch target (button)</span><span class="v">40 pt</span><span class="meta">1× · 1/3 screens · conf 0.51</span></button></li><li><button type="button" class="m noi" data-key="touch:69" aria-pressed="false"><span class="l">Touch target (list_row)</span><span class="v">69 pt</span><span class="meta">7× · 1/3 screens · conf 0.88</span></button></li><li><button type="button" class="m noi" data-key="touch:49" aria-pressed="false"><span class="l">Touch target (list_row)</span><span class="v">49 pt</span><span class="meta">3× · 1/3 screens · conf 0.73</span></button></li><li><button type="button" class="m noi" data-key="touch:38" aria-pressed="false"><span class="l">Touch target (list_row)</span><span class="v">38 pt</span><span class="meta">2× · 2/3 screens · conf 0.62</span></button></li></ul>
+<h2>Not measured</h2><ul class="nm"><li>Surface: no neutral surface color above 1% of the pixels</li><li>Text tertiary: no text of this contrast found</li><li>On accent: no text found on the accent color</li><li>Card padding: no text inside a shape</li><li>Status bar height: no status bar in the capture (e.g. web page)</li><li>Nav bar height: no full-width hairline or bar region in the top quarter</li></ul>
+</div>
+</main>
+</div>
+<script type="application/json" id="data">{"app": "Mastodon", "screens": [{"file": "mastodon_explore.png", "path": "screens/mastodon_explore.png", "w": 1170, "h": 2532, "scale": 3.0, "mode": "light"}, {"file": "mastodon_profile.png", "path": "screens/mastodon_profile.png", "w": 1170, "h": 2532, "scale": 3.0, "mode": "light"}, {"file": "mastodon_tags.png", "path": "screens/mastodon_tags.png", "w": 1170, "h": 2532, "scale": 3.0, "mode": "light"}], "measures": {"background": {"label": "Background", "value": "#FFFFFF", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [0, 519, 1170, 1836]}, {"file": "mastodon_explore.png", "box": [0, 492, 1170, 1434]}, {"file": "mastodon_explore.png", "box": [0, 0, 1170, 489]}, {"file": "mastodon_tags.png", "box": [0, 0, 1170, 489]}, {"file": "mastodon_explore.png", "box": [0, 1929, 1170, 426]}, {"file": "mastodon_tags.png", "box": [0, 1320, 1170, 204]}, {"file": "mastodon_tags.png", "box": [0, 1734, 1170, 204]}, {"file": "mastodon_tags.png", "box": [0, 1113, 1170, 204]}]}, "text_primary": {"label": "Text primary", "value": "#21212C", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [345, 648, 18, 36]}, {"file": "mastodon_explore.png", "box": [492, 63, 21, 39]}, {"file": "mastodon_tags.png", "box": [492, 63, 21, 39]}, {"file": "mastodon_profile.png", "box": [333, 648, 7, 36]}, {"file": "mastodon_profile.png", "box": [50, 1142, 950, 43]}, {"file": "mastodon_profile.png", "box": [52, 1479, 1007, 42]}, {"file": "mastodon_profile.png", "box": [50, 974, 924, 44]}, {"file": "mastodon_explore.png", "box": [194, 752, 849, 35]}]}, "text_secondary": {"label": "Text secondary", "value": "#64646B", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [76, 204, 1018, 3]}, {"file": "mastodon_explore.png", "box": [76, 318, 1018, 3]}, {"file": "mastodon_tags.png", "box": [76, 204, 1018, 3]}, {"file": "mastodon_tags.png", "box": [76, 318, 1018, 3]}, {"file": "mastodon_explore.png", "box": [276, 2481, 14, 14]}, {"file": "mastodon_profile.png", "box": [276, 2481, 14, 14]}, {"file": "mastodon_tags.png", "box": [276, 2481, 14, 14]}, {"file": "mastodon_explore.png", "box": [50, 2469, 424, 34]}]}, "accent": {"label": "Accent", "value": "#47309C", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [137, 483, 116, 9]}, {"file": "mastodon_tags.png", "box": [527, 483, 116, 9]}, {"file": "mastodon_profile.png", "box": [75, 2034, 676, 38]}, {"file": "mastodon_profile.png", "box": [77, 1872, 422, 38]}, {"file": "mastodon_profile.png", "box": [48, 1361, 506, 47]}, {"file": "mastodon_profile.png", "box": [619, 1710, 404, 38]}, {"file": "mastodon_profile.png", "box": [75, 1710, 329, 38]}, {"file": "mastodon_explore.png", "box": [193, 857, 349, 39]}]}, "separator": {"label": "Separator", "value": "#E2DFF7", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [0, 1926, 1170, 3]}, {"file": "mastodon_profile.png", "box": [0, 2355, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 696, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 903, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 1110, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 1317, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 1524, 1170, 3]}, {"file": "mastodon_tags.png", "box": [0, 1731, 1170, 3]}]}, "color:705dd6": {"label": "Other", "value": "#705DD6", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [49, 2181, 928, 120]}, {"file": "mastodon_explore.png", "box": [778, 2397, 223, 96]}, {"file": "mastodon_profile.png", "box": [778, 2397, 223, 96]}, {"file": "mastodon_tags.png", "box": [778, 2397, 223, 96]}, {"file": "mastodon_profile.png", "box": [507, 1656, 42, 42]}, {"file": "mastodon_profile.png", "box": [1050, 1656, 42, 42]}, {"file": "mastodon_profile.png", "box": [1050, 1818, 42, 42]}, {"file": "mastodon_profile.png", "box": [1050, 1980, 42, 42]}]}, "color:fef7ff": {"label": "Other", "value": "#FEF7FF", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [440, 389, 289, 127]}, {"file": "mastodon_profile.png", "box": [440, 156, 289, 39]}, {"file": "mastodon_profile.png", "box": [440, 349, 289, 37]}]}, "color:f6f6f7": {"label": "Other", "value": "#F6F6F7", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [1002, 2181, 120, 120]}, {"file": "mastodon_explore.png", "box": [192, 1698, 174, 72]}, {"file": "mastodon_explore.png", "box": [1026, 2397, 96, 96]}, {"file": "mastodon_profile.png", "box": [1026, 2397, 96, 96]}, {"file": "mastodon_tags.png", "box": [1026, 2397, 96, 96]}]}, "color:f3eae1": {"label": "Other", "value": "#F3EAE1", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [440, 197, 38, 127]}, {"file": "mastodon_profile.png", "box": [691, 197, 38, 150]}, {"file": "mastodon_profile.png", "box": [481, 197, 107, 135]}, {"file": "mastodon_profile.png", "box": [612, 226, 76, 104]}, {"file": "mastodon_profile.png", "box": [612, 197, 35, 25]}, {"file": "mastodon_profile.png", "box": [577, 197, 32, 25]}]}, "color:3e7f63": {"label": "Other", "value": "#3E7F63", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [0, 232, 92, 69]}, {"file": "mastodon_profile.png", "box": [81, 262, 85, 71]}, {"file": "mastodon_profile.png", "box": [312, 452, 70, 64]}, {"file": "mastodon_profile.png", "box": [13, 354, 62, 55]}]}, "color:788062": {"label": "Other", "value": "#788062", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [1046, 364, 85, 72]}, {"file": "mastodon_profile.png", "box": [977, 314, 78, 69]}, {"file": "mastodon_profile.png", "box": [1041, 471, 94, 31]}, {"file": "mastodon_profile.png", "box": [1134, 336, 36, 60]}, {"file": "mastodon_profile.png", "box": [993, 427, 60, 18]}, {"file": "mastodon_profile.png", "box": [1132, 426, 38, 17]}]}, "color:f4f2fc": {"label": "Other", "value": "#F4F2FC", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [1029, 1707, 60, 36]}, {"file": "mastodon_tags.png", "box": [1073, 1386, 43, 66]}, {"file": "mastodon_tags.png", "box": [1075, 1801, 41, 65]}, {"file": "mastodon_tags.png", "box": [1074, 1182, 37, 63]}, {"file": "mastodon_tags.png", "box": [1074, 2009, 37, 64]}, {"file": "mastodon_tags.png", "box": [1075, 975, 36, 63]}, {"file": "mastodon_tags.png", "box": [1075, 561, 36, 63]}, {"file": "mastodon_tags.png", "box": [1075, 2217, 36, 63]}]}, "color:cdd7e1": {"label": "Other", "value": "#CDD7E1", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [967, 190, 155, 82]}]}, "color:f4f8fb": {"label": "Other", "value": "#F4F8FB", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [205, 183, 199, 81]}, {"file": "mastodon_profile.png", "box": [975, 176, 150, 74]}, {"file": "mastodon_profile.png", "box": [130, 196, 36, 20]}, {"file": "mastodon_profile.png", "box": [954, 248, 20, 22]}, {"file": "mastodon_profile.png", "box": [1120, 248, 15, 19]}]}, "color:6a6a6a": {"label": "Other", "value": "#6A6A6A", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [215, 1317, 187, 26]}]}, "color:5c905d": {"label": "Other", "value": "#5C905D", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [0, 468, 58, 48]}]}, "color:7b574a": {"label": "Other", "value": "#7B574A", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [1077, 440, 22, 44]}]}, "color:4d4d56": {"label": "Other", "value": "#4D4D56", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [757, 1997, 11, 12]}, {"file": "mastodon_explore.png", "box": [479, 560, 12, 12]}, {"file": "mastodon_profile.png", "box": [50, 715, 610, 43]}, {"file": "mastodon_explore.png", "box": [194, 584, 529, 60]}, {"file": "mastodon_tags.png", "box": [49, 1435, 529, 37]}, {"file": "mastodon_tags.png", "box": [50, 607, 520, 37]}, {"file": "mastodon_tags.png", "box": [50, 814, 519, 37]}, {"file": "mastodon_tags.png", "box": [50, 1021, 519, 37]}]}, "color:6f7073": {"label": "Other", "value": "#6F7073", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [631, 1997, 13, 15]}]}, "color:393939": {"label": "Other", "value": "#393939", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [950, 1379, 122, 36]}, {"file": "mastodon_explore.png", "box": [353, 1057, 138, 46]}, {"file": "mastodon_explore.png", "box": [970, 941, 92, 44]}]}, "color:2d2d2d": {"label": "Other", "value": "#2D2D2D", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [369, 1018, 101, 34]}, {"file": "mastodon_explore.png", "box": [370, 972, 99, 31]}, {"file": "mastodon_explore.png", "box": [370, 984, 100, 29]}, {"file": "mastodon_explore.png", "box": [370, 1033, 102, 32]}]}, "type:title_3": {"label": "title_3", "value": "18.5 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [491, 63, 191, 51]}, {"file": "mastodon_explore.png", "box": [52, 2399, 430, 41]}, {"file": "mastodon_profile.png", "box": [454, 63, 263, 40]}, {"file": "mastodon_profile.png", "box": [52, 2399, 430, 41]}, {"file": "mastodon_tags.png", "box": [491, 63, 191, 51]}, {"file": "mastodon_tags.png", "box": [52, 2399, 430, 41]}]}, "type:body": {"label": "body", "value": "16 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [50, 974, 924, 44]}, {"file": "mastodon_explore.png", "box": [193, 857, 349, 39]}, {"file": "mastodon_explore.png", "box": [194, 686, 883, 35]}, {"file": "mastodon_explore.png", "box": [755, 1983, 120, 38]}, {"file": "mastodon_explore.png", "box": [195, 2189, 840, 44]}, {"file": "mastodon_profile.png", "box": [50, 1142, 950, 43]}, {"file": "mastodon_profile.png", "box": [52, 1310, 804, 43]}, {"file": "mastodon_profile.png", "box": [52, 1479, 1007, 42]}]}, "type:headline": {"label": "headline", "value": "15.5 pt", "kind": "box", "sources": [{"file": "mastodon_tags.png", "box": [48, 1582, 386, 41]}, {"file": "mastodon_explore.png", "box": [195, 545, 401, 44]}, {"file": "mastodon_explore.png", "box": [234, 1547, 340, 34]}, {"file": "mastodon_profile.png", "box": [50, 870, 105, 33]}, {"file": "mastodon_profile.png", "box": [336, 870, 42, 33]}, {"file": "mastodon_profile.png", "box": [623, 870, 77, 33]}, {"file": "mastodon_profile.png", "box": [910, 873, 101, 33]}, {"file": "mastodon_explore.png", "box": [193, 1981, 452, 45]}]}, "type:subheadline": {"label": "subheadline", "value": "14.5 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [75, 1710, 329, 38]}, {"file": "mastodon_profile.png", "box": [619, 1710, 404, 38]}, {"file": "mastodon_profile.png", "box": [77, 1872, 422, 38]}, {"file": "mastodon_profile.png", "box": [75, 2034, 676, 38]}, {"file": "mastodon_explore.png", "box": [266, 1838, 51, 31]}, {"file": "mastodon_explore.png", "box": [141, 401, 109, 31]}, {"file": "mastodon_explore.png", "box": [491, 401, 189, 40]}, {"file": "mastodon_explore.png", "box": [920, 401, 111, 31]}]}, "type:footnote": {"label": "footnote", "value": "13.5 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [51, 821, 171, 28]}, {"file": "mastodon_profile.png", "box": [624, 821, 97, 28]}, {"file": "mastodon_profile.png", "box": [78, 1664, 198, 36]}, {"file": "mastodon_profile.png", "box": [78, 1826, 77, 36]}, {"file": "mastodon_profile.png", "box": [78, 1988, 127, 28]}, {"file": "mastodon_profile.png", "box": [620, 1663, 237, 29]}, {"file": "mastodon_tags.png", "box": [50, 814, 519, 37]}, {"file": "mastodon_tags.png", "box": [50, 1021, 519, 37]}]}, "type:caption": {"label": "caption", "value": "12.5 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [50, 2469, 424, 34]}, {"file": "mastodon_profile.png", "box": [50, 2469, 424, 34]}, {"file": "mastodon_tags.png", "box": [50, 2469, 424, 34]}]}, "type:caption_2": {"label": "caption_2", "value": "10.5 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [370, 1033, 102, 32]}, {"file": "mastodon_explore.png", "box": [370, 984, 100, 29]}]}, "type:caption_3": {"label": "caption_3", "value": "7.5 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [369, 1018, 101, 34]}, {"file": "mastodon_explore.png", "box": [370, 972, 99, 31]}, {"file": "mastodon_explore.png", "box": [950, 1379, 122, 36]}]}, "margin_horizontal": {"label": "Margin horizontal", "value": "16.5 pt", "kind": "margin", "sources": [{"file": "mastodon_profile.png", "box": [48, 1028, 595, 44]}, {"file": "mastodon_tags.png", "box": [48, 1172, 293, 40]}, {"file": "mastodon_tags.png", "box": [48, 2206, 540, 41]}, {"file": "mastodon_tags.png", "box": [48, 1379, 122, 31]}, {"file": "mastodon_tags.png", "box": [48, 550, 501, 41]}, {"file": "mastodon_tags.png", "box": [48, 757, 568, 41]}, {"file": "mastodon_tags.png", "box": [48, 1999, 455, 41]}, {"file": "mastodon_tags.png", "box": [48, 964, 321, 32]}], "num": 16.5}, "gutter": {"label": "Gutter", "value": "8 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [48, 2181, 1074, 120]}]}, "stack_gap": {"label": "Stack gap", "value": "32 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [48, 2181, 954, 312]}]}, "list_row_height": {"label": "List row height", "value": "69 pt", "kind": "box", "sources": [{"file": "mastodon_tags.png", "box": [0, 696, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 903, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1110, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1317, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1524, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1731, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1938, 1170, 210]}]}, "separator_thickness": {"label": "Separator thickness", "value": "1 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [76, 204, 1018, 3]}, {"file": "mastodon_explore.png", "box": [76, 318, 1018, 3]}, {"file": "mastodon_explore.png", "box": [255, 489, 915, 3]}, {"file": "mastodon_explore.png", "box": [230, 1659, 854, 3]}, {"file": "mastodon_explore.png", "box": [0, 1926, 1170, 3]}, {"file": "mastodon_explore.png", "box": [640, 2355, 530, 3]}, {"file": "mastodon_profile.png", "box": [65, 1626, 497, 3]}, {"file": "mastodon_profile.png", "box": [65, 1773, 497, 3]}]}, "tab_bar_height": {"label": "Tab bar height", "value": "59 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [0, 2355, 1170, 177]}]}, "grid": {"label": "Grid", "value": "8 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [48, 1028, 595, 44]}, {"file": "mastodon_profile.png", "box": [48, 2181, 1074, 120]}, {"file": "mastodon_profile.png", "box": [48, 2181, 954, 312]}, {"file": "mastodon_tags.png", "box": [0, 696, 1170, 210]}, {"file": "mastodon_explore.png", "box": [777, 2397, 225, 96]}, {"file": "mastodon_profile.png", "box": [1002, 2181, 120, 120]}, {"file": "mastodon_profile.png", "box": [1046, 364, 85, 72]}]}, "radius:16": {"label": "Radius (pill)", "value": "16 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [777, 2397, 225, 96]}, {"file": "mastodon_profile.png", "box": [777, 2397, 225, 96]}, {"file": "mastodon_tags.png", "box": [777, 2397, 225, 96]}]}, "radius:20": {"label": "Radius (pill)", "value": "20 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [1002, 2181, 120, 120]}, {"file": "mastodon_profile.png", "box": [48, 2181, 930, 120]}]}, "touch:40": {"label": "Touch target (button)", "value": "40 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [48, 2181, 930, 120]}]}, "touch:69": {"label": "Touch target (list_row)", "value": "69 pt", "kind": "box", "sources": [{"file": "mastodon_tags.png", "box": [0, 696, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 903, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1110, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1317, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1524, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1731, 1170, 210]}, {"file": "mastodon_tags.png", "box": [0, 1938, 1170, 210]}]}, "touch:49": {"label": "Touch target (list_row)", "value": "49 pt", "kind": "box", "sources": [{"file": "mastodon_profile.png", "box": [65, 1626, 497, 150]}, {"file": "mastodon_profile.png", "box": [65, 1788, 1040, 150]}, {"file": "mastodon_profile.png", "box": [65, 1950, 1040, 150]}]}, "touch:38": {"label": "Touch target (list_row)", "value": "38 pt", "kind": "box", "sources": [{"file": "mastodon_explore.png", "box": [76, 204, 1018, 117]}, {"file": "mastodon_tags.png", "box": [76, 204, 1018, 117]}]}}, "margin": 16.5}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+var S=D.screens,M=D.measures,NS='http://www.w3.org/2000/svg';
+var img=document.getElementById('shot'),svg=document.getElementById('ov');
+var cap1=document.getElementById('cap1'),cap2=document.getElementById('cap2');
+var thumbs=[].slice.call(document.querySelectorAll('.th'));
+var btns=[].slice.call(document.querySelectorAll('.m'));
+var cur=0,sel=null;
+function count(m,file){var n=0;m.sources.forEach(function(s){if(s.file===file)n++;});return n;}
+function el(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function plural(n){return n+' source'+(n===1?'':'s');}
+function marginLines(g,s,pt){
+  var x=pt*s.scale;
+  [x,s.w-x].forEach(function(px){g.appendChild(el('line',{x1:px,x2:px,y1:0,y2:s.h,'class':'fx'}));});
+}
+function render(){
+  var s=S[cur],m=sel?M[sel]:null,i;
+  if(img.getAttribute('src')!==s.path)img.setAttribute('src',s.path);
+  img.setAttribute('alt',s.file+' screenshot');
+  svg.setAttribute('viewBox','0 0 '+s.w+' '+s.h);
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  if(m===null){
+    if(D.margin!==null){var g0=el('g',{opacity:'.55'});marginLines(g0,s,D.margin);svg.appendChild(g0);}
+  }else if(m.kind==='margin'){
+    var g1=el('g',{});marginLines(g1,s,m.num);svg.appendChild(g1);
+  }else{
+    m.sources.forEach(function(b){
+      if(b.file!==s.file)return;
+      svg.appendChild(el('rect',{x:b.box[0],y:b.box[1],width:b.box[2],height:b.box[3],'class':'fx'}));
+    });
+  }
+  thumbs.forEach(function(t,k){
+    t.setAttribute('aria-current',k===cur?'true':'false');
+    var n=m?count(m,S[k].file):0,b=t.querySelector('.n');
+    b.textContent=n;b.hidden=!n;
+  });
+  cap1.textContent=s.file+' · '+s.w+'×'+s.h+' · '+s.mode;
+  if(m){
+    var here=count(m,s.file);
+    cap2.textContent=m.label+' · '+m.value+' · '+plural(here)+' here · '+(m.sources.length-here)+' on other screens';
+  }else cap2.textContent='';
+  btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-key')===sel?'true':'false');});
+}
+function select(key,fromHash){
+  if(key&&!M[key]&&M['dark:'+key])key='dark:'+key;
+  if(!key||!M[key]||key===sel){sel=null;}
+  else{
+    sel=key;
+    var m=M[key],first=-1;
+    for(var k=0;k<S.length&&first<0;k++)if(count(m,S[k].file))first=k;
+    if(first>=0)cur=first;
+  }
+  render();
+  try{history.replaceState(null,'',sel?'#select='+encodeURIComponent(sel):location.pathname+location.search);}catch(e){}
+  if(fromHash&&sel){var b=document.querySelector('.m[data-key="'+sel.replace(/"/g,'')+'"]');
+    if(b)window.requestAnimationFrame(function(){var r=b.getBoundingClientRect();
+      if(r.top<0||r.bottom>window.innerHeight)window.scrollTo(0,Math.max(0,window.pageYOffset+r.top-120));});}
+}
+btns.forEach(function(b){b.addEventListener('click',function(){select(b.getAttribute('data-key'));});});
+thumbs.forEach(function(t,k){t.addEventListener('click',function(){cur=k;render();});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sel){sel=null;render();try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}});
+function fromHash(){
+  var h=location.hash.match(/select=([^&]+)/);
+  if(h){var k=decodeURIComponent(h[1]);if(k!==sel||!sel){sel=null;select(k,true);}}
+}
+window.addEventListener('hashchange',function(){var h=location.hash.match(/select=([^&]+)/);if(h&&decodeURIComponent(h[1])!==sel)fromHash();});
+render();
+fromHash();
+})();
+</script>
+</body></html>
