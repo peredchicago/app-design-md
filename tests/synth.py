@@ -1,5 +1,6 @@
 """Synthetic screens with KNOWN ground truth (all coordinates in points)."""
 import copy
+import os
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -10,6 +11,9 @@ FONTS = {
     600: "C:/Windows/Fonts/seguisb.ttf",
     700: "C:/Windows/Fonts/segoeuib.ttf",
 }
+if not os.path.exists(FONTS[400]):  # the known truths are drawn in Segoe UI (Windows fonts)
+    import pytest
+    pytest.skip("synthetic screens need the Windows Segoe UI fonts", allow_module_level=True)
 SS = 4  # supersampling factor
 
 

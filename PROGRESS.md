@@ -21,7 +21,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 - [x] L4 Component specs + WCAG contrast table
 - [x] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
 - [x] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
-- [ ] L7 Hygiene + CI
+- [x] L7 Hygiene + CI
 - [ ] L8 Presentation: README, docs/ site, images
 
 ## Architecture contract
@@ -99,9 +99,12 @@ L1 (reliability), reviewed by an advisor before building:
 - (L6) The reference DESIGN.md files of the examples are not available offline, so each example has `reference-excerpt.md` (only the reference values already quoted in its table) and `AUDIT.md` generated from it; COMPARISON.md (renamed from COMPARAISON.md) keeps the hand-made table with the independent pixel-probe column and links AUDIT.md. Re-checked: no measured value in the tables changed after the L1-L4 regenerations.
 - (L6) `capture` lives in `app_design_md/capture.py` (scripts/capture_web.py is a wrapper); `websocket-client` is the `[capture]` extra, imported lazily; Chrome is found via `CHROME` or the usual install paths, else a clear error (exit 2). All heavy imports in cli.py are lazy, so `--help` works without the dependencies.
 - (L6) Packaging checked offline: `uv build --wheel --offline` → app_design_md-0.2.0 wheel with both packages and the `app-design-md` entry point; installed with `--no-deps` in a scratch venv, `app-design-md --help` lists analyze/preview/audit/capture. A real `pipx install git+…` (network) was not run.
+- (L7) CI (.github/workflows/ci.yml): ubuntu-latest + windows-latest x Python 3.10 / 3.12, `pip install -e ".[dev]"`, pytest, then on Windows `scripts/accuracy.py` failing on any FAIL row. The synthetic known-truth screens are drawn in Segoe UI, so their tests skip where the Windows fonts are missing (Linux runs the examples, codegen, audit, CLI and render tests); the fresh-OCR stability check skips on CI (engine-version dependent) while reproduction from ocr.json runs everywhere. Not run on GitHub from here (no push); Python 3.10 only checked by compiling every module.
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L7: CI workflow, tests/_gen_check.py removed, COMPARISON.md links fixed, .gitignore covers build artefacts; 195 tests green, 6 skipped; accuracy 40/40 PASS.
 
 - L6: audit + capture commands, version 0.2.0, extras [dev]/[capture], CHANGELOG.md; 195 tests green, 6 skipped.
 

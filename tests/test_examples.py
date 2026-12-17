@@ -4,6 +4,7 @@ Full pipeline from the committed OCR (ocr.json) on every OS; fresh OCR == ocr.js
 (the examples were generated there; the OCR engine's floats can differ on another OS/CPU).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -33,6 +34,8 @@ def test_example_reproduces_tokens(app, tmp_path):
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="examples' OCR was recorded on Windows")
+@pytest.mark.skipif(bool(os.environ.get("CI")), reason="fresh OCR depends on the installed OCR engine "
+                    "version; CI checks reproducibility from the committed ocr.json")
 @pytest.mark.parametrize("app", APPS)
 def test_example_ocr_is_stable(app):
     from app_design_md.typography import ocr_raw
