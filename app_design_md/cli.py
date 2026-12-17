@@ -1,0 +1,75 @@
+"""Command-line interface."""
+import argparse
+import sys
+from pathlib import Path
+
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
+
+EPILOG = """example:
+  app-design-md analyze shots/*.png --name myapp --platform ios --out ./design-out/myapp
+  app-design-md preview ./design-out/myapp
+"""
+
+
+def build_parser():
+    p = argparse.ArgumentParser(
+        prog="app-design-md",
+        description="Measure the design system of a mobile app from screenshots "
+                    "or a screen recording and write DESIGN.md files.",
+        epilog=EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+    a = sub.add_parser(
+        "analyze", help="analyze screenshots / videos",
+        description="Analyze screenshots or videos and write tokens.json, "
+                    "DESIGN*.md and preview.html.",
+        epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("inputs", nargs="+",
+                   help="images (png jpg jpeg webp bmp) or videos (mp4 mov m4v webm)")
+    a.add_argument("--name", required=True, help="app name")
+    a.add_argument("--platform", choices=["ios", "android"], default="ios",
+                   help="source platform (default: ios)")
+    a.add_argument("--out", default=None,
+                   help="output folder (default: ./design-out/<name>)")
+    a.add_argument("--scale", type=float, default=None,
+                   help="force the pixel density (e.g. 3 for @3x) instead of detecting it")
+    v = sub.add_parser("preview", help="(re)write preview.html for an output folder")
+    v.add_argument("folder", help="output folder produced by analyze")
+    return p
+
+
+def _check_inputs(inputs):
+    for i in inputs:
+        path = Path(i)
+        if not path.exists():
+            print("error: input not found: %s" % i, file=sys.stderr)
+            return 2
+        ext = path.suffix.lower()
+        if ext not in IMAGE_EXT and ext not in VIDEO_EXT:
+            print("error: unsupported file type: %s (supported: %s)"
+                  % (i, ", ".join(sorted(IMAGE_EXT | VIDEO_EXT))), file=sys.stderr)
+            return 2
+    return 0
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "analyze":
+        rc = _check_inputs(args.inputs)
+        if rc:
+            return rc
+        from . import pipeline
+        out = args.out or str(Path("design-out") / args.name)
+        pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale)
+        print("done: %s" % out)
+        return 0
+    if args.command == "preview":
+        from . import preview
+        if not Path(args.folder).is_dir():
+            print("error: folder not found: %s" % args.folder, file=sys.stderr)
+            return 2
+        print(preview.write_preview(args.folder))
+        return 0
+    return 2

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "app-design-md"
+version = "0.1.0"
+description = "Measure the design system of a mobile app from screenshots or video and write DESIGN.md files."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "pillow",
+    "numpy",
+    "opencv-python-headless",
+    "rapidocr-onnxruntime",
+]
+
+[project.scripts]
+app-design-md = "app_design_md.cli:main"
+
+[tool.setuptools]
+packages = ["app_design_md"]
