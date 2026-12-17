@@ -97,3 +97,11 @@ def test_bare_phone_mode():
     assert "html.bare,html.bare body{background:transparent}" in page
     assert ".bare header,.bare .modes" in page
     assert ".bare .phone{min-height:100vh;" in page
+
+
+def test_fidelity_in_header():
+    t = load("github")
+    assert "Fidelity" in render_all(t)["specimen.html"]
+    t.pop("fidelity")
+    out = render_all(t)["specimen.html"]
+    assert "Fidelity" not in out and "FIDELITY.md" not in out

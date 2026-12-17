@@ -47,6 +47,7 @@ Python ≥ 3.10. Screen recordings work too (`.mov`, `.mp4`; ffmpeg is used when
 | `specimen.html` | A screen rebuilt from `tokens.json` only, next to an original screenshot |
 | `PROMPT.md` | The measured tokens as a prompt for an AI coding tool, unknowns marked |
 | `preview.html` | Click a value, see where on which screenshot it was measured |
+| `FIDELITY.md`, `fidelity/` | Each screenshot rebuilt from `tokens.json` only, scored (colour, coverage, SSIM, geometry) |
 
 Unmeasured values stay comments in the code, never numbers. Component kinds (filled button, tonal
 chip…) and colour roles are inferred from shape and use, and are labelled so.
@@ -68,6 +69,19 @@ The GitHub example (public mobile website, 4 screenshots) compared with
 
 The miss is dark `bgColor-muted` (`#151B23`): the measured dark *surface* role is `#010409`, Primer's
 `bgColor-inset`; `#151B23` itself was measured, as a third surface.
+
+## Rebuilt from tokens: fidelity
+
+Every screenshot is rebuilt in headless Chrome from `tokens.json` alone (flat regions in their nearest token colour, components with their radius, border and shadow tokens) and compared with the original ([method and per-screen tables](docs/FIDELITY.md)).
+
+| Example | Screens | Score | Colour | Coverage | SSIM | Geometry |
+|---|---|---|---|---|---|---|
+| [GitHub](examples/github/FIDELITY.md) | 4 | 94.8 | 100.0 | 99.5 | 0.998 | 79.8 |
+| [Airbnb](examples/airbnb/FIDELITY.md) | 2 | 97.4 | 100.0 | 92.5 | 0.986 | 100.0 |
+| [Mastodon](examples/mastodon/FIDELITY.md) | 3 | 99.5 | 100.0 | 98.7 | 0.996 | 100.0 |
+| [Spotify](examples/spotify/FIDELITY.md) | 3 | 94.7 | 100.0 | 97.3 | 0.996 | 81.9 |
+
+Colour and coverage are near 100 by construction: the tokens were measured on the same pixels, so they show nothing was lost when merging, not independent truth. SSIM barely moves even with wrong colours, so it is weak. Geometry (radius, height and padding of each component box) is the informative part.
 
 ## Reference vs measured
 
@@ -103,7 +117,8 @@ app-design-md audit their-DESIGN.md --against design-out/Acme     # writes AUDIT
 
 | Command | Does |
 |---|---|
-| `analyze INPUTS --name N [--platform ios\|android\|web] [--font F] [--scale S] [--note T]` | Measure screenshots / recordings into an output folder |
+| `analyze INPUTS --name N [--platform ios\|android\|web] [--font F] [--scale S] [--note T] [--no-fidelity]` | Measure screenshots / recordings into an output folder |
+| `fidelity DIR` | Rebuild each screenshot from tokens.json only in headless Chrome and score it: colour ΔE2000, palette coverage, SSIM, component geometry; writes FIDELITY.md |
 | `preview DIR` | Rewrite `preview.html` for an output folder |
 | `audit FILE --against DIR` | Compare a DESIGN.md, theme or token file with the measurements (nearest value, gap, verdict, provenance) |
 | `capture URL [--dark] [--click TEXT]` | Screenshot a web page as an iPhone (headless Chrome; `pipx inject app-design-md websocket-client`) |

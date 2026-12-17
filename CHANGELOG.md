@@ -3,7 +3,14 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.2.0] - Unreleased
+## [0.3.0]
+
+### Added
+- Estimate recurring drop shadows on flat backgrounds, with source boxes and uncertainty. Weak evidence stays `not measured`.
+- `app-design-md fidelity DIR` checks how well the measured palette and component dimensions reproduce supported regions. Reports are available in the preview and on the example site. It does not score a full app reconstruction.
+- `analyze --no-fidelity` skips the optional Chrome render.
+
+## [0.2.0]
 
 ### Added
 - `theme/` code files written for every analysis: `Theme.swift`, `Theme.kt`, `theme.ts`,

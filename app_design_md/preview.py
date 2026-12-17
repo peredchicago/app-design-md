@@ -396,6 +396,35 @@ def _depth_html(t, reg, total):
     return "<ul>%s</ul>" % "".join(rows), []
 
 
+def _fidelity_html(t, reg):
+    fid = t.get("fidelity")
+    if not isinstance(fid, dict) or fid.get("score") is None:
+        return "<p>Fidelity: not run (app-design-md fidelity DIR)</p>"
+
+    def g(k, nd=1):
+        v = fid.get(k)
+        return "-" if v is None else ("%." + str(nd) + "f") % v
+    head = ("<p>Fidelity <b>%s / 100</b> \u2014 colour %s, coverage %s, SSIM %s, geometry %s "
+            "(<a href=\"FIDELITY.md\">FIDELITY.md</a>)</p>" % (
+                g("score"), g("colour_score"), g("coverage"), g("ssim", 3), g("geometry_score")))
+    rows = []
+    for s in fid.get("screens") or []:
+        f = s.get("file")
+        if not f:
+            continue
+        src = []
+        for w in (s.get("colour") or {}).get("worst") or []:
+            if w.get("box"):
+                src.append({"file": f, "box": [int(v) for v in w["box"]]})
+        for w in (s.get("geometry") or {}).get("failures") or []:
+            if w.get("box"):
+                src.append({"file": f, "box": [int(v) for v in w["box"]]})
+        v = "%.1f" % s["score"] if isinstance(s.get("score"), (int, float)) else "-"
+        k = reg.add("fidelity:%s" % f, f, v, src)
+        rows.append(_button(k, "", f, v, "worst regions and failed boxes"))
+    return head + ("<ul>%s</ul>" % "".join(rows) if rows else "")
+
+
 def write_preview(out_dir) -> Path:
     out_dir = Path(out_dir)
     t = _read(out_dir)
@@ -407,6 +436,7 @@ def write_preview(out_dir) -> Path:
     spacing, nm3 = _spacing_html(t, reg, total, screens)
     depth, nm4 = _depth_html(t, reg, total)
     nm = nm1 + nm2 + nm3 + nm4
+    fidelity = _fidelity_html(t, reg)
 
     first = screens[0] if screens else {"file": "", "path": "", "w": 1, "h": 1, "scale": 1,
                                         "mode": "light"}
@@ -422,7 +452,7 @@ def write_preview(out_dir) -> Path:
     links = ["DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md", "DESIGN-expo.md", "tokens.json"]
     if (out_dir / "specimen.html").is_file():
         links.insert(0, "specimen.html")
-    links += [f for f in ("COMPARISON.md", "SOURCES.md") if (out_dir / f).is_file()]
+    links += [f for f in ("COMPARISON.md", "FIDELITY.md", "SOURCES.md") if (out_dir / f).is_file()]
     margin = _num((t.get("spacing") or {}).get("margin_horizontal"))
     data = {"app": t.get("app", ""), "screens": screens, "measures": reg.measures,
             "margin": margin}
@@ -453,6 +483,7 @@ def write_preview(out_dir) -> Path:
 <h2>Type scale</h2>%(types)s
 <h2>Spacing &amp; shape</h2>%(spacing)s
 %(depth)s
+<h2>Fidelity</h2>%(fidelity)s
 %(nm)s
 </div>
 </main>
@@ -461,7 +492,7 @@ def write_preview(out_dir) -> Path:
         "links": "".join("<li><a href=\"%s\">%s</a></li>" % (E(f, quote=True), E(f)) for f in links),
         "src": E(first["path"], quote=True), "alt": E(first["file"] + " screenshot", quote=True),
         "w": first["w"], "h": first["h"], "thumbs": thumbs, "colors": colors, "types": types,
-        "spacing": spacing, "depth": "<h2>Depth</h2>" + depth if depth else "", "nm": nm_html}
+        "spacing": spacing, "depth": "<h2>Depth</h2>" + depth if depth else "", "fidelity": fidelity, "nm": nm_html}
     page = ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>%s design tokens</title><style>%s%s</style></head>\n<body style=\"--ar:%.4f\">\n%s\n"

@@ -213,6 +213,8 @@ def build(tokens):
     model["radii_observed"] = observed
     model["components"], model["components_observed"] = _components(tokens, primary, n, styles)
     model["shadows"], model["shadows_missing"] = _shadows(tokens.get("shadows"), unit)
+    fid = tokens.get("fidelity")
+    model["fidelity"] = num({"value": fid.get("score")}) if isinstance(fid, dict) and fid.get("score") is not None else None
     return model
 
 

@@ -28,8 +28,9 @@ def test_example_reproduces_tokens(app, tmp_path):
     ocr = json.loads((folder / "ocr.json").read_text(encoding="utf-8"))
     paths = [str(folder / "screens" / s["file"]) for s in committed["screens"]]
     fresh = analyze(paths, committed["app"], committed["platform"], tmp_path, ocr=ocr, **_call(committed))
-    committed.pop("generator")
-    fresh.pop("generator")
+    for k in ("generator", "fidelity"):  # fidelity depends on the Chrome version
+        committed.pop(k, None)
+        fresh.pop(k, None)
     assert fresh == committed
 
 

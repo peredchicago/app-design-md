@@ -98,8 +98,9 @@ def _px_units(o):
 
 
 def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
-            font_ratio=None, ocr=None) -> dict:
-    """`ocr` (optional): {screen file name: typography.ocr_raw() output} reused instead of OCR."""
+            font_ratio=None, ocr=None, fidelity=False) -> dict:
+    """`ocr` (optional): {screen file name: typography.ocr_raw() output} reused instead of OCR.
+    `fidelity`: also re-render the screens from the tokens with headless Chrome and score them."""
     metrics = font_metrics(platform, font, font_ratio)  # fails early on an unknown font
     out_dir = Path(out_dir)
     screens_dir = out_dir / "screens"
@@ -179,4 +180,12 @@ def analyze(inputs, name, platform, out_dir, scale=None, note=None, font=None,
 
     from .preview import write_preview
     write_preview(out_dir)
+
+    if fidelity:
+        from .fidelity import FidelityError, run_fidelity
+        _log("scoring fidelity (headless Chrome)...")
+        try:
+            tokens["fidelity"] = run_fidelity(out_dir, lines_by_screen)
+        except FidelityError as e:
+            _log("fidelity skipped: %s" % e)
     return tokens

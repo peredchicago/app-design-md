@@ -3,7 +3,7 @@
   python scripts/build_docs.py
 
 Writes docs/examples/<app>/ (copied from examples/), docs/index.html, docs/bench.html,
-docs/accuracy.html and docs/.nojekyll. Every measured value on the pages is read from
+docs/accuracy.html, docs/fidelity.html (+ docs/FIDELITY.md) and docs/.nojekyll. Every measured value on the pages is read from
 tokens.json, BENCH.md and ACCURACY.md at build time. docs/examples/ is owned by this script.
 """
 import html
@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from app_design_md.fidelity import method_md  # noqa: E402
 from app_design_md.preview import BASE_CSS  # noqa: E402
 
 DOCS = ROOT / "docs"
@@ -24,7 +25,7 @@ HERO_APP = "github"
 HERO_ROLES = ["background", "surface", "text_primary", "accent", "separator"]
 CHIP_ROLES = ["background", "surface", "text_primary", "text_secondary", "accent", "separator"]
 COPY_FILES = ["preview.html", "specimen.html", "tokens.json", "DESIGN.md", "DESIGN-swiftui.md",
-              "DESIGN-android.md", "DESIGN-expo.md", "PROMPT.md", "AUDIT.md", "COMPARISON.md", "SOURCES.md"]
+              "DESIGN-android.md", "DESIGN-expo.md", "PROMPT.md", "AUDIT.md", "COMPARISON.md", "SOURCES.md", "FIDELITY.md"]
 THEME_FILES = ["Theme.swift", "Theme.kt", "theme.ts", "tokens.css", "tailwind.preset.js", "tokens.dtcg.json"]
 PLATFORMS = {"ios": "iOS", "android": "Android", "web": "Web"}
 COMMANDS = ("pipx install git+https://github.com/peredchicago/app-design-md\n"
@@ -53,6 +54,8 @@ def copy_examples():
         for sub in ("screens", "theme"):
             if (d / sub).is_dir():
                 shutil.copytree(d / sub, dst / sub)
+        if (d / "fidelity").is_dir():  # reconstruction PNGs only, not the .html they came from
+            shutil.copytree(d / "fidelity", dst / "fidelity", ignore=shutil.ignore_patterns("*.html"))
         apps.append(d.name)
     (DOCS / ".nojekyll").write_text("", encoding="utf8")
     return apps
@@ -303,7 +306,8 @@ def page(title, desc, body, script="", prose=False, ratio=(1, 2)):
 
 def header(current=""):
     links = [("Examples", "index.html#examples", "examples"), ("Bench", "bench.html", "bench"),
-             ("Accuracy", "accuracy.html", "accuracy"), ("Source", REPO, "")]
+             ("Accuracy", "accuracy.html", "accuracy"),
+             ("Fidelity", "fidelity.html", "fidelity"), ("Source", REPO, "")]
     nav = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if k and k == current else "", t)
                   for t, h, k in links)
     return ('<header class="bar"><a class="mark" href="index.html">app-design-md</a>'
@@ -436,7 +440,8 @@ def examples_section(apps):
                                         PLATFORMS.get(t.get("platform"), t.get("platform", "")))
         links = []
         for label, f in (("Preview", "preview.html"), ("Specimen", "specimen.html"), ("DESIGN.md", "DESIGN.md"),
-                         ("Prompt", "PROMPT.md"), ("Audit", "AUDIT.md"), ("Comparison", "COMPARISON.md")):
+                         ("Prompt", "PROMPT.md"), ("Audit", "AUDIT.md"), ("Comparison", "COMPARISON.md"),
+                         ("Fidelity", "FIDELITY.md")):
             if (DOCS / base / f).is_file():
                 links.append('<li><a href="%s%s">%s</a></li>' % (base, f, label))
         theme = ['<li><a href="%stheme/%s" download>%s</a></li>' % (base, f, f)
@@ -537,12 +542,51 @@ def accuracy_section(blocks):
     return out
 
 
+# ------------------------------------------------------------------ fidelity page
+
+def _n(v, nd=1):
+    return "-" if v is None else ("%." + str(nd) + "f") % v
+
+
+def fidelity_md(apps):
+    """docs/FIDELITY.md: the method (one source in fidelity.py), a summary and one table per example."""
+    rows, sections = [], []
+    for app in apps:
+        t = load_tokens(app)
+        fid = t.get("fidelity")
+        if not fid:
+            continue
+        scr = fid.get("screens") or []
+        rows.append("| [%s](examples/%s/FIDELITY.md) | %d | %s | %s | %s | %s | %s |" % (
+            t["app"], app, len(scr), _n(fid.get("score")), _n(fid.get("colour_score")), _n(fid.get("coverage")),
+            _n(fid.get("ssim"), 3), _n(fid.get("geometry_score"))))
+        sec = ["## %s" % t["app"], "",
+               "| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |",
+               "|---|---|---|---|---|---|"]
+        for s in scr:
+            col, st, geo = s.get("colour") or {}, s.get("structure") or {}, s.get("geometry") or {}
+            sec.append("| %s | %s | %s, %s | %s | %s | %s/%s |" % (
+                s["file"], _n(s.get("score")), _n(col.get("score")), _n(col.get("mean_de"), 2),
+                _n(st.get("coverage")), _n(st.get("ssim"), 3), geo.get("passed", 0), geo.get("checks", 0)))
+        sections.append("\n".join(sec) + "\n")
+    head = ["# Fidelity: rebuilt from tokens", "",
+            "Each screenshot is rebuilt from tokens.json alone in headless Chrome and compared with the original. "
+            "Run it with `app-design-md fidelity DIR`; every example folder carries its own FIDELITY.md.", "",
+            "## Summary", "",
+            "| Example | Screens | Score | Colour | Coverage | SSIM | Geometry |",
+            "|---|---|---|---|---|---|---|"] + rows + [""]
+    return "\n".join(head) + "\n" + method_md() + "\n\n" + "\n".join(sections)
+
+
 # ------------------------------------------------------------------ build
 
 def build():
     apps = copy_examples()
     bench_blocks = parse_md((DOCS / "BENCH.md").read_text(encoding="utf8"))
     acc_blocks = parse_md((DOCS / "ACCURACY.md").read_text(encoding="utf8"))
+    fid_text = fidelity_md(apps)
+    (DOCS / "FIDELITY.md").write_text(fid_text, encoding="utf8")
+    fid_blocks = parse_md(fid_text)
     t = load_tokens(HERO_APP)
     hero_html = hero(t)
     best, _, _ = loop_data(t)
@@ -555,12 +599,13 @@ def build():
                  body, script=JS, ratio=(W, H))
     (DOCS / "index.html").write_text(html_, encoding="utf8")
     for name, blocks, cur, desc in (("bench.html", bench_blocks, "bench", "Bench against official Primer tokens"),
-                                    ("accuracy.html", acc_blocks, "accuracy", "Accuracy against known ground truth")):
+                                    ("accuracy.html", acc_blocks, "accuracy", "Accuracy against known ground truth"),
+                                    ("fidelity.html", fid_blocks, "fidelity", "Fidelity of tokens.json against the screenshots")):
         title = next((b[2] for b in blocks if b[0] == "h" and b[1] == 1), name)
         page_html = page(title + " - app-design-md", desc,
                          header(cur) + "<main>" + render_blocks(blocks) + "</main>" + footer(), prose=True)
         (DOCS / name).write_text(page_html, encoding="utf8")
-    return [DOCS / "index.html", DOCS / "bench.html", DOCS / "accuracy.html"]
+    return [DOCS / "index.html", DOCS / "bench.html", DOCS / "accuracy.html", DOCS / "fidelity.html"]
 
 
 if __name__ == "__main__":

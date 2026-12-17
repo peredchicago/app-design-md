@@ -43,7 +43,7 @@ def regen(app):
     ocr = {sc.file: ocr_raw(sc) for sc in screens}
     (folder / "ocr.json").write_text(json.dumps(ocr, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     ocr = json.loads((folder / "ocr.json").read_text(encoding="utf-8"))  # same path as the test
-    analyze([str(p) for p in paths], out_dir=folder, ocr=ocr, **recipe)
+    analyze([str(p) for p in paths], out_dir=folder, ocr=ocr, fidelity=True, **recipe)
     print("regenerated", folder)
 
 

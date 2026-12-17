@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-PAGES = ["index.html", "bench.html", "accuracy.html"]
+PAGES = ["index.html", "bench.html", "accuracy.html", "fidelity.html"]
 
 
 @pytest.fixture(scope="module")

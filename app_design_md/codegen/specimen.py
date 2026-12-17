@@ -434,6 +434,8 @@ def render(model, screens, status_bar_height=None) -> str:
         text = "Not measured in %s: %s" % (m, ", ".join(items) if items else "nothing flagged")
         notes.append('<p class="nmnote" data-for="%s"%s>%s</p>' % (E(m, quote=True), "" if m == primary else " hidden", E(text)))
 
+    fscore = model.get("fidelity")
+    fid = ' <a href="FIDELITY.md">Fidelity %s / 100</a>' % fmt(round(fscore, 1)) if fscore is not None else ""
     style = ' style="width:%spx"' % fmt(width) if width else ""
     cols = ' style="--pw:%spx"' % fmt(width) if width else ""
     return """<!doctype html>
@@ -445,7 +447,7 @@ def render(model, screens, status_bar_height=None) -> str:
 %(tokens)s
 </style></head><body><div class="wrap">
 <header><h1>%(app)s <span class="muted" style="font:15px var(--sans)">%(plat)s</span></h1>
-<p class="sub">Composed by app-design-md from tokens.json only. Hatched = not measured.</p></header>
+<p class="sub">Composed by app-design-md from tokens.json only. Hatched = not measured.%(fid)s</p></header>
 <div class="modes" role="group" aria-label="Mode">%(buttons)s</div>
 <div class="cols"%(cols)s>
 <div class="col"><h2>Specimen</h2>
@@ -459,6 +461,6 @@ def render(model, screens, status_bar_height=None) -> str:
 </div>
 </div></div>
 <script>%(js)s</script></body></html>
-""" % {"app": E(model["app"]), "plat": E(model["platform_label"]), "base": BASE_CSS, "css": SPECIMEN_CSS,
+""" % {"app": E(model["app"]), "plat": E(model["platform_label"]), "fid": fid, "base": BASE_CSS, "css": SPECIMEN_CSS,
        "tokens": "\n".join(tokens_css), "buttons": buttons, "primary": E(primary, quote=True), "style": style, "cols": cols,
        "body": "\n".join(b for b in body if b), "notes": "\n".join(notes), "refs": "\n".join(refs), "js": JS}

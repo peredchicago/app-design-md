@@ -43,8 +43,15 @@ def build_parser():
                         "not in the list")
     a.add_argument("--note", default=None,
                    help='source note printed under the title, e.g. "Mobile website, not the native app"')
+    a.add_argument("--no-fidelity", action="store_true",
+                   help="skip the fidelity score (re-rendering each screen from the tokens with Chrome)")
     v = sub.add_parser("preview", help="(re)write preview.html for an output folder")
     v.add_argument("folder", help="output folder produced by analyze")
+    f = sub.add_parser(
+        "fidelity", help="score how well tokens.json reproduces the screenshots (needs Chrome)",
+        description="Render a tokens-only reconstruction of each screenshot with headless Chrome and "
+                    "score it; writes FIDELITY.md and a fidelity block in tokens.json.")
+    f.add_argument("folder", metavar="DIR", help="output folder produced by analyze")
     u = sub.add_parser(
         "audit", help="check the claims of a design file against what was measured",
         description="Extract the colours, type sizes, radii and spacing claimed by a design file "
@@ -105,19 +112,35 @@ def main(argv=None) -> int:
         out = args.out or str(Path("design-out") / args.name)
         try:
             pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale, note=args.note,
-                             font=args.font, font_ratio=args.font_ratio)
+                             font=args.font, font_ratio=args.font_ratio,
+                             fidelity=not args.no_fidelity)
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 1
         print("done: %s" % out)
         print("files written:")
         for f in ("tokens.json", "DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md",
-                  "DESIGN-expo.md", "PROMPT.md", "specimen.html", "preview.html", "theme"):
+                  "DESIGN-expo.md", "PROMPT.md", "specimen.html", "preview.html", "FIDELITY.md", "theme"):
             if (Path(out) / f).exists():
                 print("  %s" % (Path(out) / f))
         shots = Path(out) / "screens"
         if shots.is_dir():
             print("  %s (%d images)" % (shots, len([p for p in shots.iterdir() if p.is_file()])))
+        return 0
+    if args.command == "fidelity":
+        from . import fidelity
+        folder = Path(args.folder)
+        if not (folder / "tokens.json").is_file():
+            print("error: tokens.json not found in %s" % args.folder, file=sys.stderr)
+            return 2
+        try:
+            res = fidelity.run_fidelity(folder)
+        except fidelity.FidelityError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        print("fidelity score: %s / 100 (colour %s, coverage %s, SSIM %s, geometry %s)" % (
+            res["score"], res["colour_score"], res["coverage"], res["ssim"], res["geometry_score"]))
+        print(folder / "FIDELITY.md")
         return 0
     if args.command == "audit":
         from . import audit
