@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-SCENE_THRESHOLD = 0.25
+SCENE_THRESHOLD = 0.08  # UI screen changes on mostly white apps score only ~0.1; duplicates are removed by phash
 SETTLE_SECONDS = 0.4
 HAMMING_DUPLICATE = 6
 CV_SAMPLE_FPS = 5.0

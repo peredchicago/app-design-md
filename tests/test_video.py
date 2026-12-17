@@ -48,3 +48,21 @@ def test_phash():
     aj = Image.open(io.BytesIO(buf.getvalue()))
     assert bits(phash(a), phash(aj)) <= 4
     assert bits(phash(a), phash(b)) >= 10
+
+
+def test_keyframes_on_similar_white_screens(tmp_path):
+    """Real UI changes between mostly white screens score only ~0.1 in ffmpeg's scene metric."""
+    from pathlib import Path
+    ffmpeg = video_mod.find_ffmpeg()
+    if ffmpeg is None:
+        pytest.skip("ffmpeg not available")
+    shots = Path(__file__).resolve().parents[1] / "examples" / "github" / "screens"
+    names = ["github_repo", "github_issues", "github_explore", "github_repo"]
+    cmd = [ffmpeg, "-y", "-loglevel", "error"]
+    for n in names:
+        cmd += ["-loop", "1", "-framerate", "30", "-t", "1.5", "-i", str(shots / (n + ".png"))]
+    out = tmp_path / "gh.mp4"
+    cmd += ["-filter_complex", "concat=n=4:v=1:a=0,scale=584:1264,format=yuv420p", "-r", "30",
+            "-c:v", "libx264", str(out)]
+    subprocess.run(cmd, check=True)
+    assert len(extract_keyframes(out, tmp_path / "kf")) == 3
