@@ -17,6 +17,8 @@ the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordin
 | Canvas | `#FFFFFF` (l. 36) | `#FFFFFF` | background of both screens | 0 |
 | Body (small) | 14 pt "Body Small" (l. 82) | 14 pt | e.g. `airbnb_home.png` 918,93 | 0 |
 
+Automated check of the same reference values: [AUDIT.md](AUDIT.md) (`app-design-md audit`).
+
 Reading: the reference uses Airbnb's historical "Hof" gray `#484848` for body text; the live site sets
 text in `#222222`. The coral `#FF385C` does not appear on the measured screens' active tab, which uses
 `#DA1249`.

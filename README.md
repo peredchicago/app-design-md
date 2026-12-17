@@ -35,8 +35,8 @@ coordinates, ΔE2000 ≥ 2 only):
 Matches are reported too (GitHub `#0969DA`, `#F6F8FA`, `#1F2328`, 14 pt body, 16 pt margin;
 Spotify `#121212`, `#B3B3B3`…). Caveat: these are the **mobile websites**, the reference files
 describe the native apps; a gap means the reference value is wrong *or* the web differs from the app.
-Full tables: [GitHub](examples/github/COMPARAISON.md) · [Airbnb](examples/airbnb/COMPARAISON.md) ·
-[Mastodon](examples/mastodon/COMPARAISON.md) · [Spotify](examples/spotify/COMPARAISON.md).
+Full tables: [GitHub](examples/github/COMPARISON.md) · [Airbnb](examples/airbnb/COMPARISON.md) ·
+[Mastodon](examples/mastodon/COMPARISON.md) · [Spotify](examples/spotify/COMPARISON.md).
 
 ![Preview of the measured GitHub design system: the screenshot with the accent color's source box highlighted, next to the list of measured colors](docs/img/preview-github.png)
 
@@ -146,7 +146,7 @@ Test suite (`python -m pytest -q`), last run:
 ## Repository
 
 `app_design_md/` the package · `tests/` known-truth tests (`tests/synth.py` draws the screens) ·
-`examples/` four measured apps with `SOURCES.md` and `COMPARAISON.md` · `scripts/` capture
+`examples/` four measured apps with `SOURCES.md` and `COMPARISON.md` · `scripts/` capture
 (`capture_web.py`, Chrome DevTools protocol), pixel probe, accuracy report, docs builder · `docs/`.
 
 ## License

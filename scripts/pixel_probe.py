@@ -1,4 +1,4 @@
-"""Independent pixel checks used to write examples/*/COMPARAISON.md (does not use the analyzer).
+"""Independent pixel checks used to write examples/*/COMPARISON.md (does not use the analyzer).
 
   python scripts/pixel_probe.py IMG color X Y            exact hex of one pixel
   python scripts/pixel_probe.py IMG mode X Y W H         most frequent exact hex in a box (+ share)

@@ -45,6 +45,33 @@ def build_parser():
                    help='source note printed under the title, e.g. "Mobile website, not the native app"')
     v = sub.add_parser("preview", help="(re)write preview.html for an output folder")
     v.add_argument("folder", help="output folder produced by analyze")
+    u = sub.add_parser(
+        "audit", help="check the claims of a design file against what was measured",
+        description="Extract the colours, type sizes, radii and spacing claimed by a design file "
+                    "(Markdown, Swift, Kotlin, CSS, TS/JS, JSON tokens) and compare each with the "
+                    "nearest value measured in an analysis folder (tokens.json).")
+    u.add_argument("file", help="design file to audit")
+    u.add_argument("--against", required=True, metavar="DIR",
+                   help="analysis folder containing tokens.json")
+    u.add_argument("--out", default=None, metavar="PATH",
+                   help="report path (default: <DIR>/AUDIT.md)")
+    c = sub.add_parser(
+        "capture", help="capture a web page as an iPhone screenshot (needs Chrome)",
+        description="Capture a public web page as a 1170x2532 iPhone screenshot with headless "
+                    "Chrome (needs: pip install 'app-design-md[capture]'). Writes a metadata "
+                    "JSON next to each PNG.")
+    c.add_argument("url", nargs="?", help="page URL (omit with --batch)")
+    c.add_argument("--out", default=None, metavar="PATH.png",
+                   help="output PNG (default: ./captures/<host>.png, <host>-dark.png with --dark)")
+    c.add_argument("--dark", action="store_true", help="emulate prefers-color-scheme: dark")
+    c.add_argument("--click", default=None, metavar="TEXTS",
+                   help='click the first visible button/link whose text is one of these, '
+                        '"|"-separated (e.g. "Accept|OK" to dismiss a cookie banner)')
+    c.add_argument("--scroll", type=int, default=None, metavar="PX", help="scroll down PX before the shot")
+    c.add_argument("--wait-ms", type=int, default=6000, metavar="MS",
+                   help="wait after load, in ms (default: 6000)")
+    c.add_argument("--batch", default=None, metavar="shots.json",
+                   help='JSON list of {"url", "out"?, "dark"?, "click"?, "scroll"?, "wait_ms"?}')
     return p
 
 
@@ -85,12 +112,23 @@ def main(argv=None) -> int:
         print("done: %s" % out)
         print("files written:")
         for f in ("tokens.json", "DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md",
-                  "DESIGN-expo.md", "preview.html", "theme"):
+                  "DESIGN-expo.md", "PROMPT.md", "specimen.html", "preview.html", "theme"):
             if (Path(out) / f).exists():
                 print("  %s" % (Path(out) / f))
         shots = Path(out) / "screens"
         if shots.is_dir():
             print("  %s (%d images)" % (shots, len([p for p in shots.iterdir() if p.is_file()])))
+        return 0
+    if args.command == "audit":
+        from . import audit
+        try:
+            out_path, rows = audit.run_audit(args.file, args.against, args.out)
+        except (FileNotFoundError, ValueError) as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        counts = audit.verdict_counts(rows)
+        print(out_path)
+        print("verdicts: " + ", ".join("%s %d" % (k, counts[k]) for k in ("match", "close", "differs", "not measured")))
         return 0
     if args.command == "preview":
         from . import preview
@@ -99,4 +137,16 @@ def main(argv=None) -> int:
             return 2
         print(preview.write_preview(args.folder))
         return 0
+    if args.command == "capture":
+        from . import capture
+        try:
+            shots = capture.shots_from_args(args.url, args.out, args.dark, args.click,
+                                            args.scroll, args.wait_ms, args.batch)
+            written = capture.run(shots)
+        except capture.CaptureError as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
+        for p in written:
+            print(p)
+        return 0 if written else 1
     return 2

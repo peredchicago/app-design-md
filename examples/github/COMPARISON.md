@@ -25,6 +25,8 @@ the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py), indepen
 | Body size | 14 pt (l. 93) | 14 pt | 40 text lines, e.g. `github_repo.png` 122,1582 | 0 |
 | Screen margin | 16 pt (l. 241) | 16 pt | shape edges, e.g. `github_explore.png` box 46,1907 | 0 |
 
+Automated check of the same reference values: [AUDIT.md](AUDIT.md) (`app-design-md audit`).
+
 Reading: the reference matches GitHub's *older* Primer palette (pre-2024). The live site now uses the
 updated Primer tokens measured above (muted text `#59636E`, dark links `#4493F8`, dark borders `#3D444D`).
 Gaps below ΔE 2 are within measurement noise and are not claimed as errors.

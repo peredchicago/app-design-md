@@ -4,16 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "app-design-md"
-version = "0.1.0"
+version = "0.2.0"
 description = "Measure the design system of a mobile app from screenshots or video and write DESIGN.md files."
 requires-python = ">=3.10"
 license = { text = "MIT" }
+readme = "README.md"
 dependencies = [
     "pillow",
     "numpy",
     "opencv-python-headless",
     "rapidocr-onnxruntime",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+capture = ["websocket-client"]
+
+[project.urls]
+Homepage = "https://github.com/peredchicago/app-design-md"
 
 [project.scripts]
 app-design-md = "app_design_md.cli:main"

@@ -18,6 +18,8 @@ the pixel with [`scripts/pixel_probe.py`](../../scripts/pixel_probe.py) (coordin
 | Canvas | `#FFFFFF` (l. 30) | `#FFFFFF` | `mastodon_profile.png` box 555,1407 60×60 = `#FFFFFF` (100 %) | 0 |
 | Body size | 16 pt "Toot Body" (l. 67) | 16 pt | `mastodon_profile.png` 50,974 | 0 |
 
+Automated check of the same reference values: [AUDIT.md](AUDIT.md) (`app-design-md audit`).
+
 Reading: the live web interface uses a violet family (`#705DD6` buttons, `#47309C` indicators, lavender
 dividers `#E2DFF7`) and a blue-black text `#21212C`, not the pure black and blue-gray values of the reference.
 

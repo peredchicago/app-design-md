@@ -19,6 +19,8 @@ Note: the analyzer's `text_secondary` role picked `#939393` (fine print in the P
 `spotify_home.png` @ 121,840) because it carries more characters on these screens; `#B3B3B3` is measured
 too (track rows). Both are real colors of the page.
 
+Automated check of the same reference values: [AUDIT.md](AUDIT.md) (`app-design-md audit`).
+
 Reading: the CTA green on the live site is `#1ED760` (Spotify's current brand green), not the older
 `#1DB954`.
 

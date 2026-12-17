@@ -20,7 +20,7 @@ Measures the design system of a mobile app from screenshots / screen recordings.
 - [x] L3 Copier output: theme/ (Theme.swift, Theme.kt, theme.ts, tokens.css, tailwind.preset.js, tokens.dtcg.json); findings 8 + 9
 - [x] L4 Component specs + WCAG contrast table
 - [x] L5 Copy proof: specimen.html (tokens only) + PROMPT.md
-- [ ] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
+- [x] L6 Commands: audit, capture, packaging, 0.2.0, CHANGELOG
 - [ ] L7 Hygiene + CI
 - [ ] L8 Presentation: README, docs/ site, images
 
@@ -95,9 +95,15 @@ L1 (reliability), reviewed by an advisor before building:
 - (L4) Code export: only variants seen ≥ 2 times with a measured fill reach theme code (Swift `ButtonStyle`/`ViewModifier`, Kotlin `AppComponents` + `ButtonDefaults.buttonColors` helper, theme.ts `components`, CSS variables + a class, DTCG `component` group); single observations stay comments. The other mode's values come from the look-alike on the other mode's screens (same kind, pill-ness, radius ±1.5, height ±1.5, text style, chromatic or not), said "inferred" in the code. Pressed states are never measured (static screenshots) and are said so.
 - (L4) Contrast: every (text colour, background) pair on UI text lines, clustered per mode, WCAG 2.x ratio with AA/AAA verdicts; "large text" = ≥ 24 px or ≥ 18.67 px bold (WCAG's 18 pt / 14 pt bold in CSS px). Table in DESIGN.md §2 and `contrast` in tokens.json.
 - (L5) `specimen.html` and `PROMPT.md` are rendered from `codegen.model.build(tokens)` only, like the theme code, so they cannot show a value that is not in tokens.json (test: every hex of the specimen's `<style id="tokens">` block and of PROMPT.md exists in tokens.json). The layout (nav bar, large title, search field, cards, list rows, buttons, chips, tab bar) is a fixed composition with neutral copy; an element whose token is missing is drawn hatched with "· not measured"; cards without a card component are "composed from tokens (inferred)". The reference screenshot next to it is the first screen of the selected mode. preview.html links to it (a link rather than an embedded tab: smallest change, same page chrome).
+- (L6) `audit FILE --against DIR` extracts claims from any text/code/JSON file (hex colours incl. Kotlin `0xFF…`; sizes with a unit, classified as type/radius/spacing by keywords on the line or JSON key; unclassified sizes are counted, not compared) and matches each to the nearest measured value of the same kind, in any role and mode (the report says so): ΔE2000 < 2 match, < 5 close, else differs; sizes ≤ 0.5 match, ≤ 2 close; no measured value of the kind → "not measured". Claims in pt/dp/sp are compared as plain numbers with the tokens' unit (no conversion). A bare `roles` block is the primary mode.
+- (L6) The reference DESIGN.md files of the examples are not available offline, so each example has `reference-excerpt.md` (only the reference values already quoted in its table) and `AUDIT.md` generated from it; COMPARISON.md (renamed from COMPARAISON.md) keeps the hand-made table with the independent pixel-probe column and links AUDIT.md. Re-checked: no measured value in the tables changed after the L1-L4 regenerations.
+- (L6) `capture` lives in `app_design_md/capture.py` (scripts/capture_web.py is a wrapper); `websocket-client` is the `[capture]` extra, imported lazily; Chrome is found via `CHROME` or the usual install paths, else a clear error (exit 2). All heavy imports in cli.py are lazy, so `--help` works without the dependencies.
+- (L6) Packaging checked offline: `uv build --wheel --offline` → app_design_md-0.2.0 wheel with both packages and the `app-design-md` entry point; installed with `--no-deps` in a scratch venv, `app-design-md --help` lists analyze/preview/audit/capture. A real `pipx install git+…` (network) was not run.
 - Reproducibility: OCR is the only stage that can drift by OS/engine version, so each example commits `ocr.json`; tests/test_examples.py re-runs the pipeline from it on every OS and checks tokens.json is identical (except `generator`), and on Windows checks fresh OCR == ocr.json. `scripts/regen_examples.py` holds the recipe of each example.
 
 ## Log
+
+- L6: audit + capture commands, version 0.2.0, extras [dev]/[capture], CHANGELOG.md; 195 tests green, 6 skipped.
 
 - L5: specimen.html + PROMPT.md for every analysis; light/dark toggle; side by side with a screenshot of the same mode.
 

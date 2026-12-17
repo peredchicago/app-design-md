@@ -414,7 +414,9 @@ def write_preview(out_dir) -> Path:
         "%d screen%s" % (total, "" if total == 1 else "s"), plat,
         "%d×%d @%sx" % (w, h, _fmt(sc)), str(t.get("generator") or "app-design-md")])
     links = ["DESIGN.md", "DESIGN-swiftui.md", "DESIGN-android.md", "DESIGN-expo.md", "tokens.json"]
-    links += [f for f in ("COMPARAISON.md", "SOURCES.md") if (out_dir / f).is_file()]
+    if (out_dir / "specimen.html").is_file():
+        links.insert(0, "specimen.html")
+    links += [f for f in ("COMPARISON.md", "SOURCES.md") if (out_dir / f).is_file()]
     margin = _num((t.get("spacing") or {}).get("margin_horizontal"))
     data = {"app": t.get("app", ""), "screens": screens, "measures": reg.measures,
             "margin": margin}
@@ -503,9 +505,9 @@ def write_index(examples_dir, out_path) -> Path:
             if hx:
                 chips.append("<li><i style=\"background:%s\"></i><span class=\"mono\">%s</span></li>"
                              % (E(hx, quote=True), E(hx)))
-        links = [("Preview", "preview.html"), ("DESIGN.md", "DESIGN.md")]
-        if (d / "COMPARAISON.md").is_file():
-            links.append(("Comparison", "COMPARAISON.md"))
+        links = [("Preview", "preview.html"), ("Specimen", "specimen.html"), ("DESIGN.md", "DESIGN.md")]
+        if (d / "COMPARISON.md").is_file():
+            links.append(("Comparison", "COMPARISON.md"))
         if (d / "SOURCES.md").is_file():
             links.append(("Sources", "SOURCES.md"))
         thumb = ""

@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.2.0] - Unreleased
+
+### Added
+- `theme/` code files written for every analysis: `Theme.swift`, `Theme.kt`, `theme.ts`,
+  `tokens.css`, `tailwind.preset.js`, `tokens.dtcg.json`. Light and dark values are paired by role.
+- Component specs (buttons, chips, text fields, cards, list rows) inferred from geometry and text,
+  exported to the theme code when a variant is seen at least twice.
+- WCAG 2.x contrast table (AA/AAA verdicts) in DESIGN.md and `contrast` in tokens.json.
+- `specimen.html` (a page built from tokens only, to prove the tokens are enough to copy the look)
+  and `PROMPT.md` (a ready-to-paste prompt for an AI coding tool).
+- `app-design-md audit` command.
+- `app-design-md capture` command: headless Chrome with iPhone emulation (390x844 @3x), `--dark`,
+  `--click`, `--scroll`, `--wait-ms`, `--batch`, metadata JSON next to each PNG.
+  `scripts/capture_web.py` stays as a thin wrapper.
+- `analyze --platform web` (CSS px units, WCAG 44 px touch minimum), `--font` (SF Pro, Roboto,
+  Segoe UI, Arial, Inter) and `--font-ratio` for a font not in the table.
+- `docs/BENCH.md`: the GitHub example benchmarked against Primer's official tokens
+  (colours 11/12, spacing 5/5; font sizes and radii not benchmarked).
+- Reproducible examples: each example commits `ocr.json`, and the tests regenerate it identically
+  on every OS.
+- Packaging extras: `pip install 'app-design-md[capture]'` (websocket-client) and `[dev]` (pytest).
+
+### Changed
+- The SwiftUI, Compose and Expo guides embed the generated theme file verbatim instead of
+  markdown-only templates.
+- Type scale uses one ladder of roles (large title to caption 2) assigned by a monotonic fit;
+  unmatched sizes go to `other_sizes`.
+- Font sizes snap to the integer size that explains the measured cap height.
+- Spacing grid is weighted by occurrences (at least 3 distinct values, +/-0.5 pt).
+- Pill shapes are a single `full` capsule radius; a radius is only used in code when confirmed.
+- Text ink colour is read on the eroded stroke core (fixes @2x colour error).
+- Version 0.2.0.
+
+### Fixed
+- Blurred areas (privacy blur on avatars and names) are detected as gradients and no longer
+  pollute the palette.
+- Palette: edge strips dropped, small icon-only colours listed as `icon`, near-duplicate
+  non-solid colours merged (`merged: [...]`).
+- Extra colours get unique, readable names (hue family + lightness step).
+
+## [0.1.0] - First release
+
+### Added
+- Measure a mobile app's design system from screenshots or a screen recording: colours,
+  typography, spacing, radii, bars and grid, with provenance for each value.
+- `tokens.json`, `DESIGN.md` and SwiftUI, Compose and Expo guides.
+- `preview.html` page and `app-design-md analyze` / `preview` commands.
+- Four measured examples (GitHub, Airbnb, Mastodon, Spotify) with comparisons.

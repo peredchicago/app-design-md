@@ -7,3 +7,8 @@ _*_tmp.py
 *.out
 tests/_dbg*.py
 tests/_patch*.py
+build/
+dist/
+*.egg-info/
+captures/
+design-out/
