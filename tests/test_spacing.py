@@ -56,3 +56,17 @@ def test_sources(sp):
     assert ms
     for m in ms:
         assert m["sources"], m
+
+
+@pytest.mark.parametrize("spec_name", ["TRUTH_LIGHT", "TRUTH_DARK"])
+def test_jpeg(spec_name, tmp_path):
+    sc = load_one(getattr(synth, spec_name), tmp_path, "s.jpg", jpeg=True)
+    r = analyze_spacing([sc], {sc.file: read_text(sc)})
+    near(r["margin_horizontal"], 16, 1)
+    near(r["gutter"], 12, 1)
+    vals = [num(m) for m in r["radii"]]
+    assert any(abs(v - 12) <= 2 for v in vals), vals
+    assert any(abs(v - 20) <= 2 for v in vals), vals
+    assert any(m.get("kind") == "pill" and abs(num(m) - 25) <= 2 for m in r["radii"]), r["radii"]
+    near(r["tab_bar_height"], 83, 1)
+    near(r["nav_bar_height"], 44, 1)
