@@ -3,3 +3,5 @@ numpy
 opencv-python-headless
 rapidocr-onnxruntime
 pytest
+# only for scripts/capture_web.py (building examples)
+websocket-client

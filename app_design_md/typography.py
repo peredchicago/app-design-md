@@ -21,6 +21,7 @@ import numpy as np
 
 from .colorutil import rgb_to_hex
 from .measure import measured, not_measured, source
+from .regions import segment
 
 # --------------------------------------------------------------------------
 # Constants
@@ -32,8 +33,12 @@ CAP_RATIO = {"ios": 0.705, "android": 0.711}
 # x-height / em: SF Pro 0.526, Roboto 0.528. Measured on Segoe UI (test font,
 # 14-34 pt): 0.516 +- 0.003 -> x-based sizes read ~2 % low (0.35 pt at 17 pt).
 X_RATIO = {"ios": 0.526, "android": 0.528}
+CAP_X_RANGE = (1.15, 1.6)  # plausible cap-height / x-height ratio
 
 MIN_OCR_SCORE = 0.5
+MIN_UI_SCORE = 0.7     # ui_lines: lines below this OCR score are noise
+PHOTO_RING_TEXTURE = 0.7 # ui_lines: ring share of non-flat pixels above which text is on a photo
+MIN_UI_SIZE_PT = 7.0  # ui_lines: smaller lines are not UI text
 MARGIN_V = 0.25   # crop margin, fraction of box height
 MARGIN_H = 0.10   # crop margin, fraction of box width
 MIN_INK_DIST = 24.0  # min RGB distance between ink and background to accept a line
@@ -64,7 +69,15 @@ ANDROID_STYLES = [("displaySmall", 36), ("headlineLarge", 32), ("headlineMedium"
                   ("bodyLarge", 16), ("bodyMedium", 14), ("bodySmall", 12),
                   ("labelLarge", 14), ("labelMedium", 12), ("labelSmall", 11)]
 
-STATUS_BAR_PT = {"ios": 54.0, "android": 28.0}
+STATUS_ZONE_PT = 60.0  # a status-bar line lies entirely above this
+STATUS_TEXT_RE = re.compile(r"^(\d{1,2}:\d{2}|\d{1,3}\s?%|LTE|[2-5]G\+?|5G\s?UW)$", re.I)
+
+
+def is_status_line(line, scale):
+    """Text of the system status bar (clock, battery %, network), entirely in the top zone."""
+    if (line.box[1] + line.box[3]) / scale >= STATUS_ZONE_PT:
+        return False
+    return bool(STATUS_TEXT_RE.match((line.text or "").strip()))
 
 _DESCENDING = set("gjpqyJQ,;()[]{}|/@$_")
 _X_CHARS = set("acemnorsuvwxz")
@@ -341,6 +354,10 @@ def _measure_box(screen, box_pts, text, score, with_debug=False):
         x_px = float(np.median(heights[small])) if small else None
 
     plat = screen.platform
+    # cross-check: cap/x ratio of text faces is ~1.2-1.55 (SF 1.34). Outside that range the
+    # cap height caught something else (merged line, icon): trust the x-height instead.
+    if cap_px and x_px and not (CAP_X_RANGE[0] <= cap_px / x_px <= CAP_X_RANGE[1]):
+        cap_px = None
     if cap_px is not None and cap_px > 0:
         size = cap_px / screen.scale / CAP_RATIO[plat]
     elif x_px is not None and x_px > 0:
@@ -400,6 +417,49 @@ def read_text(screen) -> list:
 # Scale analysis
 # --------------------------------------------------------------------------
 
+BOLD_FROM = 600          # weight classes >= this are the "bold" family, the others "regular"
+MIN_ENTRY_OCCURRENCES = 2
+MIN_ENTRY_CHARS = 12
+HEADING_PT = 24.0        # a single short line this big is a heading, not noise: kept
+
+
+def _family(weight):
+    return "bold" if weight >= BOLD_FROM else "regular"
+
+
+def _weighted_median_weight(items):
+    """Median weight class of the entry, each line counting for its characters."""
+    pairs = sorted((x["line"].weight, max(1, len(re.sub(r"\s", "", x["line"].text)))) for x in items)
+    half = sum(c for _, c in pairs) / 2.0
+    acc = 0
+    for w, c in pairs:
+        acc += c
+        if acc >= half:
+            return int(w)
+    return int(pairs[-1][0])
+
+
+def _unique_roles(bases):
+    """Unique role names, in order. The first entry of a role keeps its name, the next ones
+    get the next free number of the role stem: title, title_2, title_3...; a duplicate of
+    title_3 becomes title_4 (never title_3_2). Names that are the base role of another entry
+    are skipped, so a role is never renamed because of the order of its duplicates."""
+    reserved = set(bases)
+    used = set()
+    out = []
+    for base in bases:
+        if base not in used:
+            name = base
+        else:
+            stem, n = re.sub(r"_\d+$", "", base), 2
+            while "%s_%d" % (stem, n) in reserved or "%s_%d" % (stem, n) in used:
+                n += 1
+            name = "%s_%d" % (stem, n)
+        used.add(name)
+        reserved.add(name)
+        out.append(name)
+    return out
+
 def _nearest_style(platform, size, weight):
     styles = IOS_STYLES if platform == "ios" else ANDROID_STYLES
     best = None
@@ -448,29 +508,29 @@ def _rgb(h):
 def analyze_typography(screens, lines_by_screen) -> dict:
     platform = screens[0].platform if screens else "ios"
     by_file = {s.file: s for s in screens}
-    limit = STATUS_BAR_PT.get(platform, 54.0)
 
     items = []  # dict(line, screen)
     for s in screens:
         for ln in lines_by_screen.get(s.file, []):
-            if (ln.box[1] + ln.box[3]) / s.scale < limit:
+            if is_status_line(ln, s.scale):  # system UI, not the app's type
                 continue
             items.append(dict(line=ln, screen=s))
     items.sort(key=lambda it: it["line"].size_pt)
 
-    # ---- group into entries
+    # ---- group into entries: same size (+-0.75 pt) and same weight family
     entries = []
     for it in items:
         ln = it["line"]
+        fam = _family(ln.weight)
         best = None
         for e in entries:
-            if e["weight"] != ln.weight:
+            if e["family"] != fam:
                 continue
             mean = float(np.mean([x["line"].size_pt for x in e["items"]]))
             if abs(ln.size_pt - mean) <= 0.75 and (best is None or abs(ln.size_pt - mean) < best[0]):
                 best = (abs(ln.size_pt - mean), e)
         if best is None:
-            e = dict(weight=ln.weight, items=[])
+            e = dict(family=fam, items=[])
             entries.append(e)
         else:
             e = best[1]
@@ -488,9 +548,18 @@ def analyze_typography(screens, lines_by_screen) -> dict:
         e["size"] = round(float(np.median(sizes)) * 2) / 2.0
         e["median_size"] = float(np.median(sizes))
         e["chars"] = sum(len(re.sub(r"\s", "", x["line"].text)) for x in e["items"])
+        e["weight"] = _weighted_median_weight(e["items"])
+
+    # ---- publish only entries seen twice, or long enough, or heading-sized
+    solid = [e for e in entries if len(e["items"]) >= MIN_ENTRY_OCCURRENCES
+             or e["chars"] >= MIN_ENTRY_CHARS or e["size"] >= HEADING_PT]
+    if solid:
+        entries = solid
+        items = [it for it in items if it["entry"] in entries]
 
     # ---- body
-    cand = [e for e in entries if 13 <= e["size"] <= 20]
+    cand = [e for e in entries if 13 <= e["size"] <= 20 and e["weight"] <= 500] or \
+        [e for e in entries if 13 <= e["size"] <= 20]
     pool = cand if cand else entries
     if cand:
         body = max(cand, key=lambda e: e["chars"])
@@ -542,20 +611,16 @@ def analyze_typography(screens, lines_by_screen) -> dict:
 
     # ---- build scale entries
     entries.sort(key=lambda e: (-e["size"], -e["chars"]))
+    bases = [("body" if e is body else _role(e["median_size"], body_size, e["weight"], body_weight))
+             for e in entries]
+    names = _unique_roles(bases)
     out = []
-    used = Counter()
-    for e in entries:
+    for e, role in zip(entries, names):
         lines = [x["line"] for x in e["items"]]
         files = {l.file for l in lines}
         conf = float(np.mean([l.score for l in lines])) * float(
             np.mean([by_file[f].scale_confidence for f in files]))
         srcs = [source(l.file, *l.box) for l in lines]
-        role = _role(e["median_size"], body_size, e["weight"], body_weight)
-        if e is body:
-            role = "body"
-        used[role] += 1
-        if used[role] > 1:
-            role = "{}_{}".format(role, used[role])
         if gaps[id(e)]:
             bl = blocks[id(e)]
             lh = measured(round(float(np.median(gaps[id(e)])), 1), "pt",
@@ -577,3 +642,62 @@ def analyze_typography(screens, lines_by_screen) -> dict:
             "nearest_platform_style": _nearest_style(platform, e["median_size"], e["weight"]),
         })
     return {"font_family": font, "scale": out}
+
+
+def _ring_texture(ln, seg, boxes, scale):
+    """Share of non-flat pixels (0..1) on a ring 3-6 pt around the line, None if unknown.
+
+    The segmentation's `busy` mask also lights up on paragraphs (text strokes are
+    non-flat too), so the centre test is confirmed on a ring 3-6 pt around the line,
+    ignoring the other text lines: on a flat background that ring is flat, on a photo it
+    is textured.
+    """
+    busy, flat = seg.busy, seg.flat
+    H, W = busy.shape
+    x, y, w, h = ln.box
+    cx, cy = int(x + w / 2.0), int(y + h / 2.0)
+    if not (0 <= cy < H and 0 <= cx < W and busy[cy, cx]):
+        return 0.0
+    if flat is None:
+        return None
+    near, far = max(2, int(round(3 * scale))), max(4, int(round(6 * scale)))
+    x0, y0 = max(0, int(x) - far), max(0, int(y) - far)
+    x1, y1 = min(W, int(x + w) + far), min(H, int(y + h) + far)
+    ring = np.ones((y1 - y0, x1 - x0), dtype=bool)
+    ix0, iy0 = max(0, int(x) - near - x0), max(0, int(y) - near - y0)
+    ix1, iy1 = min(x1 - x0, int(x + w) + near - x0), min(y1 - y0, int(y + h) + near - y0)
+    ring[iy0:iy1, ix0:ix1] = False
+    for (bx, by, bw, bh) in boxes:  # other text lines are not texture
+        ring[max(0, int(by) - near - y0):max(0, int(by + bh) + near - y0),
+             max(0, int(bx) - near - x0):max(0, int(bx + bw) + near - x0)] = False
+    if ring.sum() < 20:
+        return None
+    return float((~flat[y0:y1, x0:x1])[ring].mean())
+
+
+def _on_photo(ln, seg, boxes, scale):
+    tex = _ring_texture(ln, seg, boxes, scale)
+    if tex is None:
+        return True
+    return tex > PHOTO_RING_TEXTURE
+
+
+def ui_lines(screen, lines) -> list:
+    """Keep only the lines that are UI text (to run BEFORE colors / typography / spacing).
+
+    Drops the lines whose centre lies in a busy zone (photo, texture: text drawn on a
+    picture is content, not design), the lines with an OCR score below MIN_UI_SCORE and
+    those smaller than MIN_UI_SIZE_PT (OCR noise, legal fine print, icon glyphs).
+    """
+    seg = segment(screen)
+    lines = list(lines)
+    out = []
+    for ln in lines:
+        if ln.score < MIN_UI_SCORE or ln.size_pt < MIN_UI_SIZE_PT:
+            continue
+        if seg.busy is not None:
+            others = [o.box for o in lines if o is not ln]
+            if _on_photo(ln, seg, others, float(screen.scale)):
+                continue
+        out.append(ln)
+    return out

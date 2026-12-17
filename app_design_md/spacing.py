@@ -9,6 +9,7 @@ are sub-pixel and survive JPEG compression.
 All values are in points (px / scale), rounded to 0.5 (`raw` keeps the measure).
 """
 import math
+import re
 from dataclasses import dataclass
 
 import cv2
@@ -17,6 +18,7 @@ import numpy as np
 from .colorutil import hex_to_rgb
 from .measure import measured, not_measured, source
 from .regions import segment, tolerances
+from .typography import is_status_line
 
 # (width_pt, height_pt) -> status bar height (pt), iOS
 STATUS_BAR_IOS = {
@@ -27,6 +29,16 @@ STATUS_BAR_ANDROID = 24
 HOME_INDICATOR_PT = 34
 MIN_TOUCH = {"ios": 44.0, "android": 48.0}
 CLUSTER_TOL = 0.75  # pt, half-window of a "mode"
+TIME_RE = re.compile(r"^\d{1,2}:\d{2}$")
+# Other short status bar texts (battery %, network). A generic "any short line in the top zone"
+# rule was tried first: on real web captures it fires on page headers ("Explore", "Open App", ...).
+NAV_RANGE_PT = (32.0, 120.0)        # plausible navigation bar heights
+TAB_RANGE_PT = (44.0, 100.0)        # plausible tab bar heights (home indicator included)
+TAB_FLAT_SHARE = 0.6                # share of the band in one flat colour
+TAB_MIN_GROUPS = 2                  # ink / icon groups spread across the band...
+TAB_MIN_SPAN = 0.4                  # ...covering more than this share of the width
+RADIUS_MIN_SIDE_PT = 12.0           # smaller shapes (chips, badges) are not measured for radii
+RADIUS_MIN_OCC = 2                  # a radius group needs this many shapes (or 3+ measured corners)
 
 # ---------------------------------------------------------------- helpers
 
@@ -267,6 +279,11 @@ def _status_pt(screen, height_pt):
     return None
 
 
+def _is_status_line(line, scale):
+    """A line of the status bar: time-like text, or any short line, entirely in the top zone."""
+    return is_status_line(line, scale)
+
+
 class _Ctx:
     pass
 
@@ -278,12 +295,15 @@ def _build_ctx(screen, lines):
     c.scale = float(screen.scale)
     c.H, c.W = screen.rgb.shape[:2]
     c.height_pt = c.H / c.scale
-    c.status_pt = _status_pt(screen, c.height_pt)
+    c.lines_all = list(lines or [])
+    c.has_status = any(_is_status_line(l, c.scale) for l in c.lines_all)
+    c.status_pt = _status_pt(screen, c.height_pt) if c.has_status else None
     default_status = c.status_pt if c.status_pt is not None else (24.0 if screen.platform == "android" else 44.0)
-    c.status_px = default_status * c.scale
+    # without a status bar (web page capture) everything is measured from y = 0
+    c.top_pt = default_status if c.has_status else 0.0
+    c.status_px = c.top_pt * c.scale
     c.bg = hex_to_rgb(seg.background)
     c.merge = tolerances(screen)[1]
-    c.lines_all = list(lines or [])
     c.status_lines = [l for l in c.lines_all if l.box[1] + l.box[3] / 2.0 < c.status_px]
     c.lines = [l for l in c.lines_all if l.box[1] + l.box[3] / 2.0 >= c.status_px]
     c.hairlines = [h for h in seg.hairlines if h.y >= c.status_px - 2 * c.scale]
@@ -370,6 +390,8 @@ def _margin(ctxs):
                 continue
             if max(abs(a - b) for a, b in zip(bgc, c.bg)) > 8:
                 continue
+            if l.left_x > 0.25 * c.W:  # centered or right-aligned text is not a margin
+                continue
             items.append((l.left_x / c.scale, source(c.file, *[int(v) for v in l.box]), c.file))
     m = _mode(items)
     if m is None:
@@ -421,14 +443,23 @@ def _radii(ctxs):
     by_kind = {"pill": [], "rounded": [], "square": []}
     total = 0
     for c in ctxs:
+        edge = 1.5 * c.scale
         for s in c.shapes:
             if s.kind is None:
                 continue
+            if s.x0 <= edge or s.y0 <= edge or s.x1 >= c.W - edge or s.y1 >= c.H - edge:
+                continue  # a shape touching the image edge has no corner there
+            if min(s.w, s.h) / c.scale < RADIUS_MIN_SIDE_PT:
+                continue
             total += 1
-            by_kind[s.kind].append((s.r_px / c.scale if s.kind != "square" else 0.0, s.src(), c.file))
+            by_kind[s.kind].append((s.r_px / c.scale if s.kind != "square" else 0.0, s.src(), c.file,
+                                    s.ncorners))
     out = []
     for kind, items in by_kind.items():
         for cl in _clusters(items, 1.5):
+            # one lone shape is only trusted when most of its corners agree
+            if len(cl) < RADIUS_MIN_OCC and sum(o[3] for o in cl) < 3:
+                continue
             out.append(_meas(cl, total, kind=kind))
     out.sort(key=lambda m: (-m["occurrences"], m["value"]))
     return out
@@ -472,6 +503,8 @@ def _separator(ctxs):
 
 def _status_bar(ctxs):
     obs = []
+    if not any(c.has_status for c in ctxs):
+        return not_measured("no status bar in the capture (e.g. web page)")
     for c in ctxs:
         if c.status_pt is None:
             continue
@@ -491,16 +524,16 @@ def _status_bar(ctxs):
 
 def _nav_bar(ctxs):
     obs = []
+    rejected = []
+    lo, hi = NAV_RANGE_PT
     for c in ctxs:
-        if c.status_pt is None:
+        if c.has_status and c.status_pt is None:
             continue
         sc, W = c.scale, c.W
-        cand = [h for h in c.hairlines if (h.x1 - h.x0) >= 0.9 * W and h.y < c.H / 4.0]
-        if cand:
-            h = min(cand, key=lambda h: h.y)
-            bottom = h.y / sc
-            obs.append((bottom - c.status_pt, _src(c.file, 0, 0, W, h.y + h.thickness), c.file, 0.6))
-            continue
+        cands = []  # by priority: (height pt, source, confidence)
+        for h in sorted([h for h in c.hairlines if (h.x1 - h.x0) >= 0.9 * W and h.y < c.H / 4.0],
+                        key=lambda h: h.y)[:1]:
+            cands.append((h.y / sc - c.top_pt, _src(c.file, 0, 0, W, h.y + h.thickness), 0.6))
         regs = [r for r in c.seg.regions
                 if not r.busy and r.box[0] <= 2 * sc and r.box[0] + r.box[2] >= W - 2 * sc
                 and r.box[1] <= 2 * sc and r.box[3] <= 0.3 * c.H
@@ -508,24 +541,66 @@ def _nav_bar(ctxs):
         if regs:
             r = max(regs, key=lambda r: r.box[3])
             x, y, w, h = r.box
-            obs.append(((y + h) / sc - c.status_pt, source(c.file, x, y, w, h), c.file, 0.5))
-    obs = [o for o in obs if o[0] > 0]
+            cands.append(((y + h) / sc - c.top_pt, source(c.file, x, y, w, h), 0.5))
+        for v, src, cf in cands:
+            if lo <= v <= hi:
+                obs.append((v, src, c.file, cf))
+                break
+            rejected.append(v)
     if not obs:
+        if rejected:
+            return not_measured("full-width edge found but its height (%s pt) is outside the plausible "
+                                "navigation bar range %d-%d pt" % (
+                                    ", ".join("%.0f" % v for v in rejected[:3]), lo, hi))
         return not_measured("no full-width hairline or bar region in the top quarter")
     cl = _clusters([o[:3] for o in obs], 0.75)[0]
     conf = min(o[3] for o in obs)
     return _meas(cl, len(obs), conf=conf)
 
 
+def _tab_band_reason(c, y0):
+    """None when the band under the bar edge looks like a tab bar, else why it does not."""
+    rgb = c.screen.rgb
+    y0 = int(min(max(y0, 0), c.H - 1))
+    band = rgb[y0:].reshape(-1, 3)
+    if band.shape[0] < 20:
+        return "band under the edge is empty"
+    packed = (band[:, 0].astype(np.uint32) << 16) | (band[:, 1].astype(np.uint32) << 8) | band[:, 2]
+    uniq, counts = np.unique(packed, return_counts=True)
+    top = uniq[np.argmax(counts)]
+    dom = np.array([(top >> 16) & 255, (top >> 8) & 255, top & 255], np.int16)
+    diff = np.abs(rgb[y0:].astype(np.int16) - dom).max(axis=2)
+    flat_share = float((diff <= c.merge).mean())
+    if flat_share < TAB_FLAT_SHARE:
+        return "band under the edge is not a flat colour (%.0f %% in one colour)" % (100 * flat_share)
+    ink = diff > 30
+    cols = ink.sum(axis=0) >= 2
+    idx = np.flatnonzero(cols)
+    if idx.size == 0:
+        return "no icon or label in the band under the edge"
+    gap = int(round(12 * c.scale))
+    cut = np.flatnonzero(np.diff(idx) > gap)
+    starts = np.concatenate([[idx[0]], idx[cut + 1]])
+    ends = np.concatenate([idx[cut], [idx[-1]]])
+    span = (ends[-1] - starts[0]) / float(c.W)
+    if len(starts) < TAB_MIN_GROUPS or span <= TAB_MIN_SPAN:
+        return "band under the edge has %d ink group(s) spanning %.0f %% of the width " \
+               "(a tab bar has >= %d across more than %.0f %%)" % (
+                   len(starts), 100 * span, TAB_MIN_GROUPS, 100 * TAB_MIN_SPAN)
+    return None
+
+
 def _tab_bar(ctxs):
     obs = []
+    reasons = []
+    lo, hi = TAB_RANGE_PT
     for c in ctxs:
         sc, W, H = c.scale, c.W, c.H
         cand = [h for h in c.hairlines if (h.x1 - h.x0) >= 0.9 * W and h.y >= 0.8 * H]
         y = None
         if cand:
             h = max(cand, key=lambda h: h.y)
-            y, src, cf = h.y, _src(c.file, 0, h.y, W, H), 0.8
+            y, src, cf, below = h.y, _src(c.file, 0, h.y, W, H), 0.8, h.y + h.thickness
         else:
             regs = [r for r in c.seg.regions
                     if not r.busy and r.box[0] <= 2 * sc and r.box[0] + r.box[2] >= W - 2 * sc
@@ -534,11 +609,22 @@ def _tab_bar(ctxs):
             if regs:
                 r = max(regs, key=lambda r: r.box[3])
                 y = r.box[1]
-                src, cf = source(c.file, *r.box), 0.65
+                src, cf, below = source(c.file, *r.box), 0.65, r.box[1]
         if y is None:
             continue
-        obs.append(((H - y) / sc, src, c.file, cf, c))
+        height = (H - y) / sc
+        if not (lo <= height <= hi):
+            reasons.append("edge at %.0f pt from the bottom is outside the plausible tab bar range "
+                           "%d-%d pt" % (height, lo, hi))
+            continue
+        why = _tab_band_reason(c, below)
+        if why:
+            reasons.append(why)
+            continue
+        obs.append((height, src, c.file, cf, c))
     if not obs:
+        if reasons:
+            return not_measured("not a tab bar: " + reasons[0])
         return not_measured("no full-width hairline or bar region in the bottom 20 %")
     cl = _clusters([o[:3] for o in obs], 0.75)[0]
     total = float(np.median([o[0] for o in cl]))

@@ -8,6 +8,7 @@ from .regions import is_jpeg, segment
 CHROMA_MIN = 20.0       # C* above this = chromatic
 NEUTRAL_MAX = 8.0       # C* below this = neutral
 SURFACE_MIN_SHARE = 0.01
+CANVAS_CONTRAST_MAX = 1.5  # text bg vs screen bg: above this the text is not on canvas/card
 
 
 def _chroma(rgb):
@@ -202,8 +203,11 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
     if lines_by_screen:
         # only text sitting on a neutral background (canvas, cards) defines text roles;
         # labels on colored buttons are reported as on_accent instead
+        # ...and only when that background is the screen background or a card of the same
+        # family (WCAG contrast < 1.5 with it): white text on a black banner in a light
+        # screen is not one of the screen's text colors
         def on_neutral(rgb):
-            return _chroma(rgb) < NEUTRAL_MAX
+            return _chroma(rgb) < NEUTRAL_MAX and _contrast(rgb, bg_rgb) < CANVAS_CONTRAST_MAX
         cand = [g for g in groups if g.ink_weight_on(on_neutral) > 0 and _chroma(g.rgb) <= CHROMA_MIN]
         bands = {"text_primary": lambda c: c >= 7,
                  "text_secondary": lambda c: 2 <= c < 7,

@@ -5,3 +5,5 @@ __pycache__/
 tests/_out/
 _*_tmp.py
 *.out
+tests/_dbg*.py
+tests/_patch*.py

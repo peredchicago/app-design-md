@@ -70,6 +70,11 @@ def make_screen(spec):
         img.paste(ph, (x, y))
 
     dl = ImageDraw.Draw(img)
+    # texts drawn on top of the photo / gradient (not supersampled; used for non-UI text tests)
+    for t in spec.get("overlay_texts", []):
+        dl.text((t["x"] * sc, t["baseline"] * sc), t["text"],
+                font=_font(t.get("weight", 400), t["size"] * sc),
+                fill=_hex(t["color"]), anchor="ls")
     for ln in spec.get("lines", []):
         th = max(1, int(round(ln["thickness_pt"] * sc)))
         x0 = int(round(ln["x"] * sc))

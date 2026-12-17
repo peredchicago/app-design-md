@@ -43,6 +43,8 @@ class Segmentation:
     regions: list = field(default_factory=list)
     hairlines: list = field(default_factory=list)
     labels: np.ndarray = None
+    busy: np.ndarray = None   # bool HxW, True inside photo-like (textured) zones
+    flat: np.ndarray = None   # bool HxW, True where the local colour range is within tolerance
 
 
 _CACHE = {}
@@ -142,7 +144,7 @@ def _segment(screen):
     mode = "dark" if L < 50 else "light"
     hairlines = _hairlines(screen, rgb, scale, tol)
     return Segmentation(screen=screen.file, background=rgb_to_hex(background[1]), mode=mode,
-                        regions=regions, hairlines=hairlines, labels=labels)
+                        regions=regions, hairlines=hairlines, labels=labels, busy=busy, flat=flat)
 
 
 def _regions(screen, rgb, flat, busy, k, scale, tol, merge):

@@ -12,7 +12,7 @@ from .regions import segment
 from .render import render_all
 from .screens import load_screens
 from .spacing import analyze_spacing
-from .typography import analyze_typography, read_text
+from .typography import analyze_typography, read_text, ui_lines
 from .video import extract_keyframes
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
@@ -97,12 +97,16 @@ def analyze(inputs, name, platform, out_dir, scale=None) -> dict:
     modes = {}
     total = len(screens)
     for i, sc in enumerate(screens, 1):
-        lines = read_text(sc)
+        raw = read_text(sc)
+        lines = ui_lines(sc, raw)
         lines_by_screen[sc.file] = lines
         modes[sc.file] = segment(sc).mode
-        _log("[%d/%d] %s: %dx%d @%sx (%s pt) - %d text lines" % (
+        _log("[%d/%d] %s: %dx%d @%sx (%s pt) - %d UI text lines" % (
             i, total, sc.file, sc.rgb.shape[1], sc.rgb.shape[0], _fmt(sc.scale),
             _fmt(sc.width_pt), len(lines)))
+        if len(lines) < len(raw):
+            _log("    %d non-UI text line%s ignored (photo, low OCR score, tiny)" % (
+                len(raw) - len(lines), "" if len(raw) - len(lines) == 1 else "s"))
 
     _log("measuring colors, typography, spacing...")
     colors = analyze_colors(screens, lines_by_screen)
