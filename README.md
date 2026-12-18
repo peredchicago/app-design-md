@@ -173,6 +173,8 @@ within 1 pt, opacity within 0.05, and no shadow found on screens without one
 - Background blur, motion, letter spacing and pressed states are not measured.
 - Video is lossy: on an H.264 recording the accent moved by ΔE 1.5 and hairlines by 3.9. Prefer
   screenshots for exact colours.
+  The colour range and matrix are read with ffprobe and converted explicitly (limited 16-235 to
+  full 0-255), and `analyze` warns when the recording stores colour subsampled (4:2:0 H.264).
 - `Theme.swift` and `Theme.kt` are covered by golden and bracket-balance tests; Swift is parsed by
   `swiftc` only where it is installed, Kotlin is not compiled. `theme.ts` and the Tailwind preset
   are syntax-checked with Node.

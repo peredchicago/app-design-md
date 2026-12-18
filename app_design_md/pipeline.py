@@ -15,7 +15,7 @@ from .screens import load_screens
 from .shadows import analyze_shadows
 from .spacing import analyze_spacing
 from .typography import analyze_typography, font_metrics, read_text, ui_lines
-from .video import extract_keyframes
+from .video import extract_keyframes, find_ffmpeg, probe_video, video_warnings
 
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
 
@@ -60,7 +60,11 @@ def _collect(inputs, screens_dir):
             tmp = screens_dir / "_keyframes"
             if tmp.exists():
                 shutil.rmtree(tmp)
-            frames = extract_keyframes(src, tmp)
+            ffmpeg = find_ffmpeg()
+            info = probe_video(src, ffmpeg) if ffmpeg else None
+            for w in video_warnings(info, ffmpeg_found=bool(ffmpeg)):
+                _log("video %s: %s" % (src.name, w))
+            frames = extract_keyframes(src, tmp, info)
             for f in frames:
                 dest = _unique_name(screens_dir, "%s_%s" % (src.stem, f.name), taken)
                 shutil.move(str(f), str(dest))

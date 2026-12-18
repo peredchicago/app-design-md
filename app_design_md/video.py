@@ -1,5 +1,6 @@
 """Key-frame extraction from screen recordings (ffmpeg, OpenCV fallback)."""
 import glob
+import json
 import os
 import re
 import shutil
@@ -97,22 +98,105 @@ def _scenes_ffmpeg(ffmpeg, video):
     return sorted(set(times)), duration
 
 
-def _grab_ffmpeg(ffmpeg, video, t, dest):
+def _find_ffprobe(ffmpeg=None):
+    ffmpeg = ffmpeg or find_ffmpeg()
+    if ffmpeg:
+        folder = os.path.dirname(os.path.abspath(ffmpeg))
+        for name in ("ffprobe", "ffprobe.exe"):
+            cand = os.path.join(folder, name)
+            if os.path.isfile(cand):
+                return cand
+    return shutil.which("ffprobe")
+
+
+def probe_video(video, ffmpeg=None):
+    """Codec, pix_fmt, color_range, color_space of the first video stream ("" when absent), or None."""
+    ffprobe = _find_ffprobe(ffmpeg)
+    if not ffprobe:
+        return None
+    cmd = [ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries",
+           "stream=codec_name,pix_fmt,color_range,color_space", "-of", "json", str(video)]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=60)
+        if proc.returncode != 0:
+            return None
+        stream = json.loads(proc.stdout or "{}")["streams"][0]
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError):
+        return None
+    return {"codec": str(stream.get("codec_name") or ""),
+            "pix_fmt": str(stream.get("pix_fmt") or ""),
+            "color_range": str(stream.get("color_range") or ""),
+            "color_space": str(stream.get("color_space") or "")}
+
+
+_MATRIX = {"bt709": "bt709", "bt470bg": "bt601", "smpte170m": "bt601",
+           "bt2020nc": "bt2020", "bt2020c": "bt2020"}
+
+
+def _full_range(info):
+    return info["color_range"] in ("pc", "jpeg") or info["pix_fmt"].startswith("yuvj")
+
+
+def _scale_filter(info):
+    """Explicit YUV->RGB conversion for the frame grab (None keeps ffmpeg's implicit defaults)."""
+    if not info:
+        return None
+    f = "scale=in_range=%s:out_range=pc" % ("pc" if _full_range(info) else "tv")
+    matrix = _MATRIX.get(info["color_space"])
+    if matrix:
+        f += ":in_color_matrix=%s" % matrix
+    return f
+
+
+def _subsampling(pix_fmt):
+    for tag, name in (("420", "4:2:0"), ("422", "4:2:2"), ("411", "4:1:1"), ("410", "4:1:0")):
+        if tag in pix_fmt:
+            return name
+    if pix_fmt.startswith(("nv12", "nv21", "p010", "p016")):
+        return "4:2:0"
+    return None
+
+
+def video_warnings(info, ffmpeg_found=True):
+    """Short English sentences about colour accuracy losses for this video."""
+    if not ffmpeg_found:
+        return ["ffmpeg not found: OpenCV decodes the video; colour range and subsampling not checked."]
+    if not info:
+        return ["ffprobe not found: colour range and subsampling not checked."]
+    out = []
+    sub = _subsampling(info["pix_fmt"])
+    if sub:
+        codec = {"h264": "H.264", "hevc": "HEVC"}.get(info["codec"], info["codec"].upper() or "Video")
+        out.append("%s with %s chroma subsampling (%s): colour is stored at lower resolution than brightness, so thin "
+                   "text, hairlines and small icons lose colour accuracy; prefer screenshots for "
+                   "exact colours." % (codec, sub, info["pix_fmt"]))
+    if not _full_range(info):
+        if info["color_range"] in ("tv", "mpeg"):
+            out.append("limited colour range (16-235) converted to full range (0-255).")
+        else:
+            out.append("colour range not tagged: assumed limited (16-235), converted to full range (0-255).")
+    return out
+
+
+def _grab_ffmpeg(ffmpeg, video, t, dest, vf=None):
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-ss", "%.3f" % t,
-           "-i", str(video), "-frames:v", "1", str(dest)]
+           "-i", str(video), "-frames:v", "1"]
+    if vf:
+        cmd += ["-vf", vf, "-pix_fmt", "rgb24"]
+    cmd.append(str(dest))
     subprocess.run(cmd, capture_output=True, check=False)
     return dest.exists()
 
 
-def _raw_ffmpeg(ffmpeg, video, tmp):
+def _raw_ffmpeg(ffmpeg, video, tmp, vf=None):
     starts, duration = _scenes_ffmpeg(ffmpeg, video)
     out = []
     for i, t in enumerate(starts):
         t2 = starts[i + 1] if i + 1 < len(starts) else duration
         dest = tmp / ("raw_%03d.png" % (i + 1))
-        if _grab_ffmpeg(ffmpeg, video, _settle(t, t2), dest):
+        if _grab_ffmpeg(ffmpeg, video, _settle(t, t2), dest, vf):
             out.append(dest)
-        elif _grab_ffmpeg(ffmpeg, video, t, dest):
+        elif _grab_ffmpeg(ffmpeg, video, t, dest, vf):
             out.append(dest)
     return out
 
@@ -162,7 +246,7 @@ def _raw_opencv(video, tmp):
     return out
 
 
-def extract_keyframes(video_path, out_dir):
+def extract_keyframes(video_path, out_dir, info=None):
     """Write one settled frame per scene as frame_001.png... and return their paths."""
     video = Path(video_path)
     if not video.is_file():
@@ -173,7 +257,12 @@ def extract_keyframes(video_path, out_dir):
     tmp.mkdir(exist_ok=True)
     try:
         ffmpeg = find_ffmpeg()
-        raws = _raw_ffmpeg(ffmpeg, video, tmp) if ffmpeg else _raw_opencv(video, tmp)
+        if ffmpeg:
+            if info is None:
+                info = probe_video(video, ffmpeg)
+            raws = _raw_ffmpeg(ffmpeg, video, tmp, _scale_filter(info))
+        else:
+            raws = _raw_opencv(video, tmp)
         if not raws:
             raise ValueError("cannot read video: %s (no key frames)" % video)
         kept = []
