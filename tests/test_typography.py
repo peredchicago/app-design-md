@@ -198,3 +198,35 @@ def test_hinted_text_snaps_to_integer_sizes(tmp_path):
     sizes = {num(e["size_pt"]): e["size_pt"]["snapped"] for e in res["scale"]}
     assert sizes == {12: True, 14: True}, [(l.text, l.size_pt) for l in lines]
     assert res["font_family"]["value"] == "Segoe UI"
+
+
+def _line(text, x, y, w, h, scale=2.625):
+    return TextLine(file="a.png", text=text, box=(x, y, w, h), size_pt=h / scale / 0.7,
+                    cap_px=h * 0.7, x_px=None, weight=400, fg="#000000", bg="#FFFFFF",
+                    baseline_y=float(y + h), left_x=float(x), score=0.95)
+
+
+def test_status_lines_android_row():
+    from app_design_md.typography import status_lines
+    # boxes measured on the Pixel 10 captures (examples/alibaba-android): the OCR merges the clock
+    # with a notification icon, and the battery level "100" gets the icon outline (1.9x taller)
+    clock = _line("09:41 M", 93, 73, 154, 29)
+    battery = _line("100", 921, 60, 82, 55)
+    title = _line("Chess.com", 300, 50, 400, 70)      # centred on the clock row but 2.4x taller
+    late = _line("12:30 PM", 89, int(70 * 2.625), 166, 43)  # below the status zone
+    body = _line("Play online", 89, 600, 300, 40)
+    got = status_lines([clock, battery, title, late, body], 2.625)
+    assert [id(l) for l in got] == [id(clock), id(battery)]
+    assert status_lines([title, late, body], 2.625) == []
+
+
+def test_typography_excludes_android_status_row():
+    sc = SimpleNamespace(file="a.png", scale=2.625, scale_confidence=0.95, platform="android")
+    lines = [_line("09:41 M", 89, 65, 166, 43), _line("100D ' 0", 755, 65, 248, 47)]
+    lines += [_tl(i, t, 16, 400, "#1F2328") for i, t in enumerate(["Normal UI line", "Another UI line"])]
+    res = analyze_typography([sc], {sc.file: lines})
+    assert len(res["scale"]) == 1, res["scale"]
+    e = res["scale"][0]
+    assert e["size_pt"]["occurrences"] == 2
+    boxes = [src["box"] for src in e["size_pt"]["sources"]]
+    assert all(b[1] > 300 for b in boxes), boxes  # nothing from the status row

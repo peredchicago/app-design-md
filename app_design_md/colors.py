@@ -5,6 +5,7 @@ from .colorutil import hex_to_rgb, rgb_to_hex, rgb_to_lab
 from .measure import measured, not_measured, source
 from .colorutil import delta_e
 from .regions import is_jpeg, segment
+from .typography import status_lines
 
 CHROMA_MIN = 20.0       # C* above this = chromatic
 NEUTRAL_MAX = 8.0       # C* below this = neutral
@@ -135,7 +136,11 @@ def _analyze_mode(screens, segs, lines_by_screen, merge, total_px, mode):
             obs.append(_Obs(hex_to_rgb(h.hex), "hairline", (h.x1 - h.x0) * h.thickness, sc.file,
                             (h.x0, h.y, h.x1 - h.x0, h.thickness)))
         bg_obs.append((hex_to_rgb(seg.background), sc))
-        for ln in (lines_by_screen or {}).get(sc.file, []) or []:
+        sc_lines = (lines_by_screen or {}).get(sc.file, []) or []
+        sys_ui = {id(l) for l in status_lines(sc_lines, sc.scale)}  # system status bar, not the app
+        for ln in sc_lines:
+            if id(ln) in sys_ui:
+                continue
             chars = len((ln.text or "").replace(" ", ""))
             if chars == 0 or not ln.fg:
                 continue
@@ -388,7 +393,11 @@ def contrast_pairs(screens, lines_by_screen) -> list:
     by_mode = {}
     for sc in screens:
         mode = segment(sc).mode
-        for ln in (lines_by_screen or {}).get(sc.file, []):
+        sc_lines = (lines_by_screen or {}).get(sc.file, []) or []
+        sys_ui = {id(l) for l in status_lines(sc_lines, sc.scale)}  # system status bar, not the app
+        for ln in sc_lines:
+            if id(ln) in sys_ui:
+                continue
             fg, bg = getattr(ln, "fg", None), getattr(ln, "bg", None)
             if not fg or not bg:
                 continue

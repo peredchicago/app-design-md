@@ -96,3 +96,25 @@ def test_jpeg_roles(light_jpeg):
     sc, res = light_jpeg
     _check_roles(res, {"background": "#F2F2F7", "surface": "#FFFFFF", "accent": "#007AFF"},
                  sc.rgb.shape[:2])
+
+
+def test_status_row_is_not_app_contrast():
+    """Pixel 10 Spotify playlist: the white status text over a light cover gave a false 1.35:1 failure."""
+    from app_design_md.colors import contrast_pairs
+    from app_design_md.screens import Screen
+    from app_design_md.typography import TextLine
+
+    sc = 2.625
+    screen = Screen(file="a.png", path="a.png", rgb=np.full((2424, 1080, 3), 255, np.uint8), scale=sc,
+                    width_pt=1080 / sc, platform="android", scale_confidence=0.6)
+
+    def tl(text, box, fg, bg):
+        return TextLine(file="a.png", text=text, box=box, size_pt=box[3] / sc / 0.7, cap_px=box[3] * 0.7,
+                        x_px=None, weight=400, fg=fg, bg=bg, baseline_y=float(box[1] + box[3]),
+                        left_x=float(box[0]), score=0.95)
+
+    lines = [tl("09:41 M", (93, 73, 154, 29), "#FFFFFF", "#DEDEDE"),
+             tl("100", (921, 60, 82, 55), "#FFFFFF", "#DEDEDE"),
+             tl("Playlist title", (60, 900, 500, 50), "#000000", "#FFFFFF")]
+    pairs = contrast_pairs([screen], {"a.png": lines})
+    assert [(p["fg"], p["bg"]) for p in pairs] == [("#000000", "#FFFFFF")], pairs

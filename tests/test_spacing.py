@@ -131,3 +131,27 @@ def test_radii_confirmation_gate():
     assert len(pills) == 1 and pills[0]["value"] == "full"
     assert pills[0]["occurrences"] == 3 and pills[0]["half_height_pt"] == [25.0]
     assert pills[0]["confirmed"] == (pills[0]["occurrences"] >= 2 and pills[0]["confidence"] >= 0.8)
+
+
+def test_android_status_row_not_measured():
+    import numpy as np
+    from app_design_md.screens import Screen
+    from app_design_md.typography import TextLine
+
+    sc = 2.625
+    img = np.full((2424, 1080, 3), 255, dtype=np.uint8)
+    img[74:102, 800:900] = 40  # signal icons inside the status row
+    screen = Screen(file="a.png", path="a.png", rgb=img, scale=sc, width_pt=1080 / sc,
+                    platform="android", scale_confidence=0.9)
+
+    def tl(text, x, y, w, h):
+        return TextLine(file="a.png", text=text, box=(x, y, w, h), size_pt=h / sc / 0.7,
+                        cap_px=h * 0.7, x_px=None, weight=400, fg="#000000", bg="#FFFFFF",
+                        baseline_y=float(y + h), left_x=float(x), score=0.95)
+
+    lines = [tl("09:41 M", 89, 65, 166, 43), tl("100D ' 0", 755, 65, 248, 47),
+             tl("Hello world", 60, 400, 400, 50)]
+    res = analyze_spacing([screen], {"a.png": lines})
+    m = res["status_bar_height"]
+    assert m["value"] is None, m
+    assert "Android status bar height depends on the device" in str(m), m

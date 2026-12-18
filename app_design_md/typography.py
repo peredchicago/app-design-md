@@ -116,11 +116,42 @@ STATUS_ZONE_PT = 60.0  # a status-bar line lies entirely above this
 STATUS_TEXT_RE = re.compile(r"^(\d{1,2}:\d{2}|\d{1,3}\s?%|LTE|[2-5]G\+?|5G\s?UW)$", re.I)
 
 
+# clock followed by notification-icon OCR noise ("09:41 M"): short tokens only
+CLOCK_ICONS_RE = re.compile(r"^\d{1,2}:\d{2}(\s+\S{1,3}){0,3}$")
+STATUS_ROW_HEIGHT_RATIO = 2.0  # a row mate may be at most this much taller than the clock
+# (the battery level is read with its icon outline: 1.9x the clock on a Pixel 10)
+
+
+def _in_status_zone(line, scale):
+    return (line.box[1] + line.box[3]) / scale < STATUS_ZONE_PT
+
+
 def is_status_line(line, scale):
     """Text of the system status bar (clock, battery %, network), entirely in the top zone."""
-    if (line.box[1] + line.box[3]) / scale >= STATUS_ZONE_PT:
+    if not _in_status_zone(line, scale):
         return False
-    return bool(STATUS_TEXT_RE.match((line.text or "").strip()))
+    t = (line.text or "").strip()
+    return bool(STATUS_TEXT_RE.match(t) or CLOCK_ICONS_RE.match(t))
+
+
+def status_lines(lines, scale):
+    """Lines of the status bar: status-like text plus whatever shares the clock's row."""
+    lines = list(lines or [])
+    clocks = [l for l in lines
+              if _in_status_zone(l, scale) and CLOCK_ICONS_RE.match((l.text or "").strip())]
+    out = []
+    for l in lines:
+        if not _in_status_zone(l, scale):
+            continue
+        if is_status_line(l, scale):
+            out.append(l)
+            continue
+        cy = l.box[1] + l.box[3] / 2.0
+        if any(c.box[1] <= cy <= c.box[1] + c.box[3]
+               and l.box[3] <= STATUS_ROW_HEIGHT_RATIO * c.box[3] for c in clocks):
+            out.append(l)
+    return out
+
 
 _DESCENDING = set("gjpqyJQ,;()[]{}|/@$_")
 _X_CHARS = set("acemnorsuvwxz")
@@ -622,8 +653,10 @@ def analyze_typography(screens, lines_by_screen, metrics=None) -> dict:
 
     items = []  # dict(line, screen)
     for s in screens:
-        for ln in lines_by_screen.get(s.file, []):
-            if is_status_line(ln, s.scale):  # system UI, not the app's type
+        lns = lines_by_screen.get(s.file, [])
+        sys_ui = {id(l) for l in status_lines(lns, s.scale)}
+        for ln in lns:
+            if id(ln) in sys_ui:  # system UI, not the app's type
                 continue
             items.append(dict(line=ln, screen=s))
     items.sort(key=lambda it: it["line"].size_pt)

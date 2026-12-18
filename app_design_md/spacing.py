@@ -18,7 +18,7 @@ import numpy as np
 from .colorutil import hex_to_rgb
 from .measure import measured, not_measured, source
 from .regions import segment, tolerances
-from .typography import is_status_line
+from .typography import status_lines
 
 # (width_pt, height_pt) -> status bar height (pt), iOS
 STATUS_BAR_IOS = {
@@ -283,11 +283,6 @@ def _status_pt(screen, height_pt):
     return None
 
 
-def _is_status_line(line, scale):
-    """A line of the status bar: time-like text, or any short line, entirely in the top zone."""
-    return is_status_line(line, scale)
-
-
 class _Ctx:
     pass
 
@@ -301,11 +296,20 @@ def _build_ctx(screen, lines):
     c.height_pt = c.H / c.scale
     c.lines_all = list(lines or [])
     # a web page capture has no system status bar: never infer one from text near the top
-    c.has_status = screen.platform != "web" and any(_is_status_line(l, c.scale) for l in c.lines_all)
-    c.status_pt = _status_pt(screen, c.height_pt) if c.has_status else None
+    st = status_lines(c.lines_all, c.scale)
+    c.has_status = screen.platform != "web" and bool(st)
+    row_bottom_pt = max((l.box[1] + l.box[3]) for l in st) / c.scale if st else 0.0
+    h = _status_pt(screen, c.height_pt) if c.has_status else None
+    c.status_row_pt = c.status_inferred_pt = None
+    if h is not None and row_bottom_pt > h + 2.0:
+        # the pixels contradict the height inferred from the device: do not report it
+        c.status_pt, c.status_row_pt, c.status_inferred_pt = None, row_bottom_pt, h
+    else:
+        c.status_pt = h
     default_status = c.status_pt if c.status_pt is not None else (24.0 if screen.platform == "android" else 44.0)
-    # without a status bar (web page capture) everything is measured from y = 0
-    c.top_pt = default_status if c.has_status else 0.0
+    # without a status bar (web page capture) everything is measured from y = 0;
+    # otherwise the exclusion zone always contains the whole status row
+    c.top_pt = max(default_status, row_bottom_pt) if c.has_status else 0.0
     c.status_px = c.top_pt * c.scale
     c.bg = hex_to_rgb(seg.background)
     c.merge = tolerances(screen)[1]
@@ -536,6 +540,17 @@ def _status_bar(ctxs):
             src = source(c.file, 0, 0, c.W, int(c.status_pt * c.scale))
         obs.append((c.status_pt, src, c.file))
     if not obs:
+        rows = [c.status_row_pt for c in ctxs if c.status_row_pt is not None]
+        if rows:
+            if any(c.screen.platform == "android" for c in ctxs if c.status_row_pt is not None):
+                return not_measured(
+                    "Android status bar height depends on the device (display cutout) and cannot "
+                    "be read from an edge-to-edge capture: the status row reaches down to %.0f pt, "
+                    "past the %d pt default" % (max(rows), STATUS_BAR_ANDROID))
+            return not_measured(
+                "unknown status bar height: the status row reaches down to %.0f pt, past the %d pt "
+                "expected for this device size" % (max(rows), max(
+                    c.status_inferred_pt for c in ctxs if c.status_row_pt is not None)))
         return not_measured("unknown device size, status bar height cannot be inferred")
     cl = _clusters(obs, 0.01)[0]
     m = _meas(cl, len(obs), conf=0.6)
