@@ -1,6 +1,6 @@
 {
   "name": "app-design-md",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Copy a mobile app's design system from screenshots — measured at the pixel, not guessed, offline. Writes tokens.json, DESIGN.md and theme code (SwiftUI, Compose, Expo, CSS, Tailwind).",
   "author": {
     "name": "peredchicago",

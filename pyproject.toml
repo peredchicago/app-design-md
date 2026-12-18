@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "app-design-md"
-version = "0.3.0"
+version = "0.4.0"
 description = "Measure the design system of a mobile app from screenshots or video and write DESIGN.md files."
 requires-python = ">=3.10"
 license = "MIT"

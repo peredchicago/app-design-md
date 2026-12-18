@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0]
+
+### Added
+- Claude Code plugin: `/plugin marketplace add peredchicago/app-design-md`, then
+  `/plugin install app-design-md@app-design-md`. The repository root is the plugin; its skill
+  (`skills/app-design-md/`) installs the command line from the plugin folder.
+- `analyze` warns when a recording stores colour chroma-subsampled (4:2:0 H.264), and when
+  ffprobe or ffmpeg is missing so the colour range cannot be checked.
+- Demo GIF at the top of the README, rendered from the Spotify example by `scripts/build_readme_demo.py`.
+
+### Changed
+- Video key frames are converted to RGB with the colour range and matrix read by ffprobe
+  (limited 16-235 to full 0-255) instead of ffmpeg's implicit defaults. An untagged range is
+  assumed limited and said so.
+- Packaging ready for PyPI: SPDX license, classifiers, project URLs; README links are absolute so
+  they render on the PyPI page.
+- CI uses actions/checkout v7 and actions/setup-python v7 (Node 24).
+
 ## [0.3.0]
 
 ### Added
