@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,22 @@ name = "app-design-md"
 version = "0.3.0"
 description = "Measure the design system of a mobile app from screenshots or video and write DESIGN.md files."
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "peredchicago" }]
+keywords = ["design-system", "design-tokens", "design-md", "screenshots", "swiftui", "jetpack-compose", "react-native", "tailwind", "ios", "android", "claude-code"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: User Interfaces",
+]
 readme = "README.md"
 dependencies = [
     "pillow",
@@ -21,7 +36,10 @@ dev = ["pytest"]
 capture = ["websocket-client"]
 
 [project.urls]
-Homepage = "https://github.com/peredchicago/app-design-md"
+Homepage = "https://peredchicago.github.io/app-design-md/"
+Repository = "https://github.com/peredchicago/app-design-md"
+Changelog = "https://github.com/peredchicago/app-design-md/blob/master/CHANGELOG.md"
+Issues = "https://github.com/peredchicago/app-design-md/issues"
 
 [project.scripts]
 app-design-md = "app_design_md.cli:main"

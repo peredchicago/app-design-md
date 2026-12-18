@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/demo.gif" alt="Demo: a Spotify screenshot gets five measured boxes, each value is listed with its pixel source (surface #2A2A2A, accent #1ED760, text secondary #939393, title 1 20 pt bold, pill Capsule), then the matching Theme.swift lines appear" width="800"></a>
+<a href="https://peredchicago.github.io/app-design-md/"><img src="https://raw.githubusercontent.com/peredchicago/app-design-md/master/docs/img/demo.gif" alt="Demo: a Spotify screenshot gets five measured boxes, each value is listed with its pixel source (surface #2A2A2A, accent #1ED760, text secondary #939393, title 1 20 pt bold, pill Capsule), then the matching Theme.swift lines appear" width="800"></a>
 
 # app-design-md
 
@@ -14,7 +14,7 @@ Every colour, size, spacing and radius is measured on the pixels and keeps the b
 <a href="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml"><img src="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python 3.10+">
 <img src="https://img.shields.io/badge/offline-no_AI%2C_no_API_key-555" alt="Offline, no AI">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT"></a>
+<a href="https://github.com/peredchicago/app-design-md/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT"></a>
 
 </div>
 
@@ -64,14 +64,14 @@ chip…) and colour roles are inferred from shape and use, and are labelled so.
 
 ## The site
 
-<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/hero.png" alt="The app-design-md site: a screenshot with numbered measurement boxes, the measured values, and the screen rebuilt from tokens.json" width="100%"></a>
+<a href="https://peredchicago.github.io/app-design-md/"><img src="https://raw.githubusercontent.com/peredchicago/app-design-md/master/docs/img/hero.png" alt="The app-design-md site: a screenshot with numbered measurement boxes, the measured values, and the screen rebuilt from tokens.json" width="100%"></a>
 
 <p align="center"><a href="https://peredchicago.github.io/app-design-md/"><b>peredchicago.github.io/app-design-md</b></a> · the four examples with their previews, specimens and theme files to download</p>
 
 ## Checked against GitHub's own tokens
 
 The GitHub example (public mobile website, 4 screenshots) compared with
-[Primer](https://primer.style) v11.10.1, the tokens GitHub publishes ([full bench](docs/BENCH.md)):
+[Primer](https://primer.style) v11.10.1, the tokens GitHub publishes ([full bench](https://github.com/peredchicago/app-design-md/blob/master/docs/BENCH.md)):
 
 | Colours within ΔE2000 2 | Spacing within 1 px | Not benchmarked |
 |---|---|---|
@@ -82,14 +82,14 @@ The miss is dark `bgColor-muted` (`#151B23`): the measured dark *surface* role i
 
 ## Rebuilt from tokens: fidelity
 
-Every screenshot is rebuilt in headless Chrome from `tokens.json` alone (flat regions in their nearest token colour, components with their radius, border and shadow tokens) and compared with the original ([method and per-screen tables](docs/FIDELITY.md)).
+Every screenshot is rebuilt in headless Chrome from `tokens.json` alone (flat regions in their nearest token colour, components with their radius, border and shadow tokens) and compared with the original ([method and per-screen tables](https://github.com/peredchicago/app-design-md/blob/master/docs/FIDELITY.md)).
 
 | Example | Screens | Score | Colour | Coverage | SSIM | Geometry |
 |---|---|---|---|---|---|---|
-| [GitHub](examples/github/FIDELITY.md) | 4 | 94.8 | 100.0 | 99.5 | 0.998 | 79.8 |
-| [Airbnb](examples/airbnb/FIDELITY.md) | 2 | 97.4 | 100.0 | 92.5 | 0.986 | 100.0 |
-| [Mastodon](examples/mastodon/FIDELITY.md) | 3 | 99.5 | 100.0 | 98.7 | 0.996 | 100.0 |
-| [Spotify](examples/spotify/FIDELITY.md) | 3 | 94.7 | 100.0 | 97.3 | 0.996 | 81.9 |
+| [GitHub](https://github.com/peredchicago/app-design-md/blob/master/examples/github/FIDELITY.md) | 4 | 94.8 | 100.0 | 99.5 | 0.998 | 79.8 |
+| [Airbnb](https://github.com/peredchicago/app-design-md/blob/master/examples/airbnb/FIDELITY.md) | 2 | 97.4 | 100.0 | 92.5 | 0.986 | 100.0 |
+| [Mastodon](https://github.com/peredchicago/app-design-md/blob/master/examples/mastodon/FIDELITY.md) | 3 | 99.5 | 100.0 | 98.7 | 0.996 | 100.0 |
+| [Spotify](https://github.com/peredchicago/app-design-md/blob/master/examples/spotify/FIDELITY.md) | 3 | 94.7 | 100.0 | 97.3 | 0.996 | 81.9 |
 
 Colour and coverage are near 100 by construction: the tokens were measured on the same pixels, so they show nothing was lost when merging, not independent truth. SSIM barely moves even with wrong colours, so it is weak. Geometry (radius, height and padding of each component box) is the informative part.
 
@@ -115,8 +115,8 @@ Hand-written design files give values without saying where they were read. Four 
 
 These are the mobile websites; the reference files describe the native apps, so a gap means the
 reference is wrong *or* the web differs from the app. Full tables:
-[GitHub](examples/github/COMPARISON.md) · [Airbnb](examples/airbnb/COMPARISON.md) ·
-[Mastodon](examples/mastodon/COMPARISON.md) · [Spotify](examples/spotify/COMPARISON.md).
+[GitHub](https://github.com/peredchicago/app-design-md/blob/master/examples/github/COMPARISON.md) · [Airbnb](https://github.com/peredchicago/app-design-md/blob/master/examples/airbnb/COMPARISON.md) ·
+[Mastodon](https://github.com/peredchicago/app-design-md/blob/master/examples/mastodon/COMPARISON.md) · [Spotify](https://github.com/peredchicago/app-design-md/blob/master/examples/spotify/COMPARISON.md).
 Check any design file the same way:
 
 ```bash
@@ -157,7 +157,7 @@ app-design-md audit their-DESIGN.md --against design-out/Acme     # writes AUDIT
 On synthetic screens drawn from known tokens (PNG, JPEG q80, dark, @2x) all 90 checks pass:
 colours under ΔE2000 2, sizes within 1 pt, radii within 2 pt, shadow blur within 2 pt, offsets
 within 1 pt, opacity within 0.05, and no shadow found on screens without one
-([report](docs/ACCURACY.md)).
+([report](https://github.com/peredchicago/app-design-md/blob/master/docs/ACCURACY.md)).
 
 ## Limits
 
@@ -185,12 +185,12 @@ within 1 pt, opacity within 0.05, and no shadow found on screens without one
 `app_design_md/` the package (`codegen/` writes the theme files) · `tests/` known-truth and
 golden tests · `examples/` four measured apps · `bench/primer/` Primer's tokens · `scripts/`
 accuracy report, Primer bench, docs builder, example regeneration · `docs/` the GitHub Pages site
-(`python scripts/build_docs.py`). Changes: [CHANGELOG.md](CHANGELOG.md). Agent use:
-[SKILL.md](SKILL.md); Claude Code plugin: `.claude-plugin/` and `skills/app-design-md/`.
+(`python scripts/build_docs.py`). Changes: [CHANGELOG.md](https://github.com/peredchicago/app-design-md/blob/master/CHANGELOG.md). Agent use:
+[SKILL.md](https://github.com/peredchicago/app-design-md/blob/master/SKILL.md); Claude Code plugin: `.claude-plugin/` and `skills/app-design-md/`.
 
 ## License
 
-MIT for the code and documents, see [LICENSE](LICENSE). The screenshots in `examples/*/screens/`,
+MIT for the code and documents, see [LICENSE](https://github.com/peredchicago/app-design-md/blob/master/LICENSE). The screenshots in `examples/*/screens/`,
 `docs/examples/` and `docs/img/` are excluded: app names, logos, pages and user content belong to
 their owners and are shown only to document the measurements. Not affiliated with GitHub, Airbnb,
 Mastodon, Spotify or awesome-ios-design-md.
