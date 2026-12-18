@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/banner.png" alt="A Spotify screenshot with five measured boxes, the values read from them with their pixel provenance, and the Theme.swift generated from those values" width="100%"></a>
+<a href="https://peredchicago.github.io/app-design-md/"><img src="docs/img/demo.gif" alt="Demo: a Spotify screenshot gets five measured boxes, each value is listed with its pixel source (surface #2A2A2A, accent #1ED760, text secondary #939393, title 1 20 pt bold, pill Capsule), then the matching Theme.swift lines appear" width="800"></a>
 
 # app-design-md
 

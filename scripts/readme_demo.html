@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- README demo frame. Rendered frame by frame by scripts/build_readme_demo.py via window.setTime(t). Every value is copied from examples/spotify/theme/Theme.swift. -->
+<html><head><meta charset="utf-8"><style>
+:root{--paper:#F7F4EF;--surface:#FFFDFA;--ink:#1E1A16;--mute:#7A7068;--rule:#E4DDD3;--accent:#B4532A;
+--sans:"Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+html,body{margin:0;background:var(--paper)}
+.b{width:800px;height:450px;position:relative;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--ink)}
+.mark{position:absolute;left:22px;top:9px;font:500 14px var(--mono);letter-spacing:.02em;color:var(--mute);display:flex;align-items:center;gap:8px;height:24px}
+.mark i{width:9px;height:9px;border-radius:2px;background:var(--accent);display:inline-block}
+.phone{position:absolute;left:20px;top:38px;width:316px;height:396px;border-radius:34px;background:#0b0b0b;box-shadow:0 20px 40px -22px rgba(60,40,20,.5)}
+.scr{position:absolute;left:8px;top:8px;width:300px;height:380px;border-radius:27px;overflow:hidden;background:#121212}
+.scr img{position:absolute;left:0;top:0;width:300px;display:block}
+.ov{position:absolute;left:8px;top:8px;width:300px;height:380px}
+.box{position:absolute;border:2px solid #F0875A;border-radius:3px;box-shadow:0 0 0 1px rgba(247,244,239,.35);box-sizing:border-box}
+.wrap{position:absolute;left:0;top:0;width:300px;height:380px}
+.bdg{position:absolute;font:600 12px var(--mono);color:#fff;background:var(--accent);width:19px;height:19px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 1.5px #F7F4EF}
+.panel{position:absolute;left:352px;top:38px;width:432px;height:396px}
+.layer{position:absolute;left:0;top:0;width:432px;height:396px}
+.cmd{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;font:14px/1.7 var(--mono);box-sizing:border-box;box-shadow:0 20px 40px -26px rgba(60,40,20,.4)}
+.cmd .d{color:var(--accent)}.cmd .m{color:var(--mute);font-size:13px}
+.cur{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:-2px}
+.row{position:absolute;left:0;width:432px;height:70px;box-sizing:border-box;background:var(--surface);border:1px solid var(--rule);border-radius:14px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.n{font:600 13px var(--mono);color:#fff;background:var(--accent);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sw{width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);flex:none;display:grid;place-items:center}
+.sw.t{background:#121212;color:#fff;font:700 15px var(--sans)}
+.sw.p{background:#121212}.sw.p i{width:24px;height:12px;border-radius:6px;background:#fff;display:block}
+.mid{flex:1;min-width:0}
+.role{font:600 15px var(--sans)}
+.prov{font:13px var(--mono);color:var(--mute);margin-top:3px;white-space:nowrap}
+.val{font:600 15px var(--mono);white-space:nowrap}
+.code{background:#1E1A16;border-radius:18px;color:#E9E1D6;font:13px/1.45 var(--mono);box-sizing:border-box;height:396px;overflow:hidden;box-shadow:0 20px 40px -22px rgba(60,40,20,.5)}
+.tabs{padding:12px 18px 0;font:13px var(--mono);color:#F7F4EF;border-bottom:1px solid #332C26}
+.tabs span{display:inline-block;padding:4px 0 10px;border-bottom:2px solid var(--accent)}
+.ln{position:absolute;left:14px;width:404px}
+.ln .n{position:absolute;left:0;top:2px;width:20px;height:20px;font-size:12px}
+.ln .t{margin-left:30px;white-space:pre}
+.ln .c{margin-left:30px;white-space:pre;color:#857A6E}
+.k{color:#E0936A}.h{color:#F2C14E}
+</style></head><body>
+<div class="b">
+ <div class="mark"><i></i>app-design-md</div>
+ <div class="phone"><div class="scr"><img id="shot" src="../examples/spotify/screens/spotify_home.png"></div><div class="ov" id="ov"></div></div>
+ <div class="panel">
+  <div class="layer" id="term"><div class="cmd"><div><span class="d">$</span> <span id="typed"></span><span class="cur" id="cur"></span></div><div class="m" id="sub" style="margin-top:4px">local · offline · no AI</div></div></div>
+  <div class="layer" id="rows"></div>
+  <div class="layer" id="codeL"><div class="code"><div class="tabs"><span>theme/Theme.swift</span></div><div id="lines"></div></div></div>
+ </div>
+</div>
+<script>
+const S=300/1170;
+const D=[
+ {n:1,bd:'c',name:"surface",val:"#2A2A2A",prov:"16× · @48,216 1074×798",box:[48,216,1074,798],sw:"#2A2A2A",
+  code:"static let surface = Color(UIColor(hex: 0x2A2A2A))",com:"// 16 occurrences · spotify_home.png @48,216"},
+ {n:2,bd:'l',name:"accent",val:"#1ED760",prov:"2× · @97,666 442×96",box:[97,666,442,96],sw:"#1ED760",
+  code:"static let accent = Color(UIColor(hex: 0x1ED760))",com:"// 2 occurrences · spotify_home.png @97,666"},
+ {n:3,bd:'l',name:"textSecondary",val:"#939393",prov:"4× · @97,840 905×30",box:[97,840,905,30],sw:"#939393",
+  code:"static let textSecondary =\n    Color(UIColor(hex: 0x939393))",com:"// 4 occurrences · @97,840"},
+ {n:4,bd:'r',name:"title1",val:"20 pt bold",prov:"4× · @48,1099 405×57",box:[48,1099,405,57],kind:"t",
+  code:"static let title1 =\n    Font.system(size: 20, weight: .bold)",com:"// 4 occurrences · @48,1099"},
+ {n:5,bd:'l',name:"pill",val:"Capsule",prov:"4× · @651,36 279×96",box:[651,36,279,96],kind:"p",
+  code:null,com:"// pill: use Capsule() — 4 occurrences · @651,36"}
+];
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const fade=(t,t0,d)=>cl((t-t0)/d);
+const T0=1.2,STEP=0.8,C0=5.5,CSTEP=0.5;
+const CMD="app-design-md analyze shots/*.png";
+// build DOM once
+const ov=document.getElementById("ov"),rows=document.getElementById("rows"),lines=document.getElementById("lines");
+const boxEls=[],rowEls=[],lnEls=[];
+D.forEach((d,i)=>{
+ const b=document.createElement("div");b.className="wrap";
+ const X=d.box[0]*S,Y=d.box[1]*S,W=d.box[2]*S,H=d.box[3]*S,O=4,BD=19;
+ let bx,by;
+ if(d.bd==="l"){bx=X-O-BD-2;by=Y+H/2-BD/2;}
+ else if(d.bd==="r"){bx=X+W+O+6;by=Y+H/2-BD/2;}
+ else{bx=X-O-BD/2;by=Y-O-BD/2;}
+ b.innerHTML=`<div class="box" style="left:${X-O}px;top:${Y-O}px;width:${W+2*O}px;height:${H+2*O}px"></div><b class="bdg" style="left:${bx}px;top:${by}px">${d.n}</b>`;
+ ov.appendChild(b);boxEls.push(b);
+ const sw=d.kind==="t"?`<span class="sw t">Aa</span>`:d.kind==="p"?`<span class="sw p"><i></i></span>`:`<span class="sw" style="background:${d.sw}"></span>`;
+ const r=document.createElement("div");r.className="row";r.style.top=(i*78)+"px";
+ r.innerHTML=`<span class="n">${d.n}</span>${sw}<div class="mid"><div class="role">${d.name}</div><div class="prov">${d.prov}</div></div><span class="val">${d.val}</span>`;
+ rows.appendChild(r);rowEls.push(r);
+ const l=document.createElement("div");l.className="ln";
+ const nl=d.code?d.code.split('\n').length:0;const h=(nl+1)*19;d.h=h;
+ l.style.height=h+"px";
+ l.innerHTML=`<span class="n">${d.n}</span>`+(d.code?`<div class="t">${d.code.replace(/^static let (\w+)/,'<span class="k">static let</span> <span class="h">$1</span>')}</div>`:"")+`<div class="c">${d.com}</div>`;
+ lines.appendChild(l);lnEls.push(l);
+});
+// vertical positions for code lines
+(function(){let y=56;lnEls.forEach((l,i)=>{l.style.top=y+"px";y+=D[i].h+26;});})();
+window.setTime=function(t){
+ // typing
+ const k=Math.round(cl((t-0.1)/0.7)*CMD.length);
+ document.getElementById("typed").textContent=CMD.slice(0,k);
+ document.getElementById("cur").style.opacity=(t<1.0&&(Math.floor(t*4)%2===0||k<CMD.length))?1:0;
+ document.getElementById("sub").style.opacity=fade(t,0.85,0.15);
+ const term=document.getElementById("term");
+ term.style.opacity=1-fade(t,1.0,0.2);
+ // boxes + rows
+ D.forEach((d,i)=>{
+  const a=fade(t,T0+STEP*i,0.2);
+  boxEls[i].style.opacity=a;
+  rowEls[i].style.opacity=a;
+  rowEls[i].style.transform=`translateY(${(1-a)*8}px)`;
+ });
+ const x=fade(t,5.2,0.3);
+ rows.style.opacity=1-x;
+ document.getElementById("codeL").style.opacity=x;
+ D.forEach((d,i)=>{lnEls[i].style.opacity=fade(t,C0+CSTEP*i,0.15);});
+};
+window.setTime(0);
+</script></body></html>
