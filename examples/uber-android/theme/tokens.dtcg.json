@@ -1,0 +1,183 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.textSecondary (not measured (no text of this contrast found)); color.textTertiary (not measured (no text of this contrast found)); typography.body.lineHeight (not measured (no multi-line text block)); typography.subheadline.lineHeight (not measured (no multi-line text block)); typography.footnote.lineHeight (not measured (no multi-line text block)); typography.caption1.lineHeight (not measured (no multi-line text block)); typography.caption2.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.navBarHeight (not measured (no full-width hairline or bar region in the top quarter)); dimension.spacing.bottomBarHeight (not measured (no full-width hairline or bar region in the bottom 20 %)); shadow (no falloff around surfaces). Observed components, not confirmed (not tokens): tonal button (fill #131313) seen once · 1 occurrence · 1/2 screens · uber_home.png @727,470 279x96; tonal chip (fill #262626) seen once · 1 occurrence · 1/2 screens · uber_home.png @84,1773 287x94; card card (fill #262626) seen once · 1 occurrence · 1/2 screens · uber_home.png @41,438 998x160; card card (fill #06C167) seen once · 1 occurrence · 1/2 screens · uber_home.png @42,1489 644x420; card card (fill #262626) seen once · 1 occurrence · 1/2 screens · uber_services.png @42,1305 482x270; card card (fill #262626) seen once · 1 occurrence · 1/2 screens · uber_services.png @555,1305 483x270. Observed radii, not confirmed (not tokens): 34.5 pt (2 occurrences · 1/2 screens · uber_services.png @555,816 226x250); 4 pt (1 occurrence · 1/2 screens · uber_home.png @63,2078 291x64); 21.5 pt (1 occurrence · 1/2 screens · uber_home.png @42,1489 644x420); 24 pt (1 occurrence · 1/2 screens · uber_services.png @42,1305 482x270); 25.5 pt (1 occurrence · 1/2 screens · uber_services.png @555,1305 483x270); 29.5 pt (1 occurrence · 1/2 screens · uber_services.png @298,816 226x250); 32 pt (1 occurrence · 1/2 screens · uber_services.png @812,816 226x250); 37.5 pt (1 occurrence · 1/2 screens · uber_services.png @42,808 225x258); 47.5 pt (1 occurrence · 1/2 screens · uber_services.png @726,496 312x279).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.4.0",
+      "app": "Uber",
+      "units": "pt/dp, used as px/number 1:1"
+    }
+  },
+  "color": {
+    "dark": {
+      "background": {
+        "$type": "color",
+        "$value": "#1C1C1C",
+        "$description": "18 occurrences · 2/2 screens · uber_services.png @0,1128 1080x1296"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#262626",
+        "$description": "37 occurrences · 2/2 screens · uber_services.png @555,1305 483x270"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#E42500",
+        "$description": "14 occurrences · 2/2 screens · uber_home.png @63,2078 290x64"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#3E3E3E",
+        "$description": "7 occurrences · 2/2 screens · uber_services.png @0,1118 1080x10"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#EEEDED",
+        "$description": "25 occurrences · 2/2 screens · uber_services.png @44,1182 880x50"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#FCFCFC",
+        "$description": "6 occurrences · 2/2 screens · uber_home.png @79,2098 257x23"
+      },
+      "gray50": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "13 occurrences · 2/2 screens · uber_services.png @45,219 49x66"
+      },
+      "gray300": {
+        "$type": "color",
+        "$value": "#ABABAB",
+        "$description": "8 occurrences · 2/2 screens · uber_home.png @454,326 193x34"
+      },
+      "gray150": {
+        "$type": "color",
+        "$value": "#D5D5D5",
+        "$description": "3 occurrences · 1/2 screens · uber_home.png @98,213 347x27"
+      }
+    }
+  },
+  "typography": {
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "18px",
+        "fontWeight": 500
+      },
+      "$description": "2 occurrences · 1/2 screens · uber_home.png @799,325 172x35 · color #D5D5D5"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "15px",
+        "fontWeight": 600
+      },
+      "$description": "2 occurrences · 1/2 screens · uber_home.png @44,1054 194x30 · color #EDEDED"
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "14px",
+        "fontWeight": 600
+      },
+      "$description": "10 occurrences · 1/2 screens · uber_home.png @98,213 347x27 · color #EDEDED"
+    },
+    "caption1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "12px",
+        "fontWeight": 600
+      },
+      "$description": "18 occurrences · 2/2 screens · uber_home.png @79,2098 257x23 · color #EDEDED"
+    },
+    "caption2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "10px",
+        "fontWeight": 600
+      },
+      "$description": "7 occurrences · 2/2 screens · uber_home.png @784,2261 96x24 · color #ABABAB"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "16px",
+        "$description": "5 occurrences · 2/2 screens · uber_home.png @41,438 998x160"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "12.5px",
+        "$description": "4 occurrences · 2/2 screens · uber_services.png @555,1305 483x270"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "12px",
+        "$description": "8 occurrences · 1/2 screens · uber_services.png @42,496 653x279"
+      },
+      "stackGap": {
+        "$type": "dimension",
+        "$value": "15.5px",
+        "$description": "5 occurrences · 1/2 screens · uber_services.png @298,496 397x570"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "6 occurrences · 2/2 screens · uber_home.png @304,394 776x3"
+      },
+      "grid": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "22 occurrences · 2/2 screens · uber_home.png @41,438 998x160"
+      }
+    },
+    "radius": {
+      "pill": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded) · 11 occurrences · 2/2 screens · uber_home.png @41,438 998x160"
+      }
+    }
+  },
+  "component": {
+    "tonalButton": {
+      "dark": {
+        "background": {
+          "$type": "color",
+          "$value": "#262626"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#EDEDED"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": "46px"
+      },
+      "borderRadius": {
+        "$type": "dimension",
+        "$value": "9999px",
+        "$description": "9999px means capsule (fully rounded), not a measured size"
+      },
+      "paddingHorizontal": {
+        "$type": "dimension",
+        "$value": "13.5px"
+      },
+      "fontSize": {
+        "$type": "dimension",
+        "$value": "10.5px"
+      },
+      "fontWeight": {
+        "$type": "fontWeight",
+        "$value": 600
+      },
+      "$description": "tonal button (inferred) · 2 occurrences · 2/2 screens · uber_home.png @165,2187 168x121 · observation, not confirmed"
+    }
+  }
+}

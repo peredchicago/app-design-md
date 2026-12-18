@@ -18,12 +18,19 @@ from app_design_md.screens import load_screens  # noqa: E402
 from app_design_md.typography import ocr_raw  # noqa: E402
 
 NOTE = "Mobile website (logged out) captured in iPhone emulation, not the native app"
+NOTE_ANDROID = "Native Android app on a Pixel 10, captured with adb"
+NOTE_ANDROID_BLUR = NOTE_ANDROID + "; personal data masked"
 # --font only where the rendered font was checked against the font file (see SOURCES.md)
 RECIPES = {
     "github": dict(name="GitHub", platform="web", note=NOTE, font="Segoe UI"),
     "airbnb": dict(name="Airbnb", platform="web", note=NOTE),
     "mastodon": dict(name="Mastodon", platform="web", note=NOTE),
     "spotify": dict(name="Spotify", platform="web", note=NOTE),
+    "calculator-android": dict(name="Calculator", platform="android", note=NOTE_ANDROID),
+    "spotify-android": dict(name="Spotify", platform="android", note=NOTE_ANDROID_BLUR),
+    "chess-android": dict(name="Chess.com", platform="android", note=NOTE_ANDROID_BLUR),
+    "uber-android": dict(name="Uber", platform="android", note=NOTE_ANDROID_BLUR),
+    "alibaba-android": dict(name="Alibaba.com", platform="android", note=NOTE_ANDROID),
 }
 
 

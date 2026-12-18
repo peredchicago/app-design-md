@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Five native Android examples captured on a Pixel 10 with adb (1080×2424 px, density 2.625):
+  `examples/calculator-android`, `spotify-android`, `chess-android`, `uber-android`,
+  `alibaba-android`, each with a `SOURCES.md` (capture time, method, masked zones). Nine measured
+  apps in total.
+
+### Fixed
+- Android status bar: a clock read together with notification icons ("09:41 M") and the battery
+  level on the same row are now recognised as the status bar. They were measured as app text
+  (type scale, colours, a false 1.35:1 contrast failure on Spotify) and status icons as shapes.
+- The status bar zone always contains the whole status row. When the row reaches below the height
+  inferred for the device (24 dp on Android; on a Pixel 10 it reaches about 40 dp),
+  `status_bar_height` is `not measured` with the reason, instead of a wrong value.
+
 ## [0.4.0]
 
 ### Added

@@ -1,0 +1,241 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.textTertiary (not measured (no text of this contrast found)); typography.largeTitle.lineHeight (not measured (no multi-line text block)); typography.title1.lineHeight (not measured (no multi-line text block)); typography.title2.lineHeight (not measured (no multi-line text block)); typography.body.lineHeight (not measured (no multi-line text block)); typography.callout.lineHeight (not measured (no multi-line text block)); dimension.spacing.stackGap (not measured (no stacked shapes)); dimension.spacing.navBarHeight (not measured (no full-width hairline or bar region in the top quarter)); dimension.spacing.bottomBarHeight (not measured (not a tab bar: edge at 164 pt from the bottom is outside the plausible tab bar range 44-100 pt)); shadow (fewer than two opposite sides free). Observed components, not confirmed (not tokens): card card (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · chess_puzzles.png @201,408 847x172. Observed radii, not confirmed (not tokens): 14.5 pt (2 occurrences · 1/3 screens · chess_home.png @662,1510 283x92); 5.5 pt (1 occurrence · 1/3 screens · chess_puzzles.png @32,2110 147x72); pill (2 occurrences · 2/3 screens · chess_home.png @32,1510 283x92).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.4.0",
+      "app": "Chess.com",
+      "units": "pt/dp, used as px/number 1:1"
+    }
+  },
+  "color": {
+    "dark": {
+      "background": {
+        "$type": "color",
+        "$value": "#34312E",
+        "$description": "1 occurrence · 1/3 screens · chess_home.png @0,0 1x1"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#2E2C2A",
+        "$description": "8 occurrences · 2/3 screens · chess_new_game.png @0,1835 1080x589"
+      },
+      "surface2": {
+        "$type": "color",
+        "$value": "#23211F",
+        "$description": "28 occurrences · 2/3 screens · chess_new_game.png @0,0 1080x503"
+      },
+      "surface3": {
+        "$type": "color",
+        "$value": "#292724",
+        "$description": "28 occurrences · 2/3 screens · chess_home.png @0,833 1080x807"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#472A0F",
+        "$description": "8 occurrences · 2/3 screens · chess_puzzles.png @118,320 277x122"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#4C4A49",
+        "$description": "3 occurrences · 1/3 screens · chess_new_game.png @52,866 976x2"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#DFDFDF",
+        "$description": "6 occurrences · 2/3 screens · chess_new_game.png @335,1206 495x35"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#9C9B9A",
+        "$description": "3 occurrences · 1/3 screens · chess_home.png @129,1732 90x29"
+      },
+      "onAccent": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "12 occurrences · 3/3 screens · chess_new_game.png @240,557 601x58"
+      },
+      "gray750": {
+        "$type": "color",
+        "$value": "#393735",
+        "$description": "37 occurrences · 2/3 screens · chess_home.png @0,1640 1080x154"
+      },
+      "gray800": {
+        "$type": "color",
+        "$value": "#353431",
+        "$description": "22 occurrences · 2/3 screens · chess_new_game.png @32,772 1016x58"
+      },
+      "gray750_2": {
+        "$type": "color",
+        "$value": "#3D3B39",
+        "$description": "19 occurrences · 2/3 screens · chess_new_game.png @33,1163 1014x27"
+      },
+      "orange650": {
+        "$type": "color",
+        "$value": "#7A4414",
+        "$description": "17 occurrences · 1/3 screens · chess_puzzles.png @260,1337 276x236"
+      },
+      "gray850": {
+        "$type": "color",
+        "$value": "#2B2927",
+        "$description": "12 occurrences · 2/3 screens · chess_new_game.png @0,1337 1080x480"
+      },
+      "gray350": {
+        "$type": "color",
+        "$value": "#A2A19D",
+        "$description": "10 occurrences · 1/3 screens · chess_puzzles.png @118,1457 277x237"
+      },
+      "gray850_2": {
+        "$type": "color",
+        "$value": "#262422",
+        "$description": "8 occurrences · 3/3 screens · chess_new_game.png @0,499 1080x654"
+      },
+      "gray200": {
+        "$type": "color",
+        "$value": "#C2C2C1",
+        "$description": "7 occurrences · 1/3 screens · chess_home.png @841,1440 209x29"
+      },
+      "yellow150": {
+        "$type": "color",
+        "$value": "#FAD541",
+        "$description": "7 occurrences · 2/3 screens · chess_puzzles.png @33,1912 97x42"
+      },
+      "orange700": {
+        "$type": "color",
+        "$value": "#693A11",
+        "$description": "5 occurrences · 1/3 screens · chess_puzzles.png @579,1160 148x152"
+      },
+      "gray250": {
+        "$type": "color",
+        "$value": "#BEBDB9",
+        "$description": "4 occurrences · 2/3 screens · chess_home.png @865,484 137x43"
+      },
+      "gray200_2": {
+        "$type": "color",
+        "$value": "#CCCBCA",
+        "$description": "4 occurrences · 1/3 screens · chess_puzzles.png @469,2315 146x32"
+      },
+      "yellow250": {
+        "$type": "color",
+        "$value": "#E3AA24",
+        "$description": "4 occurrences · 2/3 screens · chess_puzzles.png @622,853 195x305"
+      },
+      "yellow800": {
+        "$type": "color",
+        "$value": "#362C1F",
+        "$description": "3 occurrences · 1/3 screens · chess_home.png @30,835 340x108"
+      },
+      "gray600": {
+        "$type": "color",
+        "$value": "#656260",
+        "$description": "3 occurrences · 1/3 screens · chess_puzzles.png @32,2080 147x42"
+      },
+      "gray550": {
+        "$type": "color",
+        "$value": "#676662",
+        "$description": "3 occurrences · 1/3 screens · chess_puzzles.png @32,2038 147x44"
+      },
+      "gray250_2": {
+        "$type": "color",
+        "$value": "#B4B4B0",
+        "$description": "3 occurrences · 1/3 screens · chess_puzzles.png @0,1337 253x236"
+      },
+      "gray50": {
+        "$type": "color",
+        "$value": "#EFEFEF",
+        "$description": "3 occurrences · 3/3 screens · chess_home.png @399,2388 282x10"
+      }
+    }
+  },
+  "typography": {
+    "largeTitle": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "23px",
+        "fontWeight": 800
+      },
+      "$description": "2 occurrences · 1/3 screens · chess_home.png @238,363 535x94 · color #FFFFFF"
+    },
+    "title1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "22px",
+        "fontWeight": 700
+      },
+      "$description": "3 occurrences · 2/3 screens · chess_home.png @183,672 298x45 · color #FFFFFF"
+    },
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "17px",
+        "fontWeight": 700
+      },
+      "$description": "4 occurrences · 2/3 screens · chess_new_game.png @491,407 119x36 · color #FFFFFF"
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "15px",
+        "fontWeight": 600,
+        "lineHeight": "20.2px"
+      },
+      "$description": "3 occurrences · 2/3 screens · chess_home.png @841,1440 209x29 · color #312E2B"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "13px",
+        "fontWeight": 700
+      },
+      "$description": "9 occurrences · 2/3 screens · chess_home.png @687,2315 125x25 · color #FFFFFF"
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "12px",
+        "fontWeight": 700
+      },
+      "$description": "9 occurrences · 2/3 screens · chess_home.png @129,1732 90x29 · color #9C9B9A"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "12.5px",
+        "$description": "1 occurrence · 1/3 screens · chess_home.png @32,1875 129x25"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "28.5px",
+        "$description": "2 occurrences · 1/3 screens · chess_puzzles.png @201,408 847x172"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "12.5px",
+        "$description": "3 occurrences · 1/3 screens · chess_home.png @347,1510 598x92"
+      },
+      "listRowHeight": {
+        "$type": "dimension",
+        "$value": "56px",
+        "$description": "3 occurrences · 1/3 screens · chess_new_game.png @52,719 976x149"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "1px",
+        "$description": "5 occurrences · 1/3 screens · chess_new_game.png @51,362 978x2"
+      },
+      "grid": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "9 occurrences · 3/3 screens · chess_home.png @32,1875 129x25"
+      }
+    },
+    "radius": {}
+  }
+}

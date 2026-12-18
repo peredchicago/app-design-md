@@ -457,7 +457,8 @@ def examples_section(apps):
                 "".join(links),
                 '<ul class="lk" aria-label="%s theme files"><li class="lab">Theme files</li>%s</ul>' % (
                     esc(t["app"]), "".join(theme)) if theme else ""))
-    names = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+    names = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight",
+             9: "Nine", 10: "Ten"}
     title = "%s app%s, measured" % (names.get(len(apps), str(len(apps))), "" if len(apps) == 1 else "s")
     return '<section id="examples" aria-labelledby="ex"><h2 id="ex">%s</h2><ul class="apps">%s</ul></section>' % (
         esc(title), "".join(items))

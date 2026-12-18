@@ -7,9 +7,14 @@ Each screenshot is rebuilt from tokens.json alone in headless Chrome and compare
 | Example | Screens | Score | Colour | Coverage | SSIM | Geometry |
 |---|---|---|---|---|---|---|
 | [Airbnb](examples/airbnb/FIDELITY.md) | 2 | 97.4 | 100.0 | 92.5 | 0.986 | 100.0 |
+| [Alibaba.com](examples/alibaba-android/FIDELITY.md) | 3 | 97.0 | 99.9 | 96.4 | 0.994 | 88.9 |
+| [Calculator](examples/calculator-android/FIDELITY.md) | 3 | 99.0 | 100.0 | 99.5 | 0.998 | 91.1 |
+| [Chess.com](examples/chess-android/FIDELITY.md) | 3 | 90.5 | 99.6 | 97.4 | 0.989 | 0.0 |
 | [GitHub](examples/github/FIDELITY.md) | 4 | 94.8 | 100.0 | 99.5 | 0.998 | 79.8 |
 | [Mastodon](examples/mastodon/FIDELITY.md) | 3 | 99.5 | 100.0 | 98.7 | 0.996 | 100.0 |
 | [Spotify](examples/spotify/FIDELITY.md) | 3 | 94.7 | 100.0 | 97.3 | 0.996 | 81.9 |
+| [Spotify](examples/spotify-android/FIDELITY.md) | 3 | 84.3 | 100.0 | 95.7 | 0.992 | 42.5 |
+| [Uber](examples/uber-android/FIDELITY.md) | 2 | 96.2 | 100.0 | 99.4 | 0.998 | 85.7 |
 
 ## How it is measured
 
@@ -32,6 +37,30 @@ Each screenshot is rebuilt from tokens.json alone in headless Chrome and compare
 |---|---|---|---|---|---|
 | airbnb_home.png | 97.3 | 100.0, 0.04 | 90.7 | 0.986 | 3/3 |
 | airbnb_search.png | 97.6 | 100.0, 0.00 | 94.3 | 0.986 | 0/0 |
+
+## Alibaba.com
+
+| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |
+|---|---|---|---|---|---|
+| alibaba_categories.png | 98.9 | 100.0, 0.00 | 97.2 | 0.996 | 0/0 |
+| alibaba_home.png | 93.0 | 100.0, 0.02 | 95.1 | 0.990 | 7/9 |
+| alibaba_listing.png | 99.0 | 99.7, 0.02 | 96.9 | 0.995 | 3/3 |
+
+## Calculator
+
+| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |
+|---|---|---|---|---|---|
+| calculator_empty.png | 99.8 | 100.0, 0.00 | 99.6 | 0.998 | 0/0 |
+| calculator_result.png | 99.7 | 100.0, 0.00 | 99.4 | 0.998 | 0/0 |
+| calculator_scientific.png | 97.6 | 100.0, 0.00 | 99.5 | 0.999 | 41/45 |
+
+## Chess.com
+
+| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |
+|---|---|---|---|---|---|
+| chess_home.png | 98.3 | 98.7, 0.11 | 97.4 | 0.987 | 0/0 |
+| chess_new_game.png | 99.5 | 100.0, 0.35 | 99.6 | 0.988 | 0/0 |
+| chess_puzzles.png | 73.6 | 100.0, 0.97 | 95.2 | 0.991 | 0/1 |
 
 ## GitHub
 
@@ -57,3 +86,18 @@ Each screenshot is rebuilt from tokens.json alone in headless Chrome and compare
 | spotify_home.png | 95.8 | 100.0, 0.01 | 97.8 | 0.996 | 6/7 |
 | spotify_search.png | 89.8 | 100.0, 0.00 | 99.5 | 0.999 | 12/20 |
 | spotify_playlist.png | 98.5 | 100.0, 0.02 | 94.7 | 0.994 | 3/3 |
+
+## Spotify
+
+| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |
+|---|---|---|---|---|---|
+| spotify_home.png | 94.2 | 100.0, 0.01 | 96.2 | 0.994 | 13/16 |
+| spotify_playlist.png | 73.1 | 100.0, 0.06 | 93.8 | 0.986 | 0/1 |
+| spotify_search.png | 85.7 | 100.0, 0.00 | 97.0 | 0.995 | 6/13 |
+
+## Uber
+
+| Screen | Score | Colour (score, mean dE) | Coverage | SSIM | Geometry (passed/checks) |
+|---|---|---|---|---|---|
+| uber_home.png | 99.6 | 100.0, 0.00 | 98.9 | 0.996 | 12/12 |
+| uber_services.png | 92.8 | 100.0, 0.00 | 99.9 | 0.999 | 5/7 |

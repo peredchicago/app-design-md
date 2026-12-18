@@ -1,0 +1,192 @@
+{
+  "$description": "Every number was measured on the screenshots; role names are inferred. not measured: color.textTertiary (not measured (no text of this contrast found)); color.onAccent (not measured (no text found on the accent color)); typography.title2.lineHeight (not measured (no multi-line text block)); typography.title3.lineHeight (not measured (no multi-line text block)); typography.headline.lineHeight (not measured (no multi-line text block)); typography.callout.lineHeight (not measured (no multi-line text block)); typography.footnote.lineHeight (not measured (no multi-line text block)); dimension.spacing.listRowHeight (not measured (no stacked hairlines with equal spacing)); dimension.spacing.navBarHeight (not measured (no full-width hairline or bar region in the top quarter)); dimension.spacing.grid (not measured); shadow (fewer than two opposite sides free). Observed components, not confirmed (not tokens): tonal button (fill #FFEFE9) seen once · 1 occurrence · 1/3 screens · alibaba_home.png @44,304 218x85; tonal button (fill #FDEFEF) seen once · 1 occurrence · 1/3 screens · alibaba_home.png @8,1417 532x80; tonal button (fill #FFD1D9) seen once · 1 occurrence · 1/3 screens · alibaba_listing.png @35,230 1010x104; card card (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · alibaba_home.png @547,1425 518x275; card card (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · alibaba_home.png @16,1482 516x271; card card (fill #FFFFFF) seen once · 1 occurrence · 1/3 screens · alibaba_home.png @548,1725 516x345. Observed radii, not confirmed (not tokens): 0 pt (1 occurrence · 1/3 screens · alibaba_home.png @547,1425 518x275); 7.5 pt (1 occurrence · 1/3 screens · alibaba_home.png @8,1417 532x80); 9 pt (1 occurrence · 1/3 screens · alibaba_home.png @44,304 218x85); pill (1 occurrence · 1/3 screens · alibaba_home.png @779,2094 161x77).",
+  "$extensions": {
+    "app-design-md": {
+      "generator": "app-design-md 0.4.0",
+      "app": "Alibaba.com",
+      "units": "pt/dp, used as px/number 1:1"
+    }
+  },
+  "color": {
+    "light": {
+      "background": {
+        "$type": "color",
+        "$value": "#FFFFFF",
+        "$description": "84 occurrences · 3/3 screens · alibaba_categories.png @6,291 1074x2133"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": "#F4F4F4",
+        "$description": "58 occurrences · 3/3 screens · alibaba_categories.png @0,409 270x2015"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": "#003399",
+        "$description": "11 occurrences · 2/3 screens · alibaba_listing.png @174,1055 12x21"
+      },
+      "separator": {
+        "$type": "color",
+        "$value": "#F4F4F4",
+        "$description": "58 occurrences · 3/3 screens · alibaba_categories.png @0,409 270x2015"
+      },
+      "textPrimary": {
+        "$type": "color",
+        "$value": "#222222",
+        "$description": "76 occurrences · 3/3 screens · alibaba_home.png @566,1487 464x30"
+      },
+      "textSecondary": {
+        "$type": "color",
+        "$value": "#767676",
+        "$description": "7 occurrences · 1/3 screens · alibaba_listing.png @165,416 433x35"
+      },
+      "gray950": {
+        "$type": "color",
+        "$value": "#000000",
+        "$description": "7 occurrences · 2/3 screens · alibaba_categories.png @774,84 22x14"
+      },
+      "red800": {
+        "$type": "color",
+        "$value": "#4B1D1F",
+        "$description": "5 occurrences · 1/3 screens · alibaba_home.png @129,2104 551x39"
+      },
+      "gray50": {
+        "$type": "color",
+        "$value": "#F2F3F7",
+        "$description": "5 occurrences · 2/3 screens · alibaba_listing.png @0,2361 1080x63"
+      },
+      "green550": {
+        "$type": "color",
+        "$value": "#00820D",
+        "$description": "4 occurrences · 1/3 screens · alibaba_listing.png @559,1218 276x30"
+      },
+      "blue50": {
+        "$type": "color",
+        "$value": "#E7EDFF",
+        "$description": "4 occurrences · 1/3 screens · alibaba_listing.png @46,1918 209x43"
+      },
+      "blue800": {
+        "$type": "color",
+        "$value": "#00346D",
+        "$description": "2 occurrences · 1/3 screens · alibaba_home.png @564,1593 244x27"
+      },
+      "gray550": {
+        "$type": "color",
+        "$value": "#666666",
+        "$description": "2 occurrences · 2/3 screens · alibaba_categories.png @399,2388 282x10"
+      },
+      "orange500": {
+        "$type": "color",
+        "$value": "#D64000",
+        "$description": "2 occurrences · 1/3 screens · alibaba_home.png @780,2095 170x75"
+      }
+    }
+  },
+  "typography": {
+    "title2": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "15px",
+        "fontWeight": 700
+      },
+      "$description": "3 occurrences · 2/3 screens · alibaba_categories.png @349,367 198x29 · color #222222"
+    },
+    "title3": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "14px",
+        "fontWeight": 400
+      },
+      "$description": "9 occurrences · 1/3 screens · alibaba_listing.png @82,267 397x35 · color #222222"
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "13px",
+        "fontWeight": 400,
+        "lineHeight": "17.5px"
+      },
+      "$description": "8 occurrences · 1/3 screens · alibaba_home.png @564,1593 244x27 · color #666666"
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "13px",
+        "fontWeight": 700
+      },
+      "$description": "6 occurrences · 2/3 screens · alibaba_home.png @21,204 132x24 · color #000000"
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "12px",
+        "fontWeight": 600
+      },
+      "$description": "12 occurrences · 2/3 screens · alibaba_listing.png @58,2156 136x25 · color #222222"
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "10.5px",
+        "fontWeight": 400,
+        "lineHeight": "13px"
+      },
+      "$description": "63 occurrences · 3/3 screens · alibaba_home.png @133,650 348x26 · color #222222"
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Roboto",
+        "fontSize": "9.5px",
+        "fontWeight": 600
+      },
+      "$description": "8 occurrences · 1/3 screens · alibaba_home.png @278,2295 127x18 · color #222222"
+    }
+  },
+  "dimension": {
+    "spacing": {
+      "margin": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$description": "3 occurrences · 1/3 screens · alibaba_home.png @547,1425 518x275"
+      },
+      "cardPadding": {
+        "$type": "dimension",
+        "$value": "13px",
+        "$description": "24 occurrences · 1/3 screens · alibaba_categories.png @0,409 270x2015"
+      },
+      "gutter": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "2 occurrences · 1/3 screens · alibaba_home.png @32,435 725x126"
+      },
+      "stackGap": {
+        "$type": "dimension",
+        "$value": "9.5px",
+        "$description": "2 occurrences · 1/3 screens · alibaba_home.png @547,1425 518x645"
+      },
+      "hairline": {
+        "$type": "dimension",
+        "$value": "0.5px",
+        "$description": "4 occurrences · 2/3 screens · alibaba_categories.png @6,289 1074x1"
+      },
+      "bottomBarHeight": {
+        "$type": "dimension",
+        "$value": "69.5px",
+        "$description": "1 occurrence · 1/3 screens · alibaba_home.png @0,2241 1080x183"
+      }
+    },
+    "radius": {
+      "small": {
+        "$type": "dimension",
+        "$value": "4px",
+        "$description": "5 occurrences · 2/3 screens · alibaba_home.png @16,1482 516x271"
+      }
+    }
+  }
+}

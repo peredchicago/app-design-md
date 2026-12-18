@@ -119,7 +119,20 @@ L1 (reliability), reviewed by an advisor before building:
 - (A) Unmeasured or incomplete levels (e.g. x offset not measured) are comments in every theme file. SwiftUI radius = blur / 2, RN `shadowRadius` = blur / 2; Compose `Modifier.shadow(elevation)` is Material's light model and is not emitted as an equivalent.
 - (A) Weakest row: spread on `light c` JPEG q80 (spread −4, blur 24) is 1.5 pt off for a ±1.5 pt tolerance — blur, spread and opacity trade off along one valley under JPEG noise.
 
+### Pixel 10 native examples (unreleased)
+- Input: 14 adb screenshots of 5 native Android apps (Pixel 10, 1080×2424 px, 420 dpi), status bar in demo mode, Gmail + VPN notification icons visible, personal data masked beforehand. No new capture was made.
+- Density: `detect_scale(1080, "android")` gives 2.625 (411.43 dp wide, confidence 0.6), the true value: no `--scale` needed.
+- Status bar (bug, fixed): the OCR merges the clock with the notification icon ("09:41 M") and reads the battery row as "100D ' 0" or "100" (its box includes the icon outline, 1.9× the clock height). Nothing matched the status regex, so the 14 screens had "no status bar", the clock and battery went into the type scale, colours and contrast (Spotify playlist: a false 1.35:1 failure, white status text over a light cover), and the signal bars into margin_horizontal / grid. `typography.status_lines` now takes a clock followed by up to 3 short icon tokens, plus every line on the clock's row (centre inside the clock's band, height ≤ 2× the clock); typography, spacing, colours and contrast skip them.
+- Status bar height: the status row reaches 39-40 dp (text y 65-112 px); app content starts at ≥ 116 px (44 dp). The 24 dp Android default cut the row in two. These captures are edge-to-edge (the status bar is drawn over the app), so its height is not in the pixels: when the row reaches more than 2 pt below the inferred height (24 dp Android, iOS table), `status_bar_height` is `not measured` with the reason, and the exclusion zone is extended to the row. The nav bar measure is then skipped, as for unknown iOS sizes.
+- Gesture navigation handle (282×10 px at y 2388): not a tab bar (edge 6 pt from the bottom, outside 44-100 pt), not a shape (< 24 pt); it remains only as a palette colour of role `other`, like the status icons (palette regions are not filtered by zone). Alibaba's tab bar (69.5 pt) includes the gesture area, as an iOS tab bar includes the home indicator.
+- Blurred zones: no typography, spacing or component source inside them; one palette colour comes from the blurred Chess.com card (#6D5E4D, role icon, 1 occurrence).
+- Light theme: the 3 Alibaba screens are classified light, the 11 others dark.
+- Fidelity: Calculator 99.0, Spotify 84.3, Chess.com 90.5, Uber 96.2, Alibaba.com 97.0. Spotify and Chess.com are pulled down by corner checks on artwork tiles and a mini player (one failed check out of one on `spotify_playlist` and `chess_puzzles`), a radius limit already seen on the web examples, not specific to Android.
+- No shadow measured on any of the 5 apps (checked 72, 18, 6, 21, 9 surfaces).
+
 ## Log
+
+- Pixel 10: 5 native Android examples (calculator, spotify, chess, uber, alibaba), status bar row fix with tests; 275 tests green, 11 skipped.
 
 - A: shadows measured (app_design_md/shadows.py), outputs in tokens.json, DESIGN.md §6, 6 theme files, preview, specimen; accuracy 90/90 PASS; the 4 examples: no measurable shadow (github 33 surfaces checked, spotify 17, airbnb 7, mastodon 5).
 

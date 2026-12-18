@@ -8,7 +8,7 @@
 Every colour, size, spacing and radius is measured on the pixels and keeps the box it came from.
 
 <a href="https://peredchicago.github.io/app-design-md/"><img src="https://img.shields.io/badge/Open_the_site-B4532A?style=for-the-badge&logoColor=white" alt="Open the site"></a>
-<a href="https://peredchicago.github.io/app-design-md/#examples"><img src="https://img.shields.io/badge/4_measured_apps-1E1A16?style=for-the-badge" alt="Examples"></a>
+<a href="https://peredchicago.github.io/app-design-md/#examples"><img src="https://img.shields.io/badge/9_measured_apps-1E1A16?style=for-the-badge" alt="Examples"></a>
 <a href="https://peredchicago.github.io/app-design-md/bench.html"><img src="https://img.shields.io/badge/vs_GitHub_Primer-16%2F17_pass-1E1A16?style=for-the-badge" alt="Bench against GitHub Primer"></a>
 
 <a href="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml"><img src="https://github.com/peredchicago/app-design-md/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -66,7 +66,7 @@ chip…) and colour roles are inferred from shape and use, and are labelled so.
 
 <a href="https://peredchicago.github.io/app-design-md/"><img src="https://raw.githubusercontent.com/peredchicago/app-design-md/master/docs/img/hero.png" alt="The app-design-md site: a screenshot with numbered measurement boxes, the measured values, and the screen rebuilt from tokens.json" width="100%"></a>
 
-<p align="center"><a href="https://peredchicago.github.io/app-design-md/"><b>peredchicago.github.io/app-design-md</b></a> · the four examples with their previews, specimens and theme files to download</p>
+<p align="center"><a href="https://peredchicago.github.io/app-design-md/"><b>peredchicago.github.io/app-design-md</b></a> · the nine examples with their previews, specimens and theme files to download</p>
 
 ## Checked against GitHub's own tokens
 
@@ -84,12 +84,19 @@ The miss is dark `bgColor-muted` (`#151B23`): the measured dark *surface* role i
 
 Every screenshot is rebuilt in headless Chrome from `tokens.json` alone (flat regions in their nearest token colour, components with their radius, border and shadow tokens) and compared with the original ([method and per-screen tables](https://github.com/peredchicago/app-design-md/blob/master/docs/FIDELITY.md)).
 
+The first four are mobile websites, the last five native Android apps.
+
 | Example | Screens | Score | Colour | Coverage | SSIM | Geometry |
 |---|---|---|---|---|---|---|
 | [GitHub](https://github.com/peredchicago/app-design-md/blob/master/examples/github/FIDELITY.md) | 4 | 94.8 | 100.0 | 99.5 | 0.998 | 79.8 |
 | [Airbnb](https://github.com/peredchicago/app-design-md/blob/master/examples/airbnb/FIDELITY.md) | 2 | 97.4 | 100.0 | 92.5 | 0.986 | 100.0 |
 | [Mastodon](https://github.com/peredchicago/app-design-md/blob/master/examples/mastodon/FIDELITY.md) | 3 | 99.5 | 100.0 | 98.7 | 0.996 | 100.0 |
 | [Spotify](https://github.com/peredchicago/app-design-md/blob/master/examples/spotify/FIDELITY.md) | 3 | 94.7 | 100.0 | 97.3 | 0.996 | 81.9 |
+| [Calculator, Android](https://github.com/peredchicago/app-design-md/blob/master/examples/calculator-android/FIDELITY.md) | 3 | 99.0 | 100.0 | 99.5 | 0.998 | 91.1 |
+| [Spotify, Android](https://github.com/peredchicago/app-design-md/blob/master/examples/spotify-android/FIDELITY.md) | 3 | 84.3 | 100.0 | 95.7 | 0.992 | 42.5 |
+| [Chess.com, Android](https://github.com/peredchicago/app-design-md/blob/master/examples/chess-android/FIDELITY.md) | 3 | 90.5 | 99.6 | 97.4 | 0.989 | 0.0 |
+| [Uber, Android](https://github.com/peredchicago/app-design-md/blob/master/examples/uber-android/FIDELITY.md) | 2 | 96.2 | 100.0 | 99.4 | 0.998 | 85.7 |
+| [Alibaba.com, Android](https://github.com/peredchicago/app-design-md/blob/master/examples/alibaba-android/FIDELITY.md) | 3 | 97.0 | 99.9 | 96.4 | 0.994 | 88.9 |
 
 Colour and coverage are near 100 by construction: the tokens were measured on the same pixels, so they show nothing was lost when merging, not independent truth. SSIM barely moves even with wrong colours, so it is weak. Geometry (radius, height and padding of each component box) is the informative part.
 
@@ -162,14 +169,15 @@ within 1 pt, opacity within 0.05, and no shadow found on screens without one
 ## Limits
 
 - The font family cannot be read from pixels. Sizes depend on the font's cap-height ratio: pass
-  `--font` when you know it. The Airbnb, Mastodon and Spotify examples assume SF Pro.
+  `--font` when you know it. The Airbnb, Mastodon and Spotify web examples assume SF Pro, the five
+  Android examples Roboto: the apps' own typefaces are not in the font table.
 - Weight is an estimate: regular vs bold is reliable, neighbours less, below 12 pt weak.
 - Roles, component kinds and dark-mode pairings are inferred, not measured, and labelled so.
 - Translucent bars over photos are rejected with the photo (Spotify's web tab bar is not measured).
 - Shadows are measured only around surfaces whose fill differs from the page background, on the
   page background itself, with two opposite sides free; bars (nav, tab) are not checked. Opacity
   and colour cannot be separated from pixels: the colour is reported black with the opacity that
-  reproduces the darkening. None of the four examples shows a measurable shadow.
+  reproduces the darkening. None of the nine examples shows a measurable shadow.
 - Background blur, motion, letter spacing and pressed states are not measured.
 - Video is lossy: on an H.264 recording the accent moved by ΔE 1.5 and hairlines by 3.9. Prefer
   screenshots for exact colours.
@@ -178,12 +186,17 @@ within 1 pt, opacity within 0.05, and no shadow found on screens without one
 - `Theme.swift` and `Theme.kt` are covered by golden and bracket-balance tests; Swift is parsed by
   `swiftc` only where it is installed, Kotlin is not compiled. `theme.ts` and the Tailwind preset
   are syntax-checked with Node.
-- The four examples are public mobile websites, not the native apps.
+- Four examples are public mobile websites captured in iPhone emulation, not the native apps; five
+  are native Android apps captured on a Pixel 10 with adb, personal data masked with opaque boxes.
+- The status bar row (clock, notification icons, battery) is recognised and left out of every
+  measurement. When the row reaches below the height assumed for the device (24 dp on Android), the
+  height is `not measured`: on Android it depends on the display cutout and cannot be read from an
+  edge-to-edge screenshot (the row reaches about 40 dp on a Pixel 10).
 
 ## Repository
 
 `app_design_md/` the package (`codegen/` writes the theme files) · `tests/` known-truth and
-golden tests · `examples/` four measured apps · `bench/primer/` Primer's tokens · `scripts/`
+golden tests · `examples/` nine measured apps (four mobile websites, five native Android apps) · `bench/primer/` Primer's tokens · `scripts/`
 accuracy report, Primer bench, docs builder, example regeneration · `docs/` the GitHub Pages site
 (`python scripts/build_docs.py`). Changes: [CHANGELOG.md](https://github.com/peredchicago/app-design-md/blob/master/CHANGELOG.md). Agent use:
 [SKILL.md](https://github.com/peredchicago/app-design-md/blob/master/SKILL.md); Claude Code plugin: `.claude-plugin/` and `skills/app-design-md/`.
@@ -193,4 +206,4 @@ accuracy report, Primer bench, docs builder, example regeneration · `docs/` the
 MIT for the code and documents, see [LICENSE](https://github.com/peredchicago/app-design-md/blob/master/LICENSE). The screenshots in `examples/*/screens/`,
 `docs/examples/` and `docs/img/` are excluded: app names, logos, pages and user content belong to
 their owners and are shown only to document the measurements. Not affiliated with GitHub, Airbnb,
-Mastodon, Spotify or awesome-ios-design-md.
+Mastodon, Spotify, Google, Chess.com, Uber, Alibaba.com or awesome-ios-design-md.
