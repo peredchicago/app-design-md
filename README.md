@@ -33,6 +33,16 @@ open design-out/Acme/preview.html        # Windows: start, Linux: xdg-open
 
 Python ≥ 3.10. Screen recordings work too (`.mov`, `.mp4`; ffmpeg is used when installed).
 
+### In Claude Code
+
+```text
+/plugin marketplace add peredchicago/app-design-md
+/plugin install app-design-md@app-design-md
+```
+
+The plugin adds the `app-design-md` skill: give Claude screenshots or a recording and ask for the
+app's design system. The skill installs the command line from the plugin folder on first use.
+
 ## What you get
 
 | File | What it is |
@@ -174,7 +184,7 @@ within 1 pt, opacity within 0.05, and no shadow found on screens without one
 golden tests · `examples/` four measured apps · `bench/primer/` Primer's tokens · `scripts/`
 accuracy report, Primer bench, docs builder, example regeneration · `docs/` the GitHub Pages site
 (`python scripts/build_docs.py`). Changes: [CHANGELOG.md](CHANGELOG.md). Agent use:
-[SKILL.md](SKILL.md).
+[SKILL.md](SKILL.md); Claude Code plugin: `.claude-plugin/` and `skills/app-design-md/`.
 
 ## License
 
