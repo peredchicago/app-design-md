@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.1]
+
 ### Added
 - Five native Android examples captured on a Pixel 10 with adb (1080×2424 px, density 2.625):
   `examples/calculator-android`, `spotify-android`, `chess-android`, `uber-android`,
