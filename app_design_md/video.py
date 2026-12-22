@@ -241,7 +241,8 @@ def _raw_opencv(video, tmp):
         hi = starts[k + 1] if k + 1 < len(starts) else len(samples)
         best = min(range(s, hi), key=lambda j: abs(samples[j][0] - target))
         dest = tmp / ("raw_%03d.png" % (k + 1))
-        cv2.imwrite(str(dest), samples[best][2])
+        # not cv2.imwrite: on Windows it writes nothing, silently, when the path has an accent
+        Image.fromarray(cv2.cvtColor(samples[best][2], cv2.COLOR_BGR2RGB)).save(dest)
         out.append(dest)
     return out
 

@@ -126,7 +126,9 @@ def shoot(cdp, shot):
     cdp.call("Emulation.setEmulatedMedia",
              features=[{"name": "prefers-color-scheme", "value": "dark" if dark else "light"}])
     cdp.events.clear()
-    cdp.call("Page.navigate", url=shot["url"])
+    error = cdp.call("Page.navigate", url=shot["url"]).get("errorText")
+    if error:  # Chrome now shows its own error page: not a screenshot of the site
+        raise RuntimeError(f"cannot load {shot['url']}: {error}")
     if not cdp.wait_event("Page.loadEventFired", 30):
         print("  load timeout (continuing)")
     cdp.sleep(shot.get("wait_ms", 6000) / 1000)

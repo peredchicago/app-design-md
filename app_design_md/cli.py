@@ -1,5 +1,7 @@
 """Command-line interface."""
 import argparse
+import glob
+import re
 import sys
 from pathlib import Path
 
@@ -82,6 +84,19 @@ def build_parser():
     return p
 
 
+def _expand_globs(inputs):
+    """cmd.exe and PowerShell pass shots/*.png as is: expand the patterns the shell left."""
+    out = []
+    for i in inputs:
+        out += [i] if Path(i).exists() else sorted(glob.glob(i)) or [i]
+    return out
+
+
+def _folder_name(name):
+    """App name as a single folder name: no separator, nothing Windows refuses (`Uber: Rides`)."""
+    return re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "-", name).rstrip(" .") or "app"
+
+
 def _check_inputs(inputs):
     for i in inputs:
         path = Path(i)
@@ -97,8 +112,11 @@ def _check_inputs(inputs):
 
 
 def main(argv=None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # piped output on Windows is cp1252: never crash on a path
+        sys.stdout.reconfigure(errors="backslashreplace")
     args = build_parser().parse_args(argv)
     if args.command == "analyze":
+        args.inputs = _expand_globs(args.inputs)
         rc = _check_inputs(args.inputs)
         if rc:
             return rc
@@ -109,12 +127,12 @@ def main(argv=None) -> int:
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
-        out = args.out or str(Path("design-out") / args.name)
+        out = args.out or str(Path("design-out") / _folder_name(args.name))
         try:
             pipeline.analyze(args.inputs, args.name, args.platform, out, scale=args.scale, note=args.note,
                              font=args.font, font_ratio=args.font_ratio,
                              fidelity=not args.no_fidelity)
-        except ValueError as e:
+        except (OSError, ValueError) as e:
             print("error: %s" % e, file=sys.stderr)
             return 1
         print("done: %s" % out)
@@ -135,7 +153,7 @@ def main(argv=None) -> int:
             return 2
         try:
             res = fidelity.run_fidelity(folder)
-        except fidelity.FidelityError as e:
+        except (fidelity.FidelityError, OSError, ValueError) as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
         print("fidelity score: %s / 100 (colour %s, coverage %s, SSIM %s, geometry %s)" % (
@@ -146,7 +164,7 @@ def main(argv=None) -> int:
         from . import audit
         try:
             out_path, rows = audit.run_audit(args.file, args.against, args.out)
-        except (FileNotFoundError, ValueError) as e:
+        except (OSError, ValueError) as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
         counts = audit.verdict_counts(rows)
@@ -158,7 +176,11 @@ def main(argv=None) -> int:
         if not Path(args.folder).is_dir():
             print("error: folder not found: %s" % args.folder, file=sys.stderr)
             return 2
-        print(preview.write_preview(args.folder))
+        try:
+            print(preview.write_preview(args.folder))
+        except (OSError, ValueError) as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
         return 0
     if args.command == "capture":
         from . import capture

@@ -18,6 +18,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The status bar zone always contains the whole status row. When the row reaches below the height
   inferred for the device (24 dp on Android; on a Pixel 10 it reaches about 40 dp),
   `status_bar_height` is `not measured` with the reason, instead of a wrong value.
+- `analyze shots/*.png` works in cmd.exe and PowerShell, which do not expand the pattern.
+- An app name such as `Uber: Rides` or `AC/DC` gives one valid folder under `design-out/`.
+- Video without ffmpeg no longer fails on Windows when the output path has an accent.
+- `preview`, `fidelity`, `audit` and `analyze` report a missing or unwritable file in one line
+  instead of a traceback.
+- Paths outside the Windows code page no longer crash a finished run when the output is piped.
+- `capture` fails on an unreachable page instead of saving Chrome's error page.
 
 ## [0.4.0]
 
